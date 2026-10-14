@@ -1,0 +1,6 @@
+{
+  "name": "CiroDisiplin",
+  "description": "Multi-game match routine checklist and adherence tracker for gamers with quick logging and deep stats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

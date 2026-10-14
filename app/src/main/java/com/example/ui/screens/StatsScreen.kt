@@ -1,0 +1,957 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingFlat
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.model.ComparisonPeriod
+import com.example.data.model.GameGroup
+import com.example.data.model.OutcomeComplianceStat
+import com.example.data.model.OverallStats
+import com.example.data.model.RuleStat
+import com.example.data.model.TimeRange
+import com.example.data.model.TrendComparison
+import com.example.data.model.TrendDirection
+import com.example.data.model.WinLossStats
+import com.example.ui.components.GameFilterRow
+import com.example.ui.components.IconHelper
+import com.example.ui.theme.DoneGreen
+import com.example.ui.theme.DoneGreenContainer
+import com.example.ui.theme.LoseCoral
+import com.example.ui.theme.LoseCoralContainer
+import com.example.ui.theme.SkippedRed
+import com.example.ui.theme.SkippedRedContainer
+import com.example.ui.theme.WinGold
+import com.example.ui.theme.WinGoldContainer
+import kotlin.math.abs
+
+@Composable
+fun StatsScreen(
+    stats: OverallStats,
+    games: List<GameGroup>,
+    selectedGameId: Long?,
+    onGameSelected: (Long?) -> Unit,
+    timeRange: TimeRange,
+    onTimeRangeSelected: (TimeRange) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var selectedComparisonPeriod by remember { mutableStateOf(ComparisonPeriod.WEEK) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
+        // Screen Header (Compact)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = "Statistik Kepatuhan",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = "Analisa tren & perbandingan kepatuhan per match",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // Horizontal Game Filter Chips
+        GameFilterRow(
+            games = games,
+            selectedGameId = selectedGameId,
+            onGameSelected = onGameSelected,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Time Range Filter Row (Compact)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            TimeRange.values().forEach { range ->
+                val isSelected = range == timeRange
+                val bg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+                val fg = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                val border = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+
+                Box(
+                    modifier = Modifier
+                        .testTag("time_range_${range.name.lowercase()}")
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(bg)
+                        .border(1.dp, border, RoundedCornerShape(12.dp))
+                        .clickable { onTimeRangeSelected(range) }
+                        .padding(horizontal = 12.dp, vertical = 5.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = range.displayName,
+                        fontSize = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = fg
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .testTag("stats_list_column"),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 90.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Top KPI Summary Cards (Compact)
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // Total Match
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = "TOTAL MATCH",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${stats.totalMatches}",
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${stats.totalRulesChecked} checklist dinilai",
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    // Average Adherence
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = "RATA-RATA KEPATUHAN",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${stats.overallCompliancePercentage}%",
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (stats.overallCompliancePercentage >= 75) DoneGreen else if (stats.overallCompliancePercentage >= 50) MaterialTheme.colorScheme.primary else SkippedRed
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${stats.totalDoneRules} aturan dilakukan",
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // --- SECTION: ANALISA TREN & PERBANDINGAN PERIODE ---
+            item {
+                val trendComparison = stats.comparisons[selectedComparisonPeriod]
+                ComparisonAnalysisCard(
+                    comparison = trendComparison,
+                    selectedPeriod = selectedComparisonPeriod,
+                    onSelectPeriod = { selectedComparisonPeriod = it }
+                )
+            }
+
+            // Highlight Cards: Paling Konsisten & Paling Sering Dilewati
+            if (stats.mostConsistentRule != null || stats.mostSkippedRule != null) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        stats.mostConsistentRule?.let { consistent ->
+                            ConsistentRuleHighlightCard(consistent)
+                        }
+
+                        stats.mostSkippedRule?.let { skipped ->
+                            SkippedRuleHighlightCard(skipped)
+                        }
+                    }
+                }
+            }
+
+            // Flexible Outcome Adherence Breakdown (Bisa diedit / ditambah fleksibel)
+            if (stats.outcomeStats.isNotEmpty() || stats.winLossStats.winCount > 0 || stats.winLossStats.loseCount > 0) {
+                item {
+                    FlexibleOutcomeComplianceCard(
+                        outcomeStats = stats.outcomeStats,
+                        winLossStats = stats.winLossStats
+                    )
+                }
+            }
+
+            // Per Rule Breakdown Section
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "RINCIAN PER ATURAN",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    )
+                    Text(
+                        text = "${stats.ruleStats.size} Aturan",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (stats.ruleStats.isEmpty()) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Belum ada data aturan pada filter ini.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(stats.ruleStats, key = { "stat_rule_${it.ruleItem.id}" }) { ruleStat ->
+                    RuleStatRowCard(ruleStat = ruleStat)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Comparative analysis card comparing current period vs previous period (Today vs Yesterday, This Week vs Last Week, etc.)
+ */
+@Composable
+private fun ComparisonAnalysisCard(
+    comparison: TrendComparison?,
+    selectedPeriod: ComparisonPeriod,
+    onSelectPeriod: (ComparisonPeriod) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Header: Judul Analisa Tren Pertandingan (sendiri tanpa badge sejajar)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Insights,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "ANALISA TREN PERTANDINGAN",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            // Period Selector Chips (Hari, Minggu, Bulan, Tahun)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ComparisonPeriod.values().forEach { period ->
+                    val isSelected = period == selectedPeriod
+                    val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                    val fg = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(bg)
+                            .clickable { onSelectPeriod(period) }
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = period.shortLabel,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = fg
+                        )
+                    }
+                }
+            }
+
+            // Indikator Tren Naik/Turun (Ditaruh di baris tersendiri, TIDAK sejajar dengan judul)
+            comparison?.let { comp ->
+                val (badgeBg, badgeFg, icon, trendLabel) = when (comp.trend) {
+                    TrendDirection.UP -> {
+                        val sign = if (comp.complianceDiff > 0) "+${comp.complianceDiff}%" else "Naik"
+                        Quad(DoneGreenContainer, DoneGreen, Icons.Default.TrendingUp, "Tren Meningkat $sign (Kepatuhan Naik ↗)")
+                    }
+                    TrendDirection.DOWN -> {
+                        val sign = "-${abs(comp.complianceDiff)}%"
+                        Quad(SkippedRedContainer, SkippedRed, Icons.Default.TrendingDown, "Tren Menurun $sign (Kepatuhan Turun ↘)")
+                    }
+                    TrendDirection.NEUTRAL -> {
+                        Quad(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, Icons.Default.TrendingFlat, "Tren Stabil (Kepatuhan Sama =)")
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(badgeBg)
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(imageVector = icon, contentDescription = null, tint = badgeFg, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = trendLabel,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeFg
+                    )
+                }
+            }
+
+            // Side-by-side Comparison Metrics
+            if (comparison != null) {
+                val cur = comparison.current
+                val prev = comparison.previous
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                        .padding(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Current Period
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = selectedPeriod.currentLabel.uppercase(),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${cur.compliancePercentage}%",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (cur.compliancePercentage >= 75) DoneGreen else if (cur.compliancePercentage >= 50) MaterialTheme.colorScheme.primary else SkippedRed
+                        )
+                        Text(
+                            text = "${cur.matchCount} Match (${cur.totalDoneRules}/${cur.totalRulesChecked})",
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    // VS divider icon
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp)
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surface),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "VS",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    // Previous Period
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Text(
+                            text = selectedPeriod.previousLabel.uppercase(),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${prev.compliancePercentage}%",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (prev.matchCount > 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline
+                        )
+                        Text(
+                            text = if (prev.matchCount > 0) "${prev.matchCount} Match (${prev.totalDoneRules}/${prev.totalRulesChecked})" else "Belum ada match",
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // Summary Explanation
+                val summaryNote = when {
+                    cur.matchCount == 0 && prev.matchCount == 0 ->
+                        "Belum ada catatan match di periode ${selectedPeriod.currentLabel.lowercase()} maupun ${selectedPeriod.previousLabel.lowercase()}."
+                    prev.matchCount == 0 ->
+                        "Mencatat ${cur.matchCount} match di ${selectedPeriod.currentLabel.lowercase()} dengan kepatuhan ${cur.compliancePercentage}%. Terus pertahankan!"
+                    comparison.trend == TrendDirection.UP ->
+                        "Kepatuhan meningkat +${comparison.complianceDiff}% dibanding ${selectedPeriod.previousLabel.lowercase()} (${cur.compliancePercentage}% vs ${prev.compliancePercentage}%). Kebiasaan bermainmu makin disiplin!"
+                    comparison.trend == TrendDirection.DOWN ->
+                        "Kepatuhan menurun -${abs(comparison.complianceDiff)}% dibanding ${selectedPeriod.previousLabel.lowercase()} (${cur.compliancePercentage}% vs ${prev.compliancePercentage}%). Evaluasi checklist sebelum match berikutnya!"
+                    else ->
+                        "Kepatuhan stabil di ${cur.compliancePercentage}% sama dengan ${selectedPeriod.previousLabel.lowercase()}. Konsistensi kamu sangat terjaga."
+                }
+
+                Text(
+                    text = summaryNote,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 15.sp
+                )
+            }
+        }
+    }
+}
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+@Composable
+private fun ConsistentRuleHighlightCard(ruleStat: RuleStat) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = DoneGreenContainer.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(DoneGreen),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.EmojiEvents,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "ATURAN PALING KONSISTEN",
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = DoneGreen
+                )
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = ruleStat.ruleItem.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${ruleStat.gameGroupName} • ${ruleStat.doneCount}x dilakukan (${ruleStat.compliancePercentage}%)",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkippedRuleHighlightCard(ruleStat: RuleStat) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SkippedRedContainer.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(SkippedRed),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ReportProblem,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "PALING SERING DILEWATI",
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = SkippedRed
+                )
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = ruleStat.ruleItem.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${ruleStat.gameGroupName} • ${ruleStat.skipCount}x dilewati (${100 - ruleStat.compliancePercentage}% skip)",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlexibleOutcomeComplianceCard(
+    outcomeStats: List<OutcomeComplianceStat>,
+    winLossStats: WinLossStats
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Insights,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "KEPATUHAN: HASIL MATCH FLEKSIBEL",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Text(
+                    text = "Dinamis",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (outcomeStats.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    outcomeStats.forEach { stat ->
+                        val isWin = stat.outcomeName.contains("win", true) || stat.outcomeName.contains("menang", true) || stat.outcomeName.contains("mvp", true)
+                        val isLose = stat.outcomeName.contains("lose", true) || stat.outcomeName.contains("kalah", true) || stat.outcomeName.contains("surrender", true)
+                        val (barColor, bgColor) = when {
+                            isWin -> Pair(WinGold, WinGoldContainer)
+                            isLose -> Pair(LoseCoral, LoseCoralContainer)
+                            else -> Pair(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
+                        }
+
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(bgColor)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = stat.outcomeName.uppercase(),
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = barColor
+                                        )
+                                    }
+                                    Text(
+                                        text = "${stat.matchCount} Match (${stat.doneRules}/${stat.totalRules} aturan)",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Text(
+                                    text = "${stat.compliancePercentage}%",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = barColor
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            LinearProgressIndicator(
+                                progress = { stat.compliancePercentage / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = barColor,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                val winPct = winLossStats.winCompliancePercentage
+                val losePct = winLossStats.loseCompliancePercentage
+
+                // Bar Menang
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Saat Menang (${winLossStats.winCount} Match)",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (winPct != null) "$winPct%" else "-",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = WinGold
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                LinearProgressIndicator(
+                    progress = { (winPct ?: 0) / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = WinGold,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Bar Kalah
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Saat Kalah (${winLossStats.loseCount} Match)",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (losePct != null) "$losePct%" else "-",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = LoseCoral
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                LinearProgressIndicator(
+                    progress = { (losePct ?: 0) / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = LoseCoral,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+
+            // Insight Note
+            val winPct = winLossStats.winCompliancePercentage
+            val losePct = winLossStats.loseCompliancePercentage
+            if (winPct != null && losePct != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                val diff = winPct - losePct
+                val insightText = if (diff > 0) {
+                    "Kepatuhan saat menang +$diff% lebih tinggi! Menjaga rutinitas fisik & mental berdampak positif nyata."
+                } else if (diff < 0) {
+                    "Kepatuhan saat menang selisih $diff%. Tetap jalankan checklist bahkan saat match sulit!"
+                } else {
+                    "Kepatuhan seimbang ($winPct%) di berbagai hasil match. Konsistensimu sangat terjaga!"
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        .padding(8.dp)
+                ) {
+                    Text(
+                        text = insightText,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 14.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RuleStatRowCard(ruleStat: RuleStat) {
+    val ruleColor = IconHelper.parseColor(ruleStat.ruleItem.colorHex)
+    val ruleIcon = IconHelper.getIconVector(ruleStat.ruleItem.iconName)
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(ruleColor.copy(alpha = 0.15f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = ruleIcon,
+                            contentDescription = null,
+                            tint = ruleColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+
+                    Column {
+                        Text(
+                            text = ruleStat.ruleItem.title,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = ruleStat.gameGroupName,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Text(
+                    text = "${ruleStat.compliancePercentage}%",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (ruleStat.compliancePercentage >= 75) DoneGreen else if (ruleStat.compliancePercentage >= 50) MaterialTheme.colorScheme.primary else SkippedRed
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            LinearProgressIndicator(
+                progress = {
+                    if (ruleStat.totalCount > 0) ruleStat.doneCount.toFloat() / ruleStat.totalCount else 0f
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = if (ruleStat.compliancePercentage >= 75) DoneGreen else if (ruleStat.compliancePercentage >= 50) MaterialTheme.colorScheme.primary else SkippedRed,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "${ruleStat.doneCount} Dilakukan",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = DoneGreen
+                )
+                Text(
+                    text = "${ruleStat.skipCount} Dilewati",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = SkippedRed
+                )
+                Text(
+                    text = "Total ${ruleStat.totalCount}x dinilai",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}

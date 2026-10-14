@@ -1,0 +1,173 @@
+package com.example.data
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.data.model.GameGroup
+import com.example.data.model.MatchLog
+import com.example.data.model.MatchRuleStatus
+import com.example.data.model.RuleItem
+
+@Database(
+    entities = [
+        GameGroup::class,
+        RuleItem::class,
+        MatchLog::class,
+        MatchRuleStatus::class
+    ],
+    version = 3,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun gameDao(): GameDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE rule_items ADD COLUMN description TEXT DEFAULT NULL")
+            }
+        }
+
+        fun getInstance(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "game_check_db"
+                )
+                    .addMigrations(MIGRATION_2_3)
+                    .fallbackToDestructiveMigration()
+                    .build()
+                INSTANCE = instance
+                instance
+            }
+        }
+
+        suspend fun seedDefaultData(dao: GameDao) {
+            val now = System.currentTimeMillis()
+
+            // 1. Mobile Legends
+            val mlId = dao.insertGameGroup(
+                GameGroup(
+                    name = "Mobile Legends",
+                    iconName = "sports_esports",
+                    colorHex = "#D96B43",
+                    createdAt = now - 86400000L * 3
+                )
+            )
+            val mlRules = listOf(
+                RuleItem(gameGroupId = mlId, title = "Istirahat 10 Menit & Stretching", iconName = "timer", colorHex = "#709775", sortOrder = 0, isDefaultDone = true, description = "Berdiri dari kursi, putar pergelangan kaki dan tangan, lalu rilekskan mata sejenak sebelum antre match baru."),
+                RuleItem(gameGroupId = mlId, title = "Minum Air Putih (1 Gelas)", iconName = "water_drop", colorHex = "#457B9D", sortOrder = 1, isDefaultDone = true, description = "Minum minimal 250ml air putih agar konsentrasi dan waktu reaksi reflek tetap optimal."),
+                RuleItem(gameGroupId = mlId, title = "Rilekskan Otot Jari & Tangan", iconName = "fitness_center", colorHex = "#E08D46", sortOrder = 2, isDefaultDone = true),
+                RuleItem(gameGroupId = mlId, title = "Atur Napas & Mindset (No Tilt)", iconName = "self_improvement", colorHex = "#8E7DBE", sortOrder = 3, isDefaultDone = false, description = "Tarik napas dalam 4 detik, tahan 4 detik, hembuskan 4 detik. Jangan bawa rasa kesal dari match sebelumnya."),
+                RuleItem(gameGroupId = mlId, title = "Evaluasi Singkat / Cek Replay", iconName = "psychology", colorHex = "#48A97A", sortOrder = 4, isDefaultDone = false)
+            )
+            val mlRuleIds = dao.insertRuleItems(mlRules)
+
+            // 2. Honor of Kings
+            val hokId = dao.insertGameGroup(
+                GameGroup(
+                    name = "Honor of Kings",
+                    iconName = "shield",
+                    colorHex = "#E08D46",
+                    createdAt = now - 86400000L * 2
+                )
+            )
+            val hokRules = listOf(
+                RuleItem(gameGroupId = hokId, title = "Cek Posisi Duduk Ergonomis", iconName = "airline_seat_recline_normal", colorHex = "#3D5A80", sortOrder = 0, isDefaultDone = true),
+                RuleItem(gameGroupId = hokId, title = "Istirahat Mata dari Layar (20-20-20)", iconName = "visibility", colorHex = "#48A97A", sortOrder = 1, isDefaultDone = true),
+                RuleItem(gameGroupId = hokId, title = "Peregangan Punggung & Bahu", iconName = "fitness_center", colorHex = "#D96B43", sortOrder = 2, isDefaultDone = false),
+                RuleItem(gameGroupId = hokId, title = "Minum Air Hangat", iconName = "water_drop", colorHex = "#457B9D", sortOrder = 3, isDefaultDone = true)
+            )
+            val hokRuleIds = dao.insertRuleItems(hokRules)
+
+            // 3. PUBG Mobile
+            val pubgId = dao.insertGameGroup(
+                GameGroup(
+                    name = "PUBG Mobile",
+                    iconName = "bolt",
+                    colorHex = "#709775",
+                    createdAt = now - 86400000L
+                )
+            )
+            val pubgRules = listOf(
+                RuleItem(gameGroupId = pubgId, title = "Cek Baterai & Suhu Perangkat", iconName = "battery_charging_full", colorHex = "#E76F51", sortOrder = 0, isDefaultDone = true),
+                RuleItem(gameGroupId = pubgId, title = "Postur Duduk Tegak & Rileks", iconName = "self_improvement", colorHex = "#8E7DBE", sortOrder = 1, isDefaultDone = true),
+                RuleItem(gameGroupId = pubgId, title = "Regangkan Pergelangan Tangan", iconName = "fitness_center", colorHex = "#E08D46", sortOrder = 2, isDefaultDone = false),
+                RuleItem(gameGroupId = pubgId, title = "Minum Air Sebelum Antre Match", iconName = "water_drop", colorHex = "#457B9D", sortOrder = 3, isDefaultDone = true)
+            )
+            val pubgRuleIds = dao.insertRuleItems(pubgRules)
+
+            // Sample matches for initial statistics preview
+            if (mlRuleIds.size >= 5) {
+                val match1Time = now - (3600000L * 4)
+                val m1Id = dao.insertMatchLog(
+                    MatchLog(
+                        matchNumber = 1,
+                        gameGroupId = mlId,
+                        timestamp = match1Time,
+                        matchResult = "WIN",
+                        notes = "Menang comeback! Istirahat 10 menit sangat bantu fokus."
+                    )
+                )
+                dao.insertMatchRuleStatuses(
+                    listOf(
+                        MatchRuleStatus(matchLogId = m1Id, ruleItemId = mlRuleIds[0], isDone = true),
+                        MatchRuleStatus(matchLogId = m1Id, ruleItemId = mlRuleIds[1], isDone = true),
+                        MatchRuleStatus(matchLogId = m1Id, ruleItemId = mlRuleIds[2], isDone = true),
+                        MatchRuleStatus(matchLogId = m1Id, ruleItemId = mlRuleIds[3], isDone = true),
+                        MatchRuleStatus(matchLogId = m1Id, ruleItemId = mlRuleIds[4], isDone = false)
+                    )
+                )
+
+                val match2Time = now - (3600000L * 2)
+                val m2Id = dao.insertMatchLog(
+                    MatchLog(
+                        matchNumber = 2,
+                        gameGroupId = mlId,
+                        timestamp = match2Time,
+                        matchResult = "LOSE",
+                        notes = "Agak tilt di early game, lupa stretching."
+                    )
+                )
+                dao.insertMatchRuleStatuses(
+                    listOf(
+                        MatchRuleStatus(matchLogId = m2Id, ruleItemId = mlRuleIds[0], isDone = false),
+                        MatchRuleStatus(matchLogId = m2Id, ruleItemId = mlRuleIds[1], isDone = true),
+                        MatchRuleStatus(matchLogId = m2Id, ruleItemId = mlRuleIds[2], isDone = false),
+                        MatchRuleStatus(matchLogId = m2Id, ruleItemId = mlRuleIds[3], isDone = false),
+                        MatchRuleStatus(matchLogId = m2Id, ruleItemId = mlRuleIds[4], isDone = true)
+                    )
+                )
+            }
+
+            if (hokRuleIds.size >= 4) {
+                val match3Time = now - (3600000L * 1)
+                val m3Id = dao.insertMatchLog(
+                    MatchLog(
+                        matchNumber = 1,
+                        gameGroupId = hokId,
+                        timestamp = match3Time,
+                        matchResult = "WIN",
+                        notes = "Posisi duduk ergonomis bikin tangan tidak pegal."
+                    )
+                )
+                dao.insertMatchRuleStatuses(
+                    listOf(
+                        MatchRuleStatus(matchLogId = m3Id, ruleItemId = hokRuleIds[0], isDone = true),
+                        MatchRuleStatus(matchLogId = m3Id, ruleItemId = hokRuleIds[1], isDone = true),
+                        MatchRuleStatus(matchLogId = m3Id, ruleItemId = hokRuleIds[2], isDone = true),
+                        MatchRuleStatus(matchLogId = m3Id, ruleItemId = hokRuleIds[3], isDone = true)
+                    )
+                )
+            }
+        }
+    }
+}
