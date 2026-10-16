@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.FloatingPillNavBar
-import com.example.ui.components.SwordSlashTierUpOverlay
 import com.example.ui.screens.ChecklistConfigScreen
 import com.example.ui.screens.LogMatchSheet
 import com.example.ui.screens.ManageScreen
@@ -73,7 +72,6 @@ class MainActivity : ComponentActivity() {
                 val loggingNotes by viewModel.loggingNotes.collectAsStateWithLifecycle()
 
                 val userMessage by viewModel.userMessage.collectAsStateWithLifecycle()
-                val tierPromotionEvent by viewModel.tierPromotionEvent.collectAsStateWithLifecycle()
 
                 val snackbarHostState = remember { SnackbarHostState() }
                 val scope = rememberCoroutineScope()
@@ -170,9 +168,7 @@ class MainActivity : ComponentActivity() {
                                             rankProfile = rankProfile,
                                             rankSettings = rankSettings,
                                             customOutcomes = customOutcomes,
-                                            onSaveRankSettings = { viewModel.updateRankSettings(it) },
-                                            onTestSwordSlash = { viewModel.triggerDemoSwordSlash() },
-                                            onTestSwordSlashWithTier = { viewModel.triggerDemoSwordSlash(it) }
+                                            onSaveRankSettings = { viewModel.updateRankSettings(it) }
                                         )
                                     }
 
@@ -226,18 +222,6 @@ class MainActivity : ComponentActivity() {
                             editingMatchNumber = editingMatchDetail?.matchLog?.matchNumber,
                             customOutcomes = customOutcomes,
                             onSubmit = { viewModel.submitMatchLog() }
-                        )
-                    }
-
-                    // Katana Sword Slash Tier Up Celebration Overlay
-                    tierPromotionEvent?.let { promo ->
-                        SwordSlashTierUpOverlay(
-                            previousTier = promo.previousTier,
-                            newTier = promo.newTier,
-                            currentPoints = promo.currentPoints,
-                            divisionName = promo.divisionName,
-                            isDemo = promo.isDemo,
-                            onDismiss = { viewModel.dismissTierPromotion() }
                         )
                     }
                 }

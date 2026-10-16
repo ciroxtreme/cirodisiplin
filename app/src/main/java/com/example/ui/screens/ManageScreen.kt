@@ -818,7 +818,13 @@ fun ManageScreen(
             onDismiss = { showImportDialog = false },
             onImport = { json, overwrite ->
                 showImportDialog = false
-                onImportData(json, overwrite) { _, _ -> }
+                onImportData(json, overwrite) { success, message ->
+                    Toast.makeText(
+                        context,
+                        if (success) message else "Gagal impor: $message",
+                        if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         )
     }

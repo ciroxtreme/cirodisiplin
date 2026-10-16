@@ -1,5 +1,6 @@
 package com.example.data
 
+import androidx.room.withTransaction
 import com.example.data.model.GameGroup
 import com.example.data.model.MatchDetail
 import com.example.data.model.MatchLog
@@ -9,7 +10,10 @@ import com.example.data.model.RuleStatusDetail
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-class GameRepository(private val dao: GameDao) {
+class GameRepository(
+    private val db: AppDatabase,
+    private val dao: GameDao = db.gameDao()
+) {
 
     val activeGameGroups: Flow<List<GameGroup>> = dao.getActiveGameGroupsFlow()
     val allActiveRules: Flow<List<RuleItem>> = dao.getAllActiveRulesFlow()
@@ -55,7 +59,7 @@ class GameRepository(private val dao: GameDao) {
         matchResult: String?,
         notes: String?,
         ruleSelections: Map<Long, Boolean> // ruleId to isDone
-    ): Long {
+    ): Long = db.withTransaction {
         val currentMax = dao.getMaxMatchNumberForGame(gameGroupId) ?: 0
         val nextNumber = currentMax + 1
 
@@ -78,7 +82,7 @@ class GameRepository(private val dao: GameDao) {
         if (statuses.isNotEmpty()) {
             dao.insertMatchRuleStatuses(statuses)
         }
-        return matchId
+        matchId
     }
 
     suspend fun updateMatch(
@@ -88,7 +92,7 @@ class GameRepository(private val dao: GameDao) {
         matchResult: String?,
         notes: String?,
         ruleSelections: Map<Long, Boolean>
-    ) {
+    ) = db.withTransaction {
         val existing = dao.getAllMatchLogs().find { it.id == matchLogId }
         val matchNumber = existing?.matchNumber ?: 1
         val updatedLog = MatchLog(
@@ -113,7 +117,7 @@ class GameRepository(private val dao: GameDao) {
         }
     }
 
-    suspend fun deleteMatch(matchLogId: Long) {
+    suspend fun deleteMatch(matchLogId: Long) = db.withTransaction {
         dao.deleteMatchRuleStatusesForMatch(matchLogId)
         dao.deleteMatchLog(matchLogId)
     }
@@ -131,14 +135,14 @@ class GameRepository(private val dao: GameDao) {
         dao.updateGameGroup(gameGroup)
     }
 
-    suspend fun softDeleteGameGroup(gameGroupId: Long) {
+    suspend fun softDeleteGameGroup(gameGroupId: Long) = db.withTransaction {
         dao.deleteStatusesForGame(gameGroupId)
         dao.deleteMatchesForGame(gameGroupId)
         dao.hardDeleteRulesForGame(gameGroupId)
         dao.hardDeleteGameGroup(gameGroupId)
     }
 
-    suspend fun deleteAllPresetTemplates() {
+    suspend fun deleteAllPresetTemplates() = db.withTransaction {
         val presetIds = dao.getDefaultPresetGameGroupIds()
         for (id in presetIds) {
             dao.deleteStatusesForGame(id)
@@ -172,33 +176,32 @@ class GameRepository(private val dao: GameDao) {
         dao.updateRuleItem(ruleItem)
     }
 
-    suspend fun deleteRuleItem(ruleItemId: Long) {
+    suspend fun deleteRuleItem(ruleItemId: Long) = db.withTransaction {
         dao.deleteStatusesForRule(ruleItemId)
         dao.hardDeleteRuleItem(ruleItemId)
     }
 
-    suspend fun softDeleteRuleItem(ruleItemId: Long) {
+    suspend fun softDeleteRuleItem(ruleItemId: Long) = db.withTransaction {
         dao.deleteStatusesForRule(ruleItemId)
         dao.hardDeleteRuleItem(ruleItemId)
     }
 
-    suspend fun clearAllData() {
+    suspend fun clearAllData() = db.withTransaction {
         dao.clearAllMatchRuleStatuses()
         dao.clearAllMatchLogs()
         dao.clearAllRuleItems()
         dao.clearAllGameGroups()
     }
 
-    suspend fun exportDataJson(): String {
+    suspend fun exportDataJson(settings: ExportImportHelper.AppSettingsBackup? = null): String {
         val games = dao.getAllGameGroups()
         val rules = dao.getAllRuleItems()
         val matches = dao.getAllMatchLogs()
         val statuses = dao.getAllMatchRuleStatuses()
-        return ExportImportHelper.exportToJson(games, rules, matches, statuses)
+        return ExportImportHelper.exportToJson(games, rules, matches, statuses, settings)
     }
 
-    suspend fun importDataJson(jsonString: String, overwrite: Boolean = false): Boolean {
-        val data = ExportImportHelper.parseFromJson(jsonString)
+    suspend fun importData(data: ExportImportHelper.ImportData, overwrite: Boolean = false): Boolean = db.withTransaction {
         if (overwrite) {
             dao.clearAllMatchRuleStatuses()
             dao.clearAllMatchLogs()
@@ -210,19 +213,55 @@ class GameRepository(private val dao: GameDao) {
             dao.insertMatchLogs(data.matchLogs)
             dao.insertMatchRuleStatuses(data.statuses)
         } else {
-            // Merge / append safely
+            // MERGE MODE:
+            // 1. Insert semua data dengan id = 0 agar Room menghasilkan ID baru otomatis
+            // 2. Simpan pemetaan ID lama ke ID baru untuk game, rule, dan match
+            val gameIdMap = mutableMapOf<Long, Long>()
+            val ruleIdMap = mutableMapOf<Long, Long>()
+            val matchIdMap = mutableMapOf<Long, Long>()
+
             for (g in data.gameGroups) {
-                dao.insertGameGroup(g)
+                val oldId = g.id
+                val newId = dao.insertGameGroup(g.copy(id = 0L))
+                gameIdMap[oldId] = newId
             }
+
             for (r in data.ruleItems) {
-                dao.insertRuleItem(r)
+                val newGroupId = gameIdMap[r.gameGroupId] ?: continue
+                val oldId = r.id
+                val newId = dao.insertRuleItem(r.copy(id = 0L, gameGroupId = newGroupId))
+                ruleIdMap[oldId] = newId
             }
+
             for (m in data.matchLogs) {
-                dao.insertMatchLog(m)
+                val newGroupId = gameIdMap[m.gameGroupId] ?: continue
+                val oldId = m.id
+                val newId = dao.insertMatchLog(m.copy(id = 0L, gameGroupId = newGroupId))
+                matchIdMap[oldId] = newId
             }
-            dao.insertMatchRuleStatuses(data.statuses)
+
+            val statusesToInsert = mutableListOf<MatchRuleStatus>()
+            for (s in data.statuses) {
+                val newMatchId = matchIdMap[s.matchLogId] ?: continue
+                val newRuleId = ruleIdMap[s.ruleItemId] ?: continue
+                statusesToInsert.add(
+                    s.copy(
+                        id = 0L,
+                        matchLogId = newMatchId,
+                        ruleItemId = newRuleId
+                    )
+                )
+            }
+            if (statusesToInsert.isNotEmpty()) {
+                dao.insertMatchRuleStatuses(statusesToInsert)
+            }
         }
-        return true
+        true
+    }
+
+    suspend fun importDataJson(jsonString: String, overwrite: Boolean = false): Boolean {
+        val data = ExportImportHelper.parseFromJson(jsonString)
+        return importData(data, overwrite)
     }
 
     suspend fun toggleRuleDefaultDone(ruleId: Long, isDefaultDone: Boolean) {

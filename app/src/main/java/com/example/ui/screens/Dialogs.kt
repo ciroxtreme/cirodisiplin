@@ -500,6 +500,47 @@ fun ImportJsonDialog(
         }
     }
 
+    var showOverwriteConfirm by remember { mutableStateOf(false) }
+
+    if (showOverwriteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showOverwriteConfirm = false },
+            title = {
+                Text(
+                    text = "Konfirmasi Timpa Semua Data",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            text = {
+                Text(
+                    text = "PERINGATAN: Mode timpa (overwrite) akan MENGHAPUS SEMUA DATA saat ini (kelompok game, aturan checklist, riwayat match, dan pengaturan) dan menggantinya seluruhnya dengan data dari file backup.\n\nTindakan ini TIDAK DAPAT DIBATALKAN. Lanjutkan?",
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showOverwriteConfirm = false
+                        onImport(jsonInput.trim(), true)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Ya, Timpa Semua Data", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOverwriteConfirm = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -591,7 +632,11 @@ fun ImportJsonDialog(
                         errorText = "Pilih file atau tempel teks JSON terlebih dahulu"
                         return@Button
                     }
-                    onImport(jsonInput.trim(), overwrite)
+                    if (overwrite) {
+                        showOverwriteConfirm = true
+                    } else {
+                        onImport(jsonInput.trim(), false)
+                    }
                 },
                 modifier = Modifier.testTag("btn_confirm_import")
             ) {

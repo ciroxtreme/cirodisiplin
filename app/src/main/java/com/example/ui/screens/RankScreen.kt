@@ -98,8 +98,6 @@ fun RankScreen(
     rankSettings: RankSettings,
     customOutcomes: List<String>,
     onSaveRankSettings: (RankSettings) -> Unit,
-    onTestSwordSlash: () -> Unit = {},
-    onTestSwordSlashWithTier: (RankTier) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf(RankSubTab.RP_HISTORY) }
@@ -167,21 +165,6 @@ fun RankScreen(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false }
                 ) {
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(Icons.Default.FlashOn, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFFD96B43))
-                                Text("Animasi Tebasan Samurai ⚔️", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                        },
-                        onClick = {
-                            showMenu = false
-                            onTestSwordSlash()
-                        }
-                    )
                     DropdownMenuItem(
                         text = {
                             Row(
@@ -354,34 +337,6 @@ fun RankScreen(
                                         fontWeight = FontWeight.ExtraBold,
                                         color = tierColor
                                     )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0xFF24101A))
-                                        .border(1.2.dp, Color(0xFFFFD54F).copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                                        .clickable { onTestSwordSlash() }
-                                        .padding(horizontal = 8.dp, vertical = 5.dp)
-                                        .testTag("hero_sword_slash_btn")
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.FlashOn,
-                                            contentDescription = "Animasi Tebasan Samurai",
-                                            tint = Color(0xFFFFD54F),
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Text(
-                                            text = "Tebas ⚔️",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
-                                        )
-                                    }
                                 }
                             }
                         }
@@ -782,7 +737,6 @@ fun RankScreen(
     if (showLadderDialog) {
         RankLadderDialog(
             currentTier = rankProfile.currentTier,
-            onTestSwordSlashWithTier = onTestSwordSlashWithTier,
             onDismiss = { showLadderDialog = false }
         )
     }
@@ -1051,7 +1005,6 @@ private fun SeasonHistoryCard(season: SeasonHistoryItem) {
 @Composable
 private fun RankLadderDialog(
     currentTier: RankTier,
-    onTestSwordSlashWithTier: (RankTier) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -1073,7 +1026,7 @@ private fun RankLadderDialog(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Dapatkan RP dari setiap match dengan kepatuhan tinggi. Semakin tinggi tier Samurai, perolehan RP semakin menantang (multiplier ${RankTier.ASHIGARU.multiplier}x turun hingga ${RankTier.TENNO.multiplier}x) dan penalti pelanggaran semakin besar. Tekan ikon ⚔️ untuk melihat animasi tebasan promosi tier.",
+                    text = "Dapatkan RP dari setiap match dengan kepatuhan tinggi. Semakin tinggi tier Samurai, perolehan RP semakin menantang (multiplier ${RankTier.ASHIGARU.multiplier}x turun hingga ${RankTier.TENNO.multiplier}x) dan penalti pelanggaran semakin besar.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 15.sp,
@@ -1130,39 +1083,19 @@ private fun RankLadderDialog(
                                 }
                             }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(
-                                        text = "Mult: ${tier.multiplier}x",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (tier.multiplier < 1.0) MaterialTheme.colorScheme.primary else DoneGreen
-                                    )
-                                    Text(
-                                        text = "Penalti: -${tier.penaltyDeduction} RP",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = SkippedRed
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = {
-                                        onDismiss()
-                                        onTestSwordSlashWithTier(tier)
-                                    },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.FlashOn,
-                                        contentDescription = "Uji Tebasan ${tier.title}",
-                                        tint = color,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "Mult: ${tier.multiplier}x",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (tier.multiplier < 1.0) MaterialTheme.colorScheme.primary else DoneGreen
+                                )
+                                Text(
+                                    text = "Penalti: -${tier.penaltyDeduction} RP",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = SkippedRed
+                                )
                             }
                         }
                     }

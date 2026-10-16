@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
+import com.example.data.ExportImportHelper
 import com.example.data.GameRepository
 import com.example.data.model.ComparisonPeriod
 import com.example.data.model.GameGroup
@@ -45,14 +46,6 @@ enum class MatchFilterMode(val label: String) {
     ALL("Semua")
 }
 
-data class TierPromotionEvent(
-    val previousTier: RankTier,
-    val newTier: RankTier,
-    val currentPoints: Int,
-    val divisionName: String,
-    val isDemo: Boolean = false
-)
-
 class GameHabitViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: GameRepository
@@ -60,7 +53,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
 
     init {
         val db = AppDatabase.getInstance(application)
-        repository = GameRepository(db.gameDao())
+        repository = GameRepository(db)
         val hasInitialized = prefs.getBoolean("has_initialized_seed", false)
         if (!hasInitialized) {
             viewModelScope.launch {
@@ -231,55 +224,6 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         SharingStarted.WhileSubscribed(5000),
         RankCalculator.computeRankProfile(emptyList(), loadRankSettings())
     )
-
-    // Sword Slash Tier Up Promotion Event
-    private var lastObservedTierOrdinal: Int = prefs.getInt("last_observed_tier_ordinal", -1)
-    private val _tierPromotionEvent = MutableStateFlow<TierPromotionEvent?>(null)
-    val tierPromotionEvent: StateFlow<TierPromotionEvent?> = _tierPromotionEvent.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            rankProfile.collect { profile ->
-                val currentOrdinal = profile.currentTier.ordinal
-                if (lastObservedTierOrdinal == -1) {
-                    lastObservedTierOrdinal = currentOrdinal
-                    prefs.edit().putInt("last_observed_tier_ordinal", currentOrdinal).apply()
-                } else if (currentOrdinal > lastObservedTierOrdinal) {
-                    val prevTier = RankTier.values().getOrElse(lastObservedTierOrdinal) { RankTier.ASHIGARU }
-                    _tierPromotionEvent.value = TierPromotionEvent(
-                        previousTier = prevTier,
-                        newTier = profile.currentTier,
-                        currentPoints = profile.currentPoints,
-                        divisionName = profile.divisionName,
-                        isDemo = false
-                    )
-                    lastObservedTierOrdinal = currentOrdinal
-                    prefs.edit().putInt("last_observed_tier_ordinal", currentOrdinal).apply()
-                } else if (currentOrdinal < lastObservedTierOrdinal) {
-                    lastObservedTierOrdinal = currentOrdinal
-                    prefs.edit().putInt("last_observed_tier_ordinal", currentOrdinal).apply()
-                }
-            }
-        }
-    }
-
-    fun dismissTierPromotion() {
-        _tierPromotionEvent.value = null
-    }
-
-    fun triggerDemoSwordSlash(targetTier: RankTier? = null) {
-        val current = rankProfile.value
-        val newTier = targetTier ?: current.currentTier
-        val prevOrdinal = (newTier.ordinal - 1).coerceAtLeast(0)
-        val prevTier = RankTier.values()[prevOrdinal]
-        _tierPromotionEvent.value = TierPromotionEvent(
-            previousTier = prevTier,
-            newTier = newTier,
-            currentPoints = current.currentPoints,
-            divisionName = if (newTier == current.currentTier) current.divisionName else newTier.title,
-            isDemo = true
-        )
-    }
 
     private fun computeStats(
         allMatches: List<MatchDetail>,
@@ -831,7 +775,12 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun exportData(onReady: (String) -> Unit) {
         viewModelScope.launch {
-            val json = repository.exportDataJson()
+            val settings = ExportImportHelper.AppSettingsBackup(
+                customOutcomes = _customMatchOutcomes.value,
+                rankSettings = _rankSettings.value,
+                matchFilterMode = _matchFilterMode.value.name
+            )
+            val json = repository.exportDataJson(settings)
             onReady(json)
         }
     }
@@ -839,15 +788,34 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     fun importData(jsonString: String, overwrite: Boolean = false, onResult: (Boolean, String) -> Unit) {
         viewModelScope.launch {
             try {
-                val success = repository.importDataJson(jsonString, overwrite)
+                val data = ExportImportHelper.parseFromJson(jsonString)
+                val success = repository.importData(data, overwrite)
                 if (success) {
-                    showToast(if (overwrite) "Data berhasil digantikan dari backup!" else "Data backup berhasil digabungkan!")
-                    onResult(true, "Impor berhasil")
+                    // Restore settings jika ada di file backup (v2). Jika tidak ada (v1), abaikan tanpa error.
+                    data.settings?.let { s ->
+                        if (s.customOutcomes.isNotEmpty()) {
+                            _customMatchOutcomes.value = s.customOutcomes
+                            prefs.edit().putString("custom_match_outcomes_list", s.customOutcomes.joinToString(";;;")).apply()
+                        }
+                        updateRankSettings(s.rankSettings)
+                        try {
+                            val mode = MatchFilterMode.valueOf(s.matchFilterMode)
+                            _matchFilterMode.value = mode
+                            prefs.edit().putString("match_filter_mode", mode.name).apply()
+                        } catch (_: Exception) {}
+                    }
+                    val msg = if (overwrite) "Data & pengaturan berhasil digantikan dari backup!" else "Data backup berhasil digabungkan!"
+                    showToast(msg)
+                    onResult(true, msg)
                 } else {
-                    onResult(false, "Format data tidak valid")
+                    val msg = "Format data backup tidak valid"
+                    showToast(msg)
+                    onResult(false, msg)
                 }
             } catch (e: Exception) {
-                onResult(false, "Gagal mengimpor: ${e.localizedMessage}")
+                val msg = e.localizedMessage ?: "Gagal memproses file backup"
+                showToast("Gagal impor: $msg")
+                onResult(false, msg)
             }
         }
     }

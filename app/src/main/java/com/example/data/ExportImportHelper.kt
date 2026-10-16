@@ -3,20 +3,28 @@ package com.example.data
 import com.example.data.model.GameGroup
 import com.example.data.model.MatchLog
 import com.example.data.model.MatchRuleStatus
+import com.example.data.model.RankSettings
 import com.example.data.model.RuleItem
 import org.json.JSONArray
 import org.json.JSONObject
 
 object ExportImportHelper {
 
+    data class AppSettingsBackup(
+        val customOutcomes: List<String>,
+        val rankSettings: RankSettings,
+        val matchFilterMode: String
+    )
+
     fun exportToJson(
         gameGroups: List<GameGroup>,
         ruleItems: List<RuleItem>,
         matchLogs: List<MatchLog>,
-        statuses: List<MatchRuleStatus>
+        statuses: List<MatchRuleStatus>,
+        settings: AppSettingsBackup? = null
     ): String {
         val root = JSONObject()
-        root.put("version", 1)
+        root.put("version", 2)
         root.put("appName", "GameCheck")
         root.put("exportedAt", System.currentTimeMillis())
 
@@ -74,6 +82,35 @@ object ExportImportHelper {
         }
         root.put("matchRuleStatuses", statusesArr)
 
+        if (settings != null) {
+            val settingsObj = JSONObject()
+            val outcomesArr = JSONArray()
+            for (outcome in settings.customOutcomes) {
+                outcomesArr.put(outcome)
+            }
+            settingsObj.put("customOutcomes", outcomesArr)
+
+            val rankObj = JSONObject()
+            rankObj.put("base100", settings.rankSettings.base100)
+            rankObj.put("base80", settings.rankSettings.base80)
+            rankObj.put("base50", settings.rankSettings.base50)
+            rankObj.put("streakBonus", settings.rankSettings.streakBonus)
+            rankObj.put("winBonus", settings.rankSettings.winBonus)
+            rankObj.put("loseBonus", settings.rankSettings.loseBonus)
+            rankObj.put("drawBonus", settings.rankSettings.drawBonus)
+
+            val bonusMapObj = JSONObject()
+            settings.rankSettings.outcomeRpBonusMap.forEach { (k, v) ->
+                bonusMapObj.put(k, v)
+            }
+            rankObj.put("outcomeRpBonusMap", bonusMapObj)
+            settingsObj.put("rankSettings", rankObj)
+
+            settingsObj.put("matchFilterMode", settings.matchFilterMode)
+
+            root.put("settings", settingsObj)
+        }
+
         return root.toString(2)
     }
 
@@ -81,11 +118,31 @@ object ExportImportHelper {
         val gameGroups: List<GameGroup>,
         val ruleItems: List<RuleItem>,
         val matchLogs: List<MatchLog>,
-        val statuses: List<MatchRuleStatus>
+        val statuses: List<MatchRuleStatus>,
+        val settings: AppSettingsBackup? = null
     )
 
     fun parseFromJson(jsonString: String): ImportData {
-        val root = JSONObject(jsonString)
+        val root = try {
+            JSONObject(jsonString)
+        } catch (e: Exception) {
+            throw IllegalArgumentException("Format data JSON tidak valid: ${e.localizedMessage}")
+        }
+
+        // Validasi appName == "GameCheck"
+        val appName = root.optString("appName", "")
+        if (appName != "GameCheck") {
+            throw IllegalArgumentException("File backup bukan untuk aplikasi GameCheck (appName: '$appName')")
+        }
+
+        // Validasi field version
+        if (!root.has("version")) {
+            throw IllegalArgumentException("File backup tidak memiliki field 'version'")
+        }
+        val version = root.optInt("version", -1)
+        if (version < 1) {
+            throw IllegalArgumentException("Versi file backup tidak valid ($version)")
+        }
 
         val gamesList = mutableListOf<GameGroup>()
         val gamesArr = root.optJSONArray("gameGroups") ?: JSONArray()
@@ -153,11 +210,62 @@ object ExportImportHelper {
             )
         }
 
+        // Parsing settings (jika ada di v2, jika v1 abaikan tanpa error)
+        var settingsBackup: AppSettingsBackup? = null
+        if (root.has("settings") && !root.isNull("settings")) {
+            try {
+                val settingsObj = root.getJSONObject("settings")
+
+                val outcomesList = mutableListOf<String>()
+                val outcomesArr = settingsObj.optJSONArray("customOutcomes")
+                if (outcomesArr != null) {
+                    for (i in 0 until outcomesArr.length()) {
+                        val item = outcomesArr.getString(i)
+                        if (item.isNotBlank()) outcomesList.add(item)
+                    }
+                }
+
+                var rankSettings = RankSettings()
+                val rankObj = settingsObj.optJSONObject("rankSettings")
+                if (rankObj != null) {
+                    val bonusMap = mutableMapOf<String, Int>()
+                    val bonusMapObj = rankObj.optJSONObject("outcomeRpBonusMap")
+                    if (bonusMapObj != null) {
+                        val keys = bonusMapObj.keys()
+                        while (keys.hasNext()) {
+                            val key = keys.next()
+                            bonusMap[key] = bonusMapObj.getInt(key)
+                        }
+                    }
+                    rankSettings = RankSettings(
+                        base100 = rankObj.optInt("base100", 45),
+                        base80 = rankObj.optInt("base80", 30),
+                        base50 = rankObj.optInt("base50", 10),
+                        streakBonus = rankObj.optInt("streakBonus", 3),
+                        winBonus = rankObj.optInt("winBonus", 8),
+                        loseBonus = rankObj.optInt("loseBonus", 0),
+                        drawBonus = rankObj.optInt("drawBonus", 0),
+                        outcomeRpBonusMap = bonusMap
+                    )
+                }
+
+                val filterMode = settingsObj.optString("matchFilterMode", "TODAY")
+                settingsBackup = AppSettingsBackup(
+                    customOutcomes = if (outcomesList.isNotEmpty()) outcomesList else listOf("Menang", "Kalah", "Seri"),
+                    rankSettings = rankSettings,
+                    matchFilterMode = filterMode
+                )
+            } catch (e: Exception) {
+                // Abaikan kesalahan parsial jika parsing settings gagal
+            }
+        }
+
         return ImportData(
             gameGroups = gamesList,
             ruleItems = rulesList,
             matchLogs = matchesList,
-            statuses = statusesList
+            statuses = statusesList,
+            settings = settingsBackup
         )
     }
 }
