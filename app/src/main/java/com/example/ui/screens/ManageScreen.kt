@@ -1,9 +1,16 @@
 package com.example.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,9 +106,6 @@ fun ManageScreen(
     var editingGame by remember { mutableStateOf<GameGroup?>(null) }
     var gameToDelete by remember { mutableStateOf<GameGroup?>(null) }
 
-    var showExportDialog by remember { mutableStateOf(false) }
-    var exportJsonContent by remember { mutableStateOf("") }
-    var showImportDialog by remember { mutableStateOf(false) }
     var showReseedConfirm by remember { mutableStateOf(false) }
     var showDeleteAllTemplatesConfirm by remember { mutableStateOf(false) }
 
@@ -132,21 +136,97 @@ fun ManageScreen(
         }
     }
 
-    // Launcher for user to save JSON backup to their chosen folder
-    val saveJsonCustomFolderLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
+    // Launcher untuk menyimpan file backup kustom .ciro ke folder pilihan user via SAF
+    val saveCiroBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
-        if (uri != null && exportJsonContent.isNotEmpty()) {
+        if (uri != null) {
+            onExportData { json ->
+                scope.launch(Dispatchers.IO) {
+                    try {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(json.toByteArray(Charsets.UTF_8))
+                        }
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Berkas cadangan .ciro berhasil disimpan!", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Gagal menyimpan berkas: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // State untuk konfirmasi pemulihan dari berkas .ciro
+    var pendingRestoreContent by remember { mutableStateOf<String?>(null) }
+    var showRestoreConfirmDialog by remember { mutableStateOf(false) }
+
+    // Launcher untuk memilih dan membaca berkas backup .ciro dari penyimpanan
+    val restoreCiroFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
             scope.launch(Dispatchers.IO) {
                 try {
-                    context.contentResolver.openOutputStream(uri)?.use { out ->
-                        out.write(exportJsonContent.toByteArray(Charsets.UTF_8))
+                    val content = context.contentResolver.openInputStream(uri)?.use { stream ->
+                        stream.bufferedReader(Charsets.UTF_8).readText()
                     }
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Cadangan JSON berhasil disimpan!", Toast.LENGTH_SHORT).show()
+                    if (!content.isNullOrBlank()) {
+                        withContext(Dispatchers.Main) {
+                            pendingRestoreContent = content
+                            showRestoreConfirmDialog = true
+                        }
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Berkas .ciro kosong atau tidak valid!", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Gagal membaca berkas: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper untuk membagikan berkas .ciro ke Telegram / aplikasi lain
+    fun shareCiroFile() {
+        onExportData { json ->
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val cacheDir = File(context.cacheDir, "backups").apply { mkdirs() }
+                    val sdf = SimpleDateFormat("yyyy_MM_dd", Locale.US)
+                    val fileName = "Backup_${sdf.format(Date())}.ciro"
+                    val backupFile = File(cacheDir, fileName)
+                    backupFile.writeText(json, Charsets.UTF_8)
+
+                    val contentUri = FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        backupFile
+                    )
+
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/octet-stream"
+                        putExtra(Intent.EXTRA_STREAM, contentUri)
+                        putExtra(Intent.EXTRA_SUBJECT, fileName)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        context.startActivity(Intent.createChooser(shareIntent, "Kirim / Bagikan Berkas .ciro"))
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Gagal membagikan berkas: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -617,11 +697,11 @@ fun ManageScreen(
                 }
             }
 
-            // --- SECTION 4: CADANGAN & PEMULIHAN (JSON) ---
+            // --- SECTION 4: CADANGAN DATA FILE KUSTOM (.CIRO) ---
             item(key = "section_header_backup") {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "CADANGAN & PEMULIHAN (JSON)",
+                    text = "CADANGAN & PEMULIHAN BERKAS",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -630,55 +710,119 @@ fun ManageScreen(
             }
 
             item(key = "card_backup_restore") {
+                val todayStr = remember {
+                    val sdf = SimpleDateFormat("yyyy_MM_dd", Locale.US)
+                    sdf.format(Date())
+                }
+
                 Card(
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Ekspor semua data match, checklist, dan kelompok game ke format JSON untuk dicadangkan atau dipulihkan.",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 16.sp
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = "Cadangan Data File Kustom (.ciro)",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Simpan & pulihkan data match dan kebiasaan dalam format berkas .ciro pribadi tanpa salin-tempel teks.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 16.sp
+                            )
+                        }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        // Tombol 1: Simpan File (Backup_YYYY_MM_DD.ciro) - Tombol Utama Warna Gelap/Dominan
+                        Button(
+                            onClick = {
+                                try {
+                                    saveCiroBackupLauncher.launch("Backup_${todayStr}.ciro")
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                }
+                            },
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF141923),
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
                         ) {
-                            Button(
-                                onClick = {
-                                    onExportData { json ->
-                                        exportJsonContent = json
-                                        showExportDialog = true
-                                    }
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("btn_export_json")
-                            ) {
-                                Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Export Data")
-                            }
+                            Icon(
+                                imageVector = Icons.Default.SaveAlt,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = Color.White
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Simpan File (Backup_${todayStr}.ciro)",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
 
-                            OutlinedButton(
-                                onClick = { showImportDialog = true },
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("btn_import_json")
-                            ) {
-                                Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Import Data")
-                            }
+                        // Tombol 2: Kirim / Bagikan File .ciro ke Telegram
+                        OutlinedButton(
+                            onClick = { shareCiroFile() },
+                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Kirim / Bagikan File .ciro ke Telegram",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        // Tombol 3: Pulihkan dari Berkas (.ciro)
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    restoreCiroFileLauncher.launch(arrayOf("*/*"))
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                }
+                            },
+                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Pulihkan dari Berkas (.ciro)",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
 
                         Box(
@@ -799,31 +943,54 @@ fun ManageScreen(
         )
     }
 
-    if (showExportDialog) {
-        ExportJsonDialog(
-            jsonContent = exportJsonContent,
-            onDismiss = { showExportDialog = false },
-            onSaveToFolder = {
-                try {
-                    saveJsonCustomFolderLauncher.launch("GameCheck_Backup.json")
-                } catch (e: Exception) {
-                    e.printStackTrace()
+    if (showRestoreConfirmDialog && pendingRestoreContent != null) {
+        val restoreContent = pendingRestoreContent!!
+        AlertDialog(
+            onDismissRequest = {
+                showRestoreConfirmDialog = false
+                pendingRestoreContent = null
+            },
+            title = {
+                Text(
+                    text = "Pulihkan Data dari Berkas .ciro?",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Aplikasi akan memulihkan seluruh kelompok game, checklist, dan riwayat match dari berkas ini.\n\nApakah kamu ingin mengganti data saat ini dengan data dari berkas cadangan ini?",
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRestoreConfirmDialog = false
+                        pendingRestoreContent = null
+                        onImportData(restoreContent, true) { success, message ->
+                            Toast.makeText(
+                                context,
+                                if (success) "Data berhasil dipulihkan dari berkas .ciro!" else "Gagal memulihkan: $message",
+                                if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Ya, Pulihkan Data", fontWeight = FontWeight.Bold)
                 }
-            }
-        )
-    }
-
-    if (showImportDialog) {
-        ImportJsonDialog(
-            onDismiss = { showImportDialog = false },
-            onImport = { json, overwrite ->
-                showImportDialog = false
-                onImportData(json, overwrite) { success, message ->
-                    Toast.makeText(
-                        context,
-                        if (success) message else "Gagal impor: $message",
-                        if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
-                    ).show()
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showRestoreConfirmDialog = false
+                        pendingRestoreContent = null
+                    }
+                ) {
+                    Text("Batal")
                 }
             }
         )
