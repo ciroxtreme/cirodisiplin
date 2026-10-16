@@ -113,7 +113,7 @@ fun MatchScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "GameCheck",
+                        text = "Tuan Ciro",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -122,10 +122,10 @@ fun MatchScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "OFFLINE",
+                            text = "侍 SAMURAI",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -133,7 +133,7 @@ fun MatchScreen(
                     }
                 }
                 Text(
-                    text = "Tracker kepatuhan checklist kebiasaan per match",
+                    text = "おかえりなさい (Okaerinasai) • Semangat bertarung hari ini, Shogun!",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
