@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -712,7 +713,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 showToast("Match berhasil dicatat!")
 
                 // Hitung tier profil terbaru secara deterministik
-                val latestMatches = repository.getMatchDetailsDirect()
+                val latestMatches = repository.matchDetails.first()
                 val newProfile = RankCalculator.computeRankProfile(latestMatches, _rankSettings.value)
                 val newTier = newProfile.currentTier
 
