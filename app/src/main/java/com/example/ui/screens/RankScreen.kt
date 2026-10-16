@@ -76,6 +76,7 @@ import com.example.data.model.RankTier
 import com.example.data.model.SamuraiAchievement
 import com.example.data.model.SeasonHistoryItem
 import com.example.ui.components.IconHelper
+import com.example.ui.components.TierIcons
 import com.example.ui.theme.DoneGreen
 import com.example.ui.theme.DoneGreenContainer
 import com.example.ui.theme.SkippedRed
@@ -296,8 +297,8 @@ fun RankScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = IconHelper.getIconVector(rankProfile.currentTier.iconName),
-                                        contentDescription = null,
+                                        imageVector = TierIcons.getTierIcon(rankProfile.currentTier),
+                                        contentDescription = rankProfile.currentTier.title,
                                         tint = tierColor,
                                         modifier = Modifier.size(26.dp)
                                     )
@@ -935,8 +936,8 @@ private fun SeasonHistoryCard(season: SeasonHistoryItem) {
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = IconHelper.getIconVector(season.finalTier.iconName),
-                        contentDescription = null,
+                        imageVector = TierIcons.getTierIcon(season.finalTier),
+                        contentDescription = season.finalTier.title,
                         tint = tierColor,
                         modifier = Modifier.size(22.dp)
                     )
@@ -1063,8 +1064,8 @@ private fun RankLadderDialog(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
-                                    imageVector = IconHelper.getIconVector(tier.iconName),
-                                    contentDescription = null,
+                                    imageVector = TierIcons.getTierIcon(tier),
+                                    contentDescription = tier.title,
                                     tint = color,
                                     modifier = Modifier.size(18.dp)
                                 )

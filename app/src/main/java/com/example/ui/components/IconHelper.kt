@@ -94,7 +94,15 @@ object IconHelper {
             "workspace_premium" -> Icons.Default.MilitaryTech
             "verified" -> Icons.Default.CheckCircle
             "spa" -> Icons.Default.SelfImprovement
-            "diversity_2" -> Icons.Default.SportsEsports
+            // Tier Japanese Samurai Icons
+            "tier_ashigaru", "ashigaru" -> TierIcons.Ashigaru
+            "tier_ronin", "ronin" -> TierIcons.Ronin
+            "tier_samurai", "samurai" -> TierIcons.Samurai
+            "tier_hatamoto", "hatamoto" -> TierIcons.Hatamoto
+            "tier_daimyo", "daimyo" -> TierIcons.Daimyo
+            "tier_taisho", "taisho" -> TierIcons.Taisho
+            "tier_shogun", "shogun" -> TierIcons.Shogun
+            "tier_tenno", "tenno" -> TierIcons.Tenno
             else -> Icons.Default.CheckCircle
         }
     }

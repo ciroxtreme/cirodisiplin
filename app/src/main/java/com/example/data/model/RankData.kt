@@ -10,14 +10,14 @@ enum class RankTier(
     val iconName: String,
     val multiplier: Double = 1.0
 ) {
-    ASHIGARU("Ashigaru", "Prajurit Tombak Pemula", 0, 199, "#8D99AE", 8, "shield", 1.0),
-    RONIN("Ronin", "Pendekar Tanpa Tuan", 200, 449, "#CD7F32", 12, "shield", 0.9),
-    SAMURAI("Samurai", "Ksatria Bushido Tangguh", 450, 749, "#B0BEC5", 15, "military_tech", 0.8),
-    HATAMOTO("Hatamoto", "Pengawal Elit Kehormatan", 750, 1099, "#EAB308", 18, "military_tech", 0.75),
-    DAIMYO("Daimyo", "Tuan Feodal Berkuasa", 1100, 1499, "#06B6D4", 22, "workspace_premium", 0.7),
-    TAISHO("Taisho", "Jenderal Perang Legendaris", 1500, 1999, "#38BDF8", 26, "diamond", 0.65),
-    SHOGUN("Shogun", "Panglima Tertinggi Perang", 2000, 2699, "#A855F7", 30, "emoji_events", 0.6),
-    TENNO("Tenno (Kaisar)", "Kaisar Agung Kekaisaran", 2700, 99999, "#F59E0B", 35, "trophy", 0.5);
+    ASHIGARU("Ashigaru", "Prajurit Tombak Pemula", 0, 199, "#8D99AE", 8, "tier_ashigaru", 1.0),
+    RONIN("Ronin", "Pendekar Tanpa Tuan", 200, 449, "#CD7F32", 12, "tier_ronin", 0.9),
+    SAMURAI("Samurai", "Ksatria Bushido Tangguh", 450, 749, "#B0BEC5", 15, "tier_samurai", 0.8),
+    HATAMOTO("Hatamoto", "Pengawal Elit Kehormatan", 750, 1099, "#EAB308", 18, "tier_hatamoto", 0.75),
+    DAIMYO("Daimyo", "Tuan Feodal Berkuasa", 1100, 1499, "#06B6D4", 22, "tier_daimyo", 0.7),
+    TAISHO("Taisho", "Jenderal Perang Legendaris", 1500, 1999, "#38BDF8", 26, "tier_taisho", 0.65),
+    SHOGUN("Shogun", "Panglima Tertinggi Perang", 2000, 2699, "#A855F7", 30, "tier_shogun", 0.6),
+    TENNO("Tenno (Kaisar)", "Kaisar Agung Kekaisaran", 2700, 99999, "#F59E0B", 35, "tier_tenno", 0.5);
 
     companion object {
         fun getTierForPoints(points: Int): RankTier {
