@@ -136,7 +136,7 @@ fun ManageScreen(
         }
     }
 
-    // Launcher untuk menyimpan file backup kustom .ciro ke folder pilihan user via SAF
+    // Launcher untuk menyimpan file backup kustom .cirodisiplin ke folder pilihan user via SAF
     val saveCiroBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
@@ -148,7 +148,7 @@ fun ManageScreen(
                             out.write(json.toByteArray(Charsets.UTF_8))
                         }
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(context, "Berkas cadangan .ciro berhasil disimpan!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Berkas cadangan .cirodisiplin berhasil disimpan!", Toast.LENGTH_SHORT).show()
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -161,11 +161,11 @@ fun ManageScreen(
         }
     }
 
-    // State untuk konfirmasi pemulihan dari berkas .ciro
+    // State untuk konfirmasi pemulihan dari berkas .cirodisiplin
     var pendingRestoreContent by remember { mutableStateOf<String?>(null) }
     var showRestoreConfirmDialog by remember { mutableStateOf(false) }
 
-    // Launcher untuk memilih dan membaca berkas backup .ciro dari penyimpanan
+    // Launcher untuk memilih dan membaca berkas backup .cirodisiplin dari penyimpanan
     val restoreCiroFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -182,7 +182,7 @@ fun ManageScreen(
                         }
                     } else {
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(context, "Berkas .ciro kosong atau tidak valid!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Berkas .cirodisiplin kosong atau tidak valid!", Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
@@ -195,14 +195,14 @@ fun ManageScreen(
         }
     }
 
-    // Helper untuk membagikan berkas .ciro ke Telegram / aplikasi lain
+    // Helper untuk membagikan berkas .cirodisiplin ke Telegram / aplikasi lain
     fun shareCiroFile() {
         onExportData { json ->
             scope.launch(Dispatchers.IO) {
                 try {
                     val cacheDir = File(context.cacheDir, "backups").apply { mkdirs() }
                     val sdf = SimpleDateFormat("yyyy_MM_dd", Locale.US)
-                    val fileName = "Backup_${sdf.format(Date())}.ciro"
+                    val fileName = "Backup_${sdf.format(Date())}.cirodisiplin"
                     val backupFile = File(cacheDir, fileName)
                     backupFile.writeText(json, Charsets.UTF_8)
 
@@ -220,7 +220,7 @@ fun ManageScreen(
                     }
 
                     withContext(Dispatchers.Main) {
-                        context.startActivity(Intent.createChooser(shareIntent, "Kirim / Bagikan Berkas .ciro"))
+                        context.startActivity(Intent.createChooser(shareIntent, "Kirim / Bagikan Berkas .cirodisiplin"))
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -727,24 +727,24 @@ fun ManageScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Cadangan Data File Kustom (.ciro)",
+                                text = "Cadangan Data File Kustom (.cirodisiplin)",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Simpan & pulihkan data match dan kebiasaan dalam format berkas .ciro pribadi tanpa salin-tempel teks.",
+                                text = "Simpan & pulihkan data match dan kebiasaan dalam format berkas .cirodisiplin pribadi tanpa salin-tempel teks.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 16.sp
                             )
                         }
 
-                        // Tombol 1: Simpan File (Backup_YYYY_MM_DD.ciro) - Tombol Utama Warna Gelap/Dominan
+                        // Tombol 1: Simpan File (Backup_YYYY_MM_DD.cirodisiplin) - Tombol Utama Warna Gelap/Dominan
                         Button(
                             onClick = {
                                 try {
-                                    saveCiroBackupLauncher.launch("Backup_${todayStr}.ciro")
+                                    saveCiroBackupLauncher.launch("Backup_${todayStr}.cirodisiplin")
                                 } catch (e: Exception) {
                                     e.printStackTrace()
                                 }
@@ -766,14 +766,14 @@ fun ManageScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Simpan File (Backup_${todayStr}.ciro)",
+                                text = "Simpan File (Backup_${todayStr}.cirodisiplin)",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.White
                             )
                         }
 
-                        // Tombol 2: Kirim / Bagikan File .ciro ke Telegram
+                        // Tombol 2: Kirim / Bagikan File .cirodisiplin ke Telegram
                         OutlinedButton(
                             onClick = { shareCiroFile() },
                             shape = RoundedCornerShape(24.dp),
@@ -789,14 +789,14 @@ fun ManageScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Kirim / Bagikan File .ciro ke Telegram",
+                                text = "Kirim / Bagikan File .cirodisiplin ke Telegram",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
-                        // Tombol 3: Pulihkan dari Berkas (.ciro)
+                        // Tombol 3: Pulihkan dari Berkas (.cirodisiplin)
                         OutlinedButton(
                             onClick = {
                                 try {
@@ -818,7 +818,7 @@ fun ManageScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Pulihkan dari Berkas (.ciro)",
+                                text = "Pulihkan dari Berkas (.cirodisiplin)",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -952,7 +952,7 @@ fun ManageScreen(
             },
             title = {
                 Text(
-                    text = "Pulihkan Data dari Berkas .ciro?",
+                    text = "Pulihkan Data dari Berkas .cirodisiplin?",
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -971,7 +971,7 @@ fun ManageScreen(
                         onImportData(restoreContent, true) { success, message ->
                             Toast.makeText(
                                 context,
-                                if (success) "Data berhasil dipulihkan dari berkas .ciro!" else "Gagal memulihkan: $message",
+                                if (success) "Data berhasil dipulihkan dari berkas .cirodisiplin!" else "Gagal memulihkan: $message",
                                 if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
                             ).show()
                         }

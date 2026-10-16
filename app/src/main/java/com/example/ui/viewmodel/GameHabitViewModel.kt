@@ -658,6 +658,19 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingTimestamp.value = timestamp
     }
 
+    // --- TIER UP FIRE CELEBRATION EVENT ---
+    data class TierUpEvent(
+        val previousTier: RankTier?,
+        val newTier: RankTier
+    )
+
+    private val _tierUpEvent = MutableStateFlow<TierUpEvent?>(null)
+    val tierUpEvent: StateFlow<TierUpEvent?> = _tierUpEvent.asStateFlow()
+
+    fun dismissTierUpEvent() {
+        _tierUpEvent.value = null
+    }
+
     fun setLoggingNotes(notes: String) {
         _loggingNotes.value = notes
     }
@@ -671,6 +684,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         val editTarget = _editingMatchDetail.value
 
         viewModelScope.launch {
+            // Catat tier sebelum input data match baru
+            val previousTier = rankProfile.value.currentTier
+
             if (editTarget != null) {
                 repository.updateMatch(
                     matchLogId = editTarget.matchLog.id,
@@ -694,6 +710,16 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 prefs.edit().putLong("last_used_game_id", gameId).apply()
                 _isLoggingOpen.value = false
                 showToast("Match berhasil dicatat!")
+
+                // Hitung tier profil terbaru secara deterministik
+                val latestMatches = repository.getMatchDetailsDirect()
+                val newProfile = RankCalculator.computeRankProfile(latestMatches, _rankSettings.value)
+                val newTier = newProfile.currentTier
+
+                // Jika tier naik lebih tinggi (ordinal lebih besar), picu animasi api satu kali
+                if (newTier.ordinal > previousTier.ordinal) {
+                    _tierUpEvent.value = TierUpEvent(previousTier = previousTier, newTier = newTier)
+                }
             }
         }
     }

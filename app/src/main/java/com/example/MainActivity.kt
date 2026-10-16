@@ -224,6 +224,16 @@ class MainActivity : ComponentActivity() {
                             onSubmit = { viewModel.submitMatchLog() }
                         )
                     }
+
+                    // Tier Up Blazing Fire Celebration Animation Modal
+                    val tierUpEvent by viewModel.tierUpEvent.collectAsStateWithLifecycle()
+                    tierUpEvent?.let { event ->
+                        com.example.ui.components.TierUpFireCelebrationDialog(
+                            previousTier = event.previousTier,
+                            newTier = event.newTier,
+                            onDismiss = { viewModel.dismissTierUpEvent() }
+                        )
+                    }
                 }
             }
         }
