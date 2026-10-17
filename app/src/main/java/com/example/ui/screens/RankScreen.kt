@@ -75,6 +75,7 @@ import com.example.data.model.RankSettings
 import com.example.data.model.RankTier
 import com.example.data.model.SamuraiAchievement
 import com.example.data.model.SeasonHistoryItem
+import com.example.ui.components.AchievementIcons
 import com.example.ui.components.IconHelper
 import com.example.ui.components.TierIcons
 import com.example.ui.theme.DoneGreen
@@ -640,7 +641,7 @@ fun RankScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.EmojiEvents,
+                                            imageVector = AchievementIcons.Kensei15,
                                             contentDescription = null,
                                             tint = WinGold,
                                             modifier = Modifier.size(20.dp)
@@ -1312,7 +1313,7 @@ private fun TierVariablesConfigDialog(
 @Composable
 private fun SamuraiAchievementCard(achievement: SamuraiAchievement) {
     val isUnlocked = achievement.isUnlocked
-    val iconVector = IconHelper.getIconVector(achievement.iconName)
+    val iconVector = AchievementIcons.getAchievementVector(achievement.id, achievement.iconName)
     val progressFraction = if (achievement.targetGoal > 0) {
         (achievement.currentProgress.toFloat() / achievement.targetGoal).coerceIn(0f, 1f)
     } else 0f
@@ -1343,10 +1344,10 @@ private fun SamuraiAchievementCard(achievement: SamuraiAchievement) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Icon emblem box
+            // Icon emblem box (Inline SVG Vector)
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         if (isUnlocked) WinGold.copy(alpha = 0.16f)
@@ -1360,11 +1361,30 @@ private fun SamuraiAchievementCard(achievement: SamuraiAchievement) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isUnlocked) iconVector else Icons.Default.Lock,
+                    imageVector = iconVector,
                     contentDescription = null,
-                    tint = if (isUnlocked) WinGold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.size(24.dp)
+                    tint = if (isUnlocked) WinGold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                    modifier = Modifier.size(28.dp)
                 )
+                if (!isUnlocked) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(2.dp)
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(9.dp)
+                        )
+                    }
+                }
             }
 
             // Info column

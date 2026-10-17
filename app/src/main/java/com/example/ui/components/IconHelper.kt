@@ -103,6 +103,18 @@ object IconHelper {
             "tier_taisho", "taisho" -> TierIcons.Taisho
             "tier_shogun", "shogun" -> TierIcons.Shogun
             "tier_tenno", "tenno" -> TierIcons.Tenno
+            // Achievement Japanese Samurai Icons
+            "kenshin_100", "kenshin" -> AchievementIcons.Kenshin100
+            "meiyo_90", "meiyo" -> AchievementIcons.Meiyo90
+            "giri_80", "giri" -> AchievementIcons.Giri80
+            "ichigeki_3", "ichigeki" -> AchievementIcons.Ichigeki3
+            "fudoshin_5", "fudoshin" -> AchievementIcons.Fudoshin5
+            "musashi_10", "musashi" -> AchievementIcons.Musashi10
+            "kensei_15", "kensei" -> AchievementIcons.Kensei15
+            "hatsujin_1", "hatsujin" -> AchievementIcons.Hatsujin1
+            "hyakusen_25", "hyakusen" -> AchievementIcons.Hyakusen25
+            "sengun_50", "sengun" -> AchievementIcons.Sengun50
+            "hatamoto_honor" -> AchievementIcons.HatamotoHonor
             else -> Icons.Default.CheckCircle
         }
     }
