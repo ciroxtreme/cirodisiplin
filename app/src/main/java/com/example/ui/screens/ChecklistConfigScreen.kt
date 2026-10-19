@@ -112,7 +112,7 @@ fun ChecklistConfigScreen(
     var showCustomOutcomeDialog by remember { mutableStateOf(false) }
     var editingCustomOutcome by remember { mutableStateOf<String?>(null) }
     var customOutcomeInput by remember { mutableStateOf("") }
-    var ruleToDisableDefault by remember { mutableStateOf<RuleItem?>(null) }
+    var ruleToEnableDefault by remember { mutableStateOf<RuleItem?>(null) }
 
     val selectedGame = remember(selectedGameId, games) {
         games.firstOrNull { it.id == selectedGameId }
@@ -451,11 +451,11 @@ fun ChecklistConfigScreen(
                                         checked = rule.isDefaultDone,
                                         onCheckedChange = { checked ->
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            if (!checked) {
-                                                // Mau menonaktifkan default centang -> Beri jeda 10 detik agar sadar dan jujur
-                                                ruleToDisableDefault = rule
+                                            if (checked) {
+                                                // Mau mengaktifkan default centang otomatis -> Beri jeda 10 detik agar sadar dan jujur
+                                                ruleToEnableDefault = rule
                                             } else {
-                                                onToggleDefaultDone(rule.id, true)
+                                                onToggleDefaultDone(rule.id, false)
                                             }
                                         },
                                         colors = SwitchDefaults.colors(
@@ -907,8 +907,8 @@ fun ChecklistConfigScreen(
         )
     }
 
-    // Dialog Jeda 10 Detik Saat Menonaktifkan Default Dicentang (Agar Sadar & Jujur)
-    ruleToDisableDefault?.let { targetRule ->
+    // Dialog Jeda 10 Detik Saat Mengaktifkan Default Dicentang Otomatis (Agar Sadar & Jujur)
+    ruleToEnableDefault?.let { targetRule ->
         var secondsLeft by remember(targetRule.id) { mutableStateOf(10) }
 
         LaunchedEffect(targetRule.id) {
@@ -921,20 +921,20 @@ fun ChecklistConfigScreen(
 
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {
-                ruleToDisableDefault = null
+                ruleToEnableDefault = null
             },
             icon = {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(SkippedRed.copy(alpha = 0.12f)),
+                        .background(DoneGreen.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.HourglassTop,
                         contentDescription = null,
-                        tint = SkippedRed,
+                        tint = DoneGreen,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -955,7 +955,7 @@ fun ChecklistConfigScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Anda akan mematikan centang otomatis untuk aturan:",
+                        text = "Anda akan mengaktifkan CENTANG OTOMATIS untuk aturan:",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -981,7 +981,7 @@ fun ChecklistConfigScreen(
                     }
 
                     Text(
-                        text = "Apakah Tuan Ciro benar-benar berniat menjalankan aturan ini secara manual, atau sedang mencari celah agar tidak terbebani? Ambil jeda sejenak untuk sadar dan jujur pada diri sendiri.",
+                        text = "Apakah Tuan Ciro benar-benar berkomitmen konsisten menjalankan aturan ini di setiap match? Atau jangan-jangan Anda mengotomatiskan centang padahal nanti tidak dijalani? Ambil jeda 10 detik sejenak untuk sadar dan jujur pada diri sendiri.",
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp,
@@ -1015,28 +1015,29 @@ fun ChecklistConfigScreen(
                 Button(
                     onClick = {
                         val ruleId = targetRule.id
-                        ruleToDisableDefault = null
-                        onToggleDefaultDone(ruleId, false)
+                        ruleToEnableDefault = null
+                        onToggleDefaultDone(ruleId, true)
                     },
                     enabled = secondsLeft == 0,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = SkippedRed,
+                        containerColor = DoneGreen,
                         disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
-                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Matikan Centang Otomatis",
+                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Jadikan Otomatis Dicentang",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        color = Color.White
                     )
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = { ruleToDisableDefault = null }
+                    onClick = { ruleToEnableDefault = null }
                 ) {
-                    Text("Batal (Tetap Dicentang)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Batal (Tetap Manual)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 }
             }
         )

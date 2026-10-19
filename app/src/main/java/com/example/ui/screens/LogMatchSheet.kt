@@ -113,7 +113,7 @@ fun LogMatchSheet(
 
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    var ruleToUncheck by remember { mutableStateOf<RuleItem?>(null) }
+    var ruleToCheck by remember { mutableStateOf<RuleItem?>(null) }
 
     val currentRules = remember(selectedGameId, allRules) {
         if (selectedGameId != null) {
@@ -389,9 +389,9 @@ fun LogMatchSheet(
                                 .border(1.2.dp, borderColor, RoundedCornerShape(18.dp))
                                 .clickable {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    if (isDone) {
-                                        // Sedang dicentang (hijau) -> mau dilewati (merah) -> beri jeda 10 detik agar sadar & jujur
-                                        ruleToUncheck = rule
+                                    if (!isDone) {
+                                        // Posisi awal Dilewati (merah) -> mau diubah menjadi Dilakukan (hijau) -> Beri jeda 10 detik agar sadar & jujur!
+                                        ruleToCheck = rule
                                     } else {
                                         onToggleRule(rule.id)
                                     }
@@ -658,8 +658,8 @@ fun LogMatchSheet(
         }
     }
 
-    // Dialog Jeda 10 Detik Saat Melewati / Membatalkan Centang Aturan (Agar Sadar & Jujur)
-    ruleToUncheck?.let { targetRule ->
+    // Dialog Jeda 10 Detik Saat Menandai Aturan Menjadi Dilakukan / Centang Hijau (Agar Sadar & Jujur)
+    ruleToCheck?.let { targetRule ->
         var secondsLeft by remember(targetRule.id) { mutableStateOf(10) }
 
         LaunchedEffect(targetRule.id) {
@@ -672,20 +672,20 @@ fun LogMatchSheet(
 
         AlertDialog(
             onDismissRequest = {
-                ruleToUncheck = null
+                ruleToCheck = null
             },
             icon = {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(SkippedRed.copy(alpha = 0.12f)),
+                        .background(DoneGreen.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.HourglassTop,
                         contentDescription = null,
-                        tint = SkippedRed,
+                        tint = DoneGreen,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -706,7 +706,7 @@ fun LogMatchSheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Anda akan menandai aturan ini sebagai Dilewati / Tidak Dijalani:",
+                        text = "Anda akan menandai aturan ini sebagai DILAKUKAN (Centang Hijau):",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -732,7 +732,7 @@ fun LogMatchSheet(
                     }
 
                     Text(
-                        text = "Apakah Tuan Ciro benar-benar terpaksa melewatkannya, atau sedang tergoda untuk tidak disiplin? Ambil jeda 10 detik sejenak untuk sadar dan jujur pada diri sendiri.",
+                        text = "Apakah Tuan Ciro benar-benar sudah menjalankan aturan ini secara nyata saat match? Jangan sampai Anda mencentangnya hijau padahal tidak dijalani! Ambil jeda 10 detik sejenak untuk sadar dan jujur pada diri sendiri.",
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp,
@@ -766,30 +766,29 @@ fun LogMatchSheet(
                 Button(
                     onClick = {
                         val ruleId = targetRule.id
-                        ruleToUncheck = null
+                        ruleToCheck = null
                         onToggleRule(ruleId)
                     },
                     enabled = secondsLeft == 0,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = SkippedRed,
+                        containerColor = DoneGreen,
                         disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
-                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Tandai Dilewati",
+                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Saya Sudah Melakukannya",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        color = Color.White
                     )
                 }
             },
             dismissButton = {
-                Button(
-                    onClick = { ruleToUncheck = null },
-                    colors = ButtonDefaults.buttonColors(containerColor = DoneGreen),
-                    shape = RoundedCornerShape(10.dp)
+                TextButton(
+                    onClick = { ruleToCheck = null }
                 ) {
-                    Text("Batal (Tetap Dilakukan)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Color.White)
+                    Text("Batal (Tetap Dilewati)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 }
             }
         )
