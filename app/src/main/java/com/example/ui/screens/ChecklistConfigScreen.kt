@@ -46,6 +46,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +65,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import com.example.data.model.GameGroup
 import com.example.data.model.RuleItem
 import com.example.ui.components.GameFilterRow
@@ -104,6 +112,7 @@ fun ChecklistConfigScreen(
     var showCustomOutcomeDialog by remember { mutableStateOf(false) }
     var editingCustomOutcome by remember { mutableStateOf<String?>(null) }
     var customOutcomeInput by remember { mutableStateOf("") }
+    var ruleToDisableDefault by remember { mutableStateOf<RuleItem?>(null) }
 
     val selectedGame = remember(selectedGameId, games) {
         games.firstOrNull { it.id == selectedGameId }
@@ -442,7 +451,12 @@ fun ChecklistConfigScreen(
                                         checked = rule.isDefaultDone,
                                         onCheckedChange = { checked ->
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            onToggleDefaultDone(rule.id, checked)
+                                            if (!checked) {
+                                                // Mau menonaktifkan default centang -> Beri jeda 10 detik agar sadar dan jujur
+                                                ruleToDisableDefault = rule
+                                            } else {
+                                                onToggleDefaultDone(rule.id, true)
+                                            }
                                         },
                                         colors = SwitchDefaults.colors(
                                             checkedThumbColor = Color.White,
@@ -888,6 +902,141 @@ fun ChecklistConfigScreen(
             dismissButton = {
                 TextButton(onClick = { showCustomOutcomeDialog = false }) {
                     Text("Batal")
+                }
+            }
+        )
+    }
+
+    // Dialog Jeda 10 Detik Saat Menonaktifkan Default Dicentang (Agar Sadar & Jujur)
+    ruleToDisableDefault?.let { targetRule ->
+        var secondsLeft by remember(targetRule.id) { mutableStateOf(10) }
+
+        LaunchedEffect(targetRule.id) {
+            secondsLeft = 10
+            while (secondsLeft > 0) {
+                delay(1000)
+                secondsLeft--
+            }
+        }
+
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {
+                ruleToDisableDefault = null
+            },
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(SkippedRed.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.HourglassTop,
+                        contentDescription = null,
+                        tint = SkippedRed,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = "Jeda Sadar & Jujur (10 Detik)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Anda akan mematikan centang otomatis untuk aturan:",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "\"${targetRule.title}\"",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                        )
+                    }
+
+                    Text(
+                        text = "Apakah Tuan Ciro benar-benar berniat menjalankan aturan ini secara manual, atau sedang mencari celah agar tidak terbebani? Ambil jeda sejenak untuk sadar dan jujur pada diri sendiri.",
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 16.sp,
+                        textAlign = TextAlign.Center
+                    )
+
+                    LinearProgressIndicator(
+                        progress = { ((10 - secondsLeft) / 10f).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (secondsLeft == 0) DoneGreen else SkippedRed,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+
+                    Text(
+                        text = if (secondsLeft > 0) {
+                            "⏳ Tunggu $secondsLeft detik untuk merenung..."
+                        } else {
+                            "✅ Waktu jeda selesai. Silakan pilih:"
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (secondsLeft > 0) SkippedRed else DoneGreen,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val ruleId = targetRule.id
+                        ruleToDisableDefault = null
+                        onToggleDefaultDone(ruleId, false)
+                    },
+                    enabled = secondsLeft == 0,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SkippedRed,
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(
+                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Matikan Centang Otomatis",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { ruleToDisableDefault = null }
+                ) {
+                    Text("Batal (Tetap Dicentang)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 }
             }
         )
