@@ -10,20 +10,30 @@ import com.example.data.model.GameGroup
 import com.example.data.model.MatchLog
 import com.example.data.model.MatchRuleStatus
 import com.example.data.model.RuleItem
+import com.example.tactical.data.TacticalDao
+import com.example.tactical.model.TacticalEvalItem
+import com.example.tactical.model.TacticalMatchEval
+import com.example.tactical.model.TacticalPrinciple
+import com.example.tactical.model.TacticalRole
 
 @Database(
     entities = [
         GameGroup::class,
         RuleItem::class,
         MatchLog::class,
-        MatchRuleStatus::class
+        MatchRuleStatus::class,
+        TacticalRole::class,
+        TacticalPrinciple::class,
+        TacticalMatchEval::class,
+        TacticalEvalItem::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun gameDao(): GameDao
+    abstract fun tacticalDao(): TacticalDao
 
     companion object {
         @Volatile
@@ -167,6 +177,47 @@ abstract class AppDatabase : RoomDatabase() {
                         MatchRuleStatus(matchLogId = m3Id, ruleItemId = hokRuleIds[3], isDone = true)
                     )
                 )
+            }
+        }
+
+        suspend fun seedTacticalDefaultData(dao: TacticalDao) {
+            val roles = listOf(
+                TacticalRole(name = "Gold Laner", colorHex = "#FFB300", sortOrder = 0),
+                TacticalRole(name = "EXP Laner", colorHex = "#00E676", sortOrder = 1),
+                TacticalRole(name = "Mid Laner", colorHex = "#00B0FF", sortOrder = 2),
+                TacticalRole(name = "Roamer", colorHex = "#E040FB", sortOrder = 3),
+                TacticalRole(name = "Jungler", colorHex = "#FF5252", sortOrder = 4)
+            )
+            val roleIds = dao.insertRoles(roles)
+            if (roleIds.isNotEmpty()) {
+                val goldId = roleIds[0]
+                val goldPrinciples = listOf(
+                    TacticalPrinciple(roleId = goldId, text = "Sabar tunggu tank buka map", sortOrder = 0),
+                    TacticalPrinciple(roleId = goldId, text = "Perhatikan posisi EXP lawan di mini map", sortOrder = 1),
+                    TacticalPrinciple(roleId = goldId, text = "Jangan maju sebelum CC musuh keluar", sortOrder = 2),
+                    TacticalPrinciple(roleId = goldId, text = "Cek semak sekitar sebelum ambil wave minion", sortOrder = 3)
+                )
+                dao.insertPrinciples(goldPrinciples)
+
+                if (roleIds.size > 1) {
+                    val expId = roleIds[1]
+                    val expPrinciples = listOf(
+                        TacticalPrinciple(roleId = expId, text = "Disiplin zoning & tahan wave minion", sortOrder = 0),
+                        TacticalPrinciple(roleId = expId, text = "Siap rotasi kontes Turtle menit 2", sortOrder = 1),
+                        TacticalPrinciple(roleId = expId, text = "Fokus incar backline / core musuh saat war", sortOrder = 2)
+                    )
+                    dao.insertPrinciples(expPrinciples)
+                }
+
+                if (roleIds.size > 3) {
+                    val roamId = roleIds[3]
+                    val roamPrinciples = listOf(
+                        TacticalPrinciple(roleId = roamId, text = "Buka vision semak sebelum gold laner lewat", sortOrder = 0),
+                        TacticalPrinciple(roleId = roamId, text = "Jaga core saat farming, jangan roaming tanpa arah", sortOrder = 1),
+                        TacticalPrinciple(roleId = roamId, text = "Simpan skill CC untuk cancel ultimate lawan", sortOrder = 2)
+                    )
+                    dao.insertPrinciples(roamPrinciples)
+                }
             }
         }
     }

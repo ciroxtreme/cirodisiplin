@@ -1,0 +1,91 @@
+package com.example.tactical.model
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "tactical_roles",
+    indices = [Index(value = ["name"], unique = true)]
+)
+data class TacticalRole(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val name: String, // misal: "Gold Laner", "EXP Laner", "Mid Laner", "Roamer", "Jungler"
+    val iconName: String = "sports_esports",
+    val colorHex: String = "#FFB300",
+    val sortOrder: Int = 0,
+    val isDeleted: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "tactical_principles",
+    foreignKeys = [
+        ForeignKey(
+            entity = TacticalRole::class,
+            parentColumns = ["id"],
+            childColumns = ["roleId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["roleId"])]
+)
+data class TacticalPrinciple(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val roleId: Long,
+    val text: String, // misal: "Sabar tunggu tank buka map", "Ga lihat exp lawan dimana"
+    val sortOrder: Int = 0,
+    val isDeleted: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "tactical_match_evals",
+    foreignKeys = [
+        ForeignKey(
+            entity = TacticalRole::class,
+            parentColumns = ["id"],
+            childColumns = ["roleId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["roleId"]), Index(value = ["timestamp"])]
+)
+data class TacticalMatchEval(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val roleId: Long,
+    val matchNumber: Int, // misal: Match 1, Match 2
+    val gameName: String = "Mobile Legends",
+    val timestamp: Long = System.currentTimeMillis(),
+    val notes: String = ""
+)
+
+@Entity(
+    tableName = "tactical_eval_items",
+    foreignKeys = [
+        ForeignKey(
+            entity = TacticalMatchEval::class,
+            parentColumns = ["id"],
+            childColumns = ["evalId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = TacticalPrinciple::class,
+            parentColumns = ["id"],
+            childColumns = ["principleId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["evalId"]), Index(value = ["principleId"])]
+)
+data class TacticalEvalItem(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val evalId: Long,
+    val principleId: Long,
+    val isDone: Boolean // true = ✅ Aman/Dilakukan, false = ❎ Gagal/Blunder
+)

@@ -47,23 +47,138 @@ enum class MatchFilterMode(val label: String) {
     ALL("Semua")
 }
 
+enum class AppMode {
+    DISIPLIN,
+    TAKTIS
+}
+
+enum class TacticalTab(val label: String) {
+    EVALUASI("Evaluasi"),
+    INGATAN("Ingatan Singkat"),
+    SETTINGS("Pengaturan")
+}
+
 class GameHabitViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: GameRepository
+    private val tacticalRepository: com.example.tactical.data.TacticalRepository
     private val prefs = application.getSharedPreferences("game_check_prefs", Context.MODE_PRIVATE)
+
+    // Mode Switch: Disiplin vs Taktis
+    private val _appMode = MutableStateFlow(AppMode.DISIPLIN)
+    val appMode: StateFlow<AppMode> = _appMode.asStateFlow()
+
+    fun setAppMode(mode: AppMode) {
+        _appMode.value = mode
+    }
+
+    // Tactical Navigation Tab
+    private val _tacticalTab = MutableStateFlow(TacticalTab.EVALUASI)
+    val tacticalTab: StateFlow<TacticalTab> = _tacticalTab.asStateFlow()
+
+    fun setTacticalTab(tab: TacticalTab) {
+        _tacticalTab.value = tab
+    }
+
+    // Tactical Data Flows
+    val tacticalRoles = com.example.data.AppDatabase.getInstance(application).tacticalDao().getActiveRolesFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val tacticalPrinciples = com.example.data.AppDatabase.getInstance(application).tacticalDao().getAllActivePrinciplesFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _tacticalRepo: com.example.tactical.data.TacticalRepository by lazy {
+        com.example.tactical.data.TacticalRepository(com.example.data.AppDatabase.getInstance(application).tacticalDao())
+    }
+
+    val tacticalEvalsDetail = _tacticalRepo.getEvalDetailsFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val tacticalFailureStats = _tacticalRepo.getPrincipleFailureStatsFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Selected Role Filter for Tactical Evaluation
+    private val _selectedTacticalRoleId = MutableStateFlow<Long?>(null)
+    val selectedTacticalRoleId: StateFlow<Long?> = _selectedTacticalRoleId.asStateFlow()
+
+    fun setSelectedTacticalRole(roleId: Long?) {
+        _selectedTacticalRoleId.value = roleId
+    }
+
+    fun addTacticalRole(name: String, colorHex: String = "#FFB300") {
+        viewModelScope.launch {
+            _tacticalRepo.addRole(name, colorHex)
+            showToast("Role '$name' berhasil ditambahkan!")
+        }
+    }
+
+    fun updateTacticalRole(role: com.example.tactical.model.TacticalRole) {
+        viewModelScope.launch {
+            _tacticalRepo.updateRole(role)
+            showToast("Role diperbarui!")
+        }
+    }
+
+    fun deleteTacticalRole(roleId: Long) {
+        viewModelScope.launch {
+            _tacticalRepo.deleteRole(roleId)
+            showToast("Role dihapus!")
+        }
+    }
+
+    fun addTacticalPrinciple(roleId: Long, text: String) {
+        viewModelScope.launch {
+            _tacticalRepo.addPrinciple(roleId, text)
+            showToast("Ingatan singkat ditambahkan!")
+        }
+    }
+
+    fun updateTacticalPrinciple(principle: com.example.tactical.model.TacticalPrinciple) {
+        viewModelScope.launch {
+            _tacticalRepo.updatePrinciple(principle)
+            showToast("Ingatan singkat diperbarui!")
+        }
+    }
+
+    fun deleteTacticalPrinciple(principleId: Long) {
+        viewModelScope.launch {
+            _tacticalRepo.deletePrinciple(principleId)
+            showToast("Ingatan singkat dihapus!")
+        }
+    }
+
+    fun logTacticalEvaluation(roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, notes: String = "") {
+        viewModelScope.launch {
+            _tacticalRepo.logMatchEvaluation(roleId, gameName, evalMap, notes)
+            showToast("✅ Evaluasi Match disimpan!")
+        }
+    }
+
+    fun deleteTacticalMatchEval(evalId: Long) {
+        viewModelScope.launch {
+            _tacticalRepo.deleteMatchEval(evalId)
+            showToast("Evaluasi Match dihapus!")
+        }
+    }
 
     init {
         val db = AppDatabase.getInstance(application)
         repository = GameRepository(db)
+        tacticalRepository = _tacticalRepo
         val hasInitialized = prefs.getBoolean("has_initialized_seed", false)
         if (!hasInitialized) {
             viewModelScope.launch {
                 try {
                     repository.seedPresetDataIfEmpty()
+                    tacticalRepository.seedDefaultsIfEmpty()
                     prefs.edit().putBoolean("has_initialized_seed", true).apply()
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
+            }
+        } else {
+            viewModelScope.launch {
+                tacticalRepository.seedDefaultsIfEmpty()
             }
         }
     }

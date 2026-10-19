@@ -51,6 +51,14 @@ class MainActivity : ComponentActivity() {
             val isDarkMode by viewModel.isDarkMode.collectAsStateWithLifecycle()
 
             GameCheckTheme(darkTheme = isDarkMode) {
+                val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+                val tacticalTab by viewModel.tacticalTab.collectAsStateWithLifecycle()
+                val tacticalRoles by viewModel.tacticalRoles.collectAsStateWithLifecycle()
+                val tacticalPrinciples by viewModel.tacticalPrinciples.collectAsStateWithLifecycle()
+                val tacticalEvalsDetail by viewModel.tacticalEvalsDetail.collectAsStateWithLifecycle()
+                val tacticalFailureStats by viewModel.tacticalFailureStats.collectAsStateWithLifecycle()
+                val selectedTacticalRoleId by viewModel.selectedTacticalRoleId.collectAsStateWithLifecycle()
+
                 val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
                 val games by viewModel.gameGroups.collectAsStateWithLifecycle()
                 val allRules by viewModel.allRules.collectAsStateWithLifecycle()
@@ -97,104 +105,140 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background)
                 ) {
-                    Scaffold(
-                        snackbarHost = { SnackbarHost(snackbarHostState) },
-                        containerColor = MaterialTheme.colorScheme.background,
-                        modifier = Modifier.fillMaxSize()
-                    ) { innerPadding ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                        ) {
-                            Crossfade(
-                                targetState = currentTab,
-                                label = "tab_crossfade"
-                            ) { tab ->
-                                when (tab) {
-                                    AppTab.MATCHES -> {
-                                        MatchScreen(
-                                            matches = matches,
-                                            games = games,
-                                            selectedGameId = selectedGameId,
-                                            onGameSelected = { viewModel.setSelectedGameFilter(it) },
-                                            matchFilterMode = matchFilterMode,
-                                            onMatchFilterModeChanged = { viewModel.setMatchFilterMode(it) },
-                                            onOpenLogMatch = { viewModel.openLogMatchDialog() },
-                                            onEditMatch = { viewModel.openEditMatch(it) },
-                                            onDeleteMatch = { viewModel.deleteMatch(it) },
-                                            isDarkMode = isDarkMode,
-                                            onToggleDarkMode = { viewModel.toggleDarkMode() }
-                                        )
-                                    }
+                    Crossfade(
+                        targetState = appMode,
+                        label = "app_mode_crossfade"
+                    ) { mode ->
+                        when (mode) {
+                            com.example.ui.viewmodel.AppMode.DISIPLIN -> {
+                                Scaffold(
+                                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                                    containerColor = MaterialTheme.colorScheme.background,
+                                    modifier = Modifier.fillMaxSize()
+                                ) { innerPadding ->
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(innerPadding)
+                                    ) {
+                                        Crossfade(
+                                            targetState = currentTab,
+                                            label = "tab_crossfade"
+                                        ) { tab ->
+                                            when (tab) {
+                                                AppTab.MATCHES -> {
+                                                    MatchScreen(
+                                                        matches = matches,
+                                                        games = games,
+                                                        selectedGameId = selectedGameId,
+                                                        onGameSelected = { viewModel.setSelectedGameFilter(it) },
+                                                        matchFilterMode = matchFilterMode,
+                                                        onMatchFilterModeChanged = { viewModel.setMatchFilterMode(it) },
+                                                        onOpenLogMatch = { viewModel.openLogMatchDialog() },
+                                                        onEditMatch = { viewModel.openEditMatch(it) },
+                                                        onDeleteMatch = { viewModel.deleteMatch(it) },
+                                                        isDarkMode = isDarkMode,
+                                                        onToggleDarkMode = { viewModel.toggleDarkMode() },
+                                                        onSwitchToTactical = { viewModel.setAppMode(com.example.ui.viewmodel.AppMode.TAKTIS) }
+                                                    )
+                                                }
 
-                                    AppTab.CHECKLIST -> {
-                                        ChecklistConfigScreen(
-                                            games = games,
-                                            allRules = allRules,
-                                            onToggleDefaultDone = { ruleId, isDefaultDone ->
-                                                viewModel.toggleRuleDefaultDone(ruleId, isDefaultDone)
-                                            },
-                                            onAddRule = { gameId, title, icon, color, description ->
-                                                viewModel.addRuleItem(gameId, title, icon, color, description)
-                                            },
-                                            onUpdateRule = { viewModel.updateRuleItem(it) },
-                                            onDeleteRule = { viewModel.deleteRuleItem(it) },
-                                            onAddGame = { name, icon, color ->
-                                                viewModel.addGameGroup(name, icon, color)
-                                            },
-                                            onDeleteGame = { viewModel.deleteGameGroup(it) },
-                                            onDeleteAllTemplates = { viewModel.deleteAllPresetTemplates() },
-                                            customOutcomes = customOutcomes,
-                                            onAddCustomOutcome = { viewModel.addCustomMatchOutcome(it) },
-                                            onUpdateCustomOutcome = { old, new -> viewModel.updateCustomMatchOutcome(old, new) },
-                                            onDeleteCustomOutcome = { viewModel.deleteCustomMatchOutcome(it) }
-                                        )
-                                    }
+                                                AppTab.CHECKLIST -> {
+                                                    ChecklistConfigScreen(
+                                                        games = games,
+                                                        allRules = allRules,
+                                                        onToggleDefaultDone = { ruleId, isDefaultDone ->
+                                                            viewModel.toggleRuleDefaultDone(ruleId, isDefaultDone)
+                                                        },
+                                                        onAddRule = { gameId, title, icon, color, description ->
+                                                            viewModel.addRuleItem(gameId, title, icon, color, description)
+                                                        },
+                                                        onUpdateRule = { viewModel.updateRuleItem(it) },
+                                                        onDeleteRule = { viewModel.deleteRuleItem(it) },
+                                                        onAddGame = { name, icon, color ->
+                                                            viewModel.addGameGroup(name, icon, color)
+                                                        },
+                                                        onDeleteGame = { viewModel.deleteGameGroup(it) },
+                                                        onDeleteAllTemplates = { viewModel.deleteAllPresetTemplates() },
+                                                        customOutcomes = customOutcomes,
+                                                        onAddCustomOutcome = { viewModel.addCustomMatchOutcome(it) },
+                                                        onUpdateCustomOutcome = { old, new -> viewModel.updateCustomMatchOutcome(old, new) },
+                                                        onDeleteCustomOutcome = { viewModel.deleteCustomMatchOutcome(it) }
+                                                    )
+                                                }
 
-                                    AppTab.STATS -> {
-                                        StatsScreen(
-                                            stats = stats,
-                                            games = games,
-                                            selectedGameId = selectedGameId,
-                                            onGameSelected = { viewModel.setSelectedGameFilter(it) },
-                                            timeRange = timeRange,
-                                            onTimeRangeSelected = { viewModel.setTimeRangeFilter(it) }
-                                        )
-                                    }
+                                                AppTab.STATS -> {
+                                                    StatsScreen(
+                                                        stats = stats,
+                                                        games = games,
+                                                        selectedGameId = selectedGameId,
+                                                        onGameSelected = { viewModel.setSelectedGameFilter(it) },
+                                                        timeRange = timeRange,
+                                                        onTimeRangeSelected = { viewModel.setTimeRangeFilter(it) }
+                                                    )
+                                                }
 
-                                    AppTab.RANK -> {
-                                        RankScreen(
-                                            rankProfile = rankProfile,
-                                            rankSettings = rankSettings,
-                                            customOutcomes = customOutcomes,
-                                            onSaveRankSettings = { viewModel.updateRankSettings(it) }
-                                        )
-                                    }
+                                                AppTab.RANK -> {
+                                                    RankScreen(
+                                                        rankProfile = rankProfile,
+                                                        rankSettings = rankSettings,
+                                                        customOutcomes = customOutcomes,
+                                                        onSaveRankSettings = { viewModel.updateRankSettings(it) }
+                                                    )
+                                                }
 
-                                    AppTab.MANAGE -> {
-                                        ManageScreen(
-                                            games = games,
-                                            isDarkMode = isDarkMode,
-                                            onToggleDarkMode = { viewModel.toggleDarkMode() },
-                                            onAddGame = { name, icon, color -> viewModel.addGameGroup(name, icon, color) },
-                                            onUpdateGame = { viewModel.updateGameGroup(it) },
-                                            onDeleteGame = { viewModel.deleteGameGroup(it) },
-                                            onExportData = { onReady -> viewModel.exportData(onReady) },
-                                            onImportData = { json, overwrite, callback -> viewModel.importData(json, overwrite, callback) },
-                                            onReseedDefaults = { viewModel.reseedDefaults() },
-                                            onDeleteAllTemplates = { viewModel.deleteAllPresetTemplates() }
+                                                AppTab.MANAGE -> {
+                                                    ManageScreen(
+                                                        games = games,
+                                                        isDarkMode = isDarkMode,
+                                                        onToggleDarkMode = { viewModel.toggleDarkMode() },
+                                                        onAddGame = { name, icon, color -> viewModel.addGameGroup(name, icon, color) },
+                                                        onUpdateGame = { viewModel.updateGameGroup(it) },
+                                                        onDeleteGame = { viewModel.deleteGameGroup(it) },
+                                                        onExportData = { onReady -> viewModel.exportData(onReady) },
+                                                        onImportData = { json, overwrite, callback -> viewModel.importData(json, overwrite, callback) },
+                                                        onReseedDefaults = { viewModel.reseedDefaults() },
+                                                        onDeleteAllTemplates = { viewModel.deleteAllPresetTemplates() }
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // Floating Pill Bottom Navigation
+                                        FloatingPillNavBar(
+                                            currentTab = currentTab,
+                                            onTabSelected = { viewModel.setCurrentTab(it) },
+                                            modifier = Modifier.align(Alignment.BottomCenter)
                                         )
                                     }
                                 }
                             }
 
-                            // Floating Pill Bottom Navigation
-                            FloatingPillNavBar(
-                                currentTab = currentTab,
-                                onTabSelected = { viewModel.setCurrentTab(it) },
-                                modifier = Modifier.align(Alignment.BottomCenter)
-                            )
+                            com.example.ui.viewmodel.AppMode.TAKTIS -> {
+                                com.example.tactical.ui.TacticalMainScreen(
+                                    currentTab = tacticalTab,
+                                    onTabSelected = { viewModel.setTacticalTab(it) },
+                                    roles = tacticalRoles,
+                                    principles = tacticalPrinciples,
+                                    evalDetails = tacticalEvalsDetail,
+                                    failureStats = tacticalFailureStats,
+                                    selectedRoleId = selectedTacticalRoleId,
+                                    onSelectRole = { viewModel.setSelectedTacticalRole(it) },
+                                    onSaveEval = { roleId, gameName, evalMap, notes ->
+                                        viewModel.logTacticalEvaluation(roleId, gameName, evalMap, notes)
+                                    },
+                                    onDeleteEval = { viewModel.deleteTacticalMatchEval(it) },
+                                    onAddPrinciple = { roleId, text ->
+                                        viewModel.addTacticalPrinciple(roleId, text)
+                                    },
+                                    onUpdatePrinciple = { viewModel.updateTacticalPrinciple(it) },
+                                    onDeletePrinciple = { viewModel.deleteTacticalPrinciple(it) },
+                                    onAddRole = { viewModel.addTacticalRole(it) },
+                                    onUpdateRole = { viewModel.updateTacticalRole(it) },
+                                    onDeleteRole = { viewModel.deleteTacticalRole(it) },
+                                    onSwitchToDiscipline = { viewModel.setAppMode(com.example.ui.viewmodel.AppMode.DISIPLIN) }
+                                )
+                            }
                         }
                     }
 

@@ -1,0 +1,92 @@
+package com.example.tactical.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.example.tactical.model.TacticalEvalItem
+import com.example.tactical.model.TacticalMatchEval
+import com.example.tactical.model.TacticalPrinciple
+import com.example.tactical.model.TacticalRole
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TacticalDao {
+
+    // --- ROLES ---
+    @Query("SELECT * FROM tactical_roles WHERE isDeleted = 0 ORDER BY sortOrder ASC, createdAt ASC")
+    fun getActiveRolesFlow(): Flow<List<TacticalRole>>
+
+    @Query("SELECT * FROM tactical_roles WHERE isDeleted = 0 ORDER BY sortOrder ASC, createdAt ASC")
+    suspend fun getActiveRoles(): List<TacticalRole>
+
+    @Query("SELECT * FROM tactical_roles WHERE id = :id LIMIT 1")
+    suspend fun getRoleById(id: Long): TacticalRole?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRole(role: TacticalRole): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoles(roles: List<TacticalRole>): List<Long>
+
+    @Update
+    suspend fun updateRole(role: TacticalRole)
+
+    @Query("UPDATE tactical_roles SET isDeleted = 1 WHERE id = :id")
+    suspend fun softDeleteRole(id: Long)
+
+    // --- PRINCIPLES (INGATAN SINGKAT) ---
+    @Query("SELECT * FROM tactical_principles WHERE roleId = :roleId AND isDeleted = 0 ORDER BY sortOrder ASC, createdAt ASC")
+    fun getPrinciplesForRoleFlow(roleId: Long): Flow<List<TacticalPrinciple>>
+
+    @Query("SELECT * FROM tactical_principles WHERE isDeleted = 0 ORDER BY roleId ASC, sortOrder ASC, createdAt ASC")
+    fun getAllActivePrinciplesFlow(): Flow<List<TacticalPrinciple>>
+
+    @Query("SELECT * FROM tactical_principles WHERE roleId = :roleId AND isDeleted = 0 ORDER BY sortOrder ASC, createdAt ASC")
+    suspend fun getPrinciplesForRole(roleId: Long): List<TacticalPrinciple>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPrinciple(principle: TacticalPrinciple): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPrinciples(principles: List<TacticalPrinciple>): List<Long>
+
+    @Update
+    suspend fun updatePrinciple(principle: TacticalPrinciple)
+
+    @Query("UPDATE tactical_principles SET isDeleted = 1 WHERE id = :id")
+    suspend fun softDeletePrinciple(id: Long)
+
+    @Query("DELETE FROM tactical_principles WHERE id = :id")
+    suspend fun hardDeletePrinciple(id: Long)
+
+    // --- MATCH EVALUATIONS ---
+    @Query("SELECT * FROM tactical_match_evals ORDER BY timestamp DESC")
+    fun getAllMatchEvalsFlow(): Flow<List<TacticalMatchEval>>
+
+    @Query("SELECT * FROM tactical_match_evals WHERE roleId = :roleId ORDER BY timestamp DESC")
+    fun getMatchEvalsForRoleFlow(roleId: Long): Flow<List<TacticalMatchEval>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMatchEval(eval: TacticalMatchEval): Long
+
+    @Query("DELETE FROM tactical_match_evals WHERE id = :id")
+    suspend fun deleteMatchEval(id: Long)
+
+    @Query("SELECT COUNT(*) FROM tactical_match_evals WHERE roleId = :roleId")
+    suspend fun getMatchCountForRole(roleId: Long): Int
+
+    // --- EVAL ITEMS (STATUS ✅ / ❎) ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertEvalItems(items: List<TacticalEvalItem>): List<Long>
+
+    @Query("SELECT * FROM tactical_eval_items WHERE evalId = :evalId")
+    suspend fun getEvalItemsForEval(evalId: Long): List<TacticalEvalItem>
+
+    @Query("SELECT * FROM tactical_eval_items")
+    fun getAllEvalItemsFlow(): Flow<List<TacticalEvalItem>>
+
+    @Query("DELETE FROM tactical_eval_items WHERE evalId = :evalId")
+    suspend fun deleteEvalItemsForEval(evalId: Long)
+}

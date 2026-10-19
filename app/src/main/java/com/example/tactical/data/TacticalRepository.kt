@@ -1,0 +1,145 @@
+package com.example.tactical.data
+
+import com.example.tactical.model.PrincipleFailureStat
+import com.example.tactical.model.RoleTacticalSummary
+import com.example.tactical.model.TacticalEvalDetail
+import com.example.tactical.model.TacticalEvalItem
+import com.example.tactical.model.TacticalEvalItemWithPrinciple
+import com.example.tactical.model.TacticalMatchEval
+import com.example.tactical.model.TacticalPrinciple
+import com.example.tactical.model.TacticalRole
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+class TacticalRepository(private val dao: TacticalDao) {
+
+    fun getActiveRolesFlow(): Flow<List<TacticalRole>> = dao.getActiveRolesFlow()
+
+    fun getAllPrinciplesFlow(): Flow<List<TacticalPrinciple>> = dao.getAllActivePrinciplesFlow()
+
+    fun getPrinciplesForRoleFlow(roleId: Long): Flow<List<TacticalPrinciple>> = dao.getPrinciplesForRoleFlow(roleId)
+
+    suspend fun addRole(name: String, colorHex: String = "#FFB300"): Long {
+        val count = dao.getActiveRoles().size
+        return dao.insertRole(TacticalRole(name = name.trim(), colorHex = colorHex, sortOrder = count))
+    }
+
+    suspend fun updateRole(role: TacticalRole) {
+        dao.updateRole(role)
+    }
+
+    suspend fun deleteRole(roleId: Long) {
+        dao.softDeleteRole(roleId)
+    }
+
+    suspend fun addPrinciple(roleId: Long, text: String): Long {
+        val count = dao.getPrinciplesForRole(roleId).size
+        return dao.insertPrinciple(TacticalPrinciple(roleId = roleId, text = text.trim(), sortOrder = count))
+    }
+
+    suspend fun updatePrinciple(principle: TacticalPrinciple) {
+        dao.updatePrinciple(principle)
+    }
+
+    suspend fun deletePrinciple(principleId: Long) {
+        dao.softDeletePrinciple(principleId)
+    }
+
+    suspend fun logMatchEvaluation(
+        roleId: Long,
+        gameName: String = "Mobile Legends",
+        evalMap: Map<Long, Boolean>, // principleId -> isDone (true = ✅, false = ❎)
+        notes: String = ""
+    ): Long {
+        val matchCount = dao.getMatchCountForRole(roleId) + 1
+        val eval = TacticalMatchEval(
+            roleId = roleId,
+            matchNumber = matchCount,
+            gameName = gameName,
+            timestamp = System.currentTimeMillis(),
+            notes = notes
+        )
+        val evalId = dao.insertMatchEval(eval)
+        val items = evalMap.map { (principleId, isDone) ->
+            TacticalEvalItem(
+                evalId = evalId,
+                principleId = principleId,
+                isDone = isDone
+            )
+        }
+        dao.insertEvalItems(items)
+        return evalId
+    }
+
+    suspend fun deleteMatchEval(evalId: Long) {
+        dao.deleteEvalItemsForEval(evalId)
+        dao.deleteMatchEval(evalId)
+    }
+
+    // Menggabungkan Eval + Role + Items untuk tampilan list detail
+    fun getEvalDetailsFlow(): Flow<List<TacticalEvalDetail>> {
+        return combine(
+            dao.getAllMatchEvalsFlow(),
+            dao.getActiveRolesFlow(),
+            dao.getAllActivePrinciplesFlow(),
+            dao.getAllEvalItemsFlow()
+        ) { evals, roles, principles, items ->
+            val roleMap = roles.associateBy { it.id }
+            val principleMap = principles.associateBy { it.id }
+            val itemsByEvalId = items.groupBy { it.evalId }
+
+            evals.map { eval ->
+                val evalItems = itemsByEvalId[eval.id] ?: emptyList()
+                val detailedItems = evalItems.map { item ->
+                    TacticalEvalItemWithPrinciple(
+                        item = item,
+                        principleText = principleMap[item.principleId]?.text ?: "Aturan #${item.principleId}"
+                    )
+                }
+                TacticalEvalDetail(
+                    eval = eval,
+                    roleName = roleMap[eval.roleId]?.name ?: "Role Lain",
+                    items = detailedItems
+                )
+            }
+        }
+    }
+
+    // Statistik Kegagalan (Berapa kali gagal karena apa)
+    fun getPrincipleFailureStatsFlow(): Flow<List<PrincipleFailureStat>> {
+        return combine(
+            dao.getAllActivePrinciplesFlow(),
+            dao.getActiveRolesFlow(),
+            dao.getAllEvalItemsFlow()
+        ) { principles, roles, items ->
+            val roleMap = roles.associateBy { it.id }
+            val itemsByPrinciple = items.groupBy { it.principleId }
+
+            principles.map { p ->
+                val testedItems = itemsByPrinciple[p.id] ?: emptyList()
+                val fails = testedItems.count { !it.isDone }
+                val passes = testedItems.count { it.isDone }
+                val total = testedItems.size
+                val failRate = if (total > 0) (fails.toFloat() / total) * 100f else 0f
+
+                PrincipleFailureStat(
+                    principleId = p.id,
+                    principleText = p.text,
+                    roleName = roleMap[p.roleId]?.name ?: "Umum",
+                    failCount = fails,
+                    passCount = passes,
+                    totalTested = total,
+                    failRatePercentage = failRate
+                )
+            }.filter { it.totalTested > 0 }
+             .sortedByDescending { it.failCount }
+        }
+    }
+
+    suspend fun seedDefaultsIfEmpty() {
+        val existing = dao.getActiveRoles()
+        if (existing.isEmpty()) {
+            com.example.data.AppDatabase.seedTacticalDefaultData(dao)
+        }
+    }
+}
