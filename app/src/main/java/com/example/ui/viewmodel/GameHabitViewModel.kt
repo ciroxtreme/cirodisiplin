@@ -120,7 +120,11 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 death0xCount = 0,
                 death1xCount = 0,
                 death2xCount = 0,
-                death3xPlusCount = 0
+                death3xPlusCount = 0,
+                lowDeathMatchesCount = 0,
+                lowDeathWinRate = 0f,
+                highDeathMatchesCount = 0,
+                highDeathWinRate = 0f
             )
         )
 

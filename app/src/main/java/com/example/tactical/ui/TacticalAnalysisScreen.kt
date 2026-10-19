@@ -378,6 +378,49 @@ fun TacticalAnalysisScreen(
                                 DeathPill(label = "2x Mati", count = correlationStat.death2xCount, isGood = false, modifier = Modifier.weight(1f))
                                 DeathPill(label = "> 3x Mati", count = correlationStat.death3xPlusCount, isGood = false, modifier = Modifier.weight(1f))
                             }
+
+                            // Korelasi Dampak Mati ke Kemenangan
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                    horizontalArrangement = Arrangement.SpaceAround,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = "${correlationStat.lowDeathWinRate.toInt()}% Win Rate",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = DoneGreen
+                                        )
+                                        Text(
+                                            text = "Saat Mati Minim (≤ 1x)",
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(text = "vs", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = "${correlationStat.highDeathWinRate.toInt()}% Win Rate",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SkippedRed
+                                        )
+                                        Text(
+                                            text = "Saat Mati Sering (≥ 2x)",
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

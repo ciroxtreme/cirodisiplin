@@ -169,6 +169,11 @@ class TacticalRepository(private val dao: TacticalDao) {
             var death2x = 0
             var death3xPlus = 0
 
+            var lowDeathMatches = 0
+            var lowDeathWins = 0
+            var highDeathMatches = 0
+            var highDeathWins = 0
+
             filteredEvals.forEach { eval ->
                 val evalItems = itemsByEvalId[eval.id] ?: emptyList()
                 val failCount = evalItems.count { !it.isDone }
@@ -187,6 +192,14 @@ class TacticalRepository(private val dao: TacticalDao) {
                     "1x" -> death1x++
                     "2x" -> death2x++
                     else -> death3xPlus++
+                }
+
+                if (eval.deathCount == "0x" || eval.deathCount == "1x") {
+                    lowDeathMatches++
+                    if (isWin) lowDeathWins++
+                } else {
+                    highDeathMatches++
+                    if (isWin) highDeathWins++
                 }
 
                 if (failCount == 0) {
@@ -221,7 +234,12 @@ class TacticalRepository(private val dao: TacticalDao) {
                 death0xCount = death0x,
                 death1xCount = death1x,
                 death2xCount = death2x,
-                death3xPlusCount = death3xPlus
+                death3xPlusCount = death3xPlus,
+
+                lowDeathMatchesCount = lowDeathMatches,
+                lowDeathWinRate = if (lowDeathMatches > 0) (lowDeathWins.toFloat() / lowDeathMatches) * 100f else 0f,
+                highDeathMatchesCount = highDeathMatches,
+                highDeathWinRate = if (highDeathMatches > 0) (highDeathWins.toFloat() / highDeathMatches) * 100f else 0f
             )
         }
     }

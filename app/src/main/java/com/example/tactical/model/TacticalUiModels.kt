@@ -52,6 +52,12 @@ data class TacticalCorrelationStat(
     val death0xCount: Int,
     val death1xCount: Int,
     val death2xCount: Int,
-    val death3xPlusCount: Int
+    val death3xPlusCount: Int,
+
+    // Korelasi Tingkat Kematian Rendah (≤ 1x) vs Tinggi (≥ 2x)
+    val lowDeathMatchesCount: Int, // 0x atau 1x mati
+    val lowDeathWinRate: Float,
+    val highDeathMatchesCount: Int, // 2x atau >3x mati
+    val highDeathWinRate: Float
 )
 
