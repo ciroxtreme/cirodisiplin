@@ -98,7 +98,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     val tacticalFailureStats = _tacticalRepo.getPrincipleFailureStatsFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val tacticalCorrelationStat = _tacticalRepo.getCorrelationStatFlow()
+    val tacticalCorrelationStat: StateFlow<com.example.tactical.model.TacticalCorrelationStat> = _tacticalRepo.getCorrelationStatFlow()
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),

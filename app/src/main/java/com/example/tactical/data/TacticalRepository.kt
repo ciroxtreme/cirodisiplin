@@ -2,6 +2,7 @@ package com.example.tactical.data
 
 import com.example.tactical.model.PrincipleFailureStat
 import com.example.tactical.model.RoleTacticalSummary
+import com.example.tactical.model.TacticalCorrelationStat
 import com.example.tactical.model.TacticalEvalDetail
 import com.example.tactical.model.TacticalEvalItem
 import com.example.tactical.model.TacticalEvalItemWithPrinciple

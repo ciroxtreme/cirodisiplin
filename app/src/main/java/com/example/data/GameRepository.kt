@@ -7,6 +7,7 @@ import com.example.data.model.MatchLog
 import com.example.data.model.MatchRuleStatus
 import com.example.data.model.RuleItem
 import com.example.data.model.RuleStatusDetail
+import com.example.tactical.model.TacticalEvalItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
