@@ -63,7 +63,7 @@ data class TacticalMatchEval(
     val timestamp: Long = System.currentTimeMillis(),
     val matchResult: String = "MENANG", // MENANG, KALAH
     val medal: String = "GOLD", // MVP, GOLD, SILVER, BRONZE
-    val deathCount: String = "0x", // 0x, 1x, 2x, >3x
+    val deathCount: String = "≥ 2", // KDA Tier: "≥ 2", "2", "≤ 1" (menggantikan death count)
     val notes: String = ""
 )
 

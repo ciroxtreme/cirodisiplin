@@ -117,14 +117,13 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 totalGoldCount = 0,
                 totalSilverCount = 0,
                 totalBronzeCount = 0,
-                death0xCount = 0,
-                death1xCount = 0,
-                death2xCount = 0,
-                death3xPlusCount = 0,
-                lowDeathMatchesCount = 0,
-                lowDeathWinRate = 0f,
-                highDeathMatchesCount = 0,
-                highDeathWinRate = 0f
+                kdaGte2Count = 0,
+                kda2Count = 0,
+                kdaLte1Count = 0,
+                highKdaMatchesCount = 0,
+                highKdaWinRate = 0f,
+                lowKdaMatchesCount = 0,
+                lowKdaWinRate = 0f
             )
         )
 
@@ -184,7 +183,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         evalMap: Map<Long, Boolean>,
         matchResult: String = "MENANG",
         medal: String = "GOLD",
-        deathCount: String = "0x",
+        deathCount: String = "≥ 2",
         notes: String = ""
     ) {
         viewModelScope.launch {

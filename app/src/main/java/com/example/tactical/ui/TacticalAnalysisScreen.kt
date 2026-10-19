@@ -361,9 +361,9 @@ fun TacticalAnalysisScreen(
 
                             Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                            // Death Breakdown
+                            // KDA Breakdown
                             Text(
-                                text = "Distribusi Jumlah Mati (Death Counter):",
+                                text = "Distribusi Performa KDA:",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -373,13 +373,12 @@ fun TacticalAnalysisScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                DeathPill(label = "0x Mati", count = correlationStat.death0xCount, isGood = true, modifier = Modifier.weight(1f))
-                                DeathPill(label = "1x Mati", count = correlationStat.death1xCount, isGood = true, modifier = Modifier.weight(1f))
-                                DeathPill(label = "2x Mati", count = correlationStat.death2xCount, isGood = false, modifier = Modifier.weight(1f))
-                                DeathPill(label = "> 3x Mati", count = correlationStat.death3xPlusCount, isGood = false, modifier = Modifier.weight(1f))
+                                DeathPill(label = "≥ 2 KDA", count = correlationStat.kdaGte2Count, isGood = true, modifier = Modifier.weight(1f))
+                                DeathPill(label = "2 KDA", count = correlationStat.kda2Count, isGood = true, modifier = Modifier.weight(1f))
+                                DeathPill(label = "≤ 1 KDA", count = correlationStat.kdaLte1Count, isGood = false, modifier = Modifier.weight(1f))
                             }
 
-                            // Korelasi Dampak Mati ke Kemenangan
+                            // Korelasi Dampak KDA ke Kemenangan
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -394,13 +393,13 @@ fun TacticalAnalysisScreen(
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
-                                            text = "${correlationStat.lowDeathWinRate.toInt()}% Win Rate",
+                                            text = "${correlationStat.highKdaWinRate.toInt()}% Win Rate",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = DoneGreen
                                         )
                                         Text(
-                                            text = "Saat Mati Minim (≤ 1x)",
+                                            text = "Saat KDA Bagus (≥ 2)",
                                             fontSize = 10.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -408,13 +407,13 @@ fun TacticalAnalysisScreen(
                                     Text(text = "vs", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
-                                            text = "${correlationStat.highDeathWinRate.toInt()}% Win Rate",
+                                            text = "${correlationStat.lowKdaWinRate.toInt()}% Win Rate",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = SkippedRed
                                         )
                                         Text(
-                                            text = "Saat Mati Sering (≥ 2x)",
+                                            text = "Saat KDA Rendah (≤ 1)",
                                             fontSize = 10.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

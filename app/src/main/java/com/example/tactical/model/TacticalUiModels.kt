@@ -49,15 +49,15 @@ data class TacticalCorrelationStat(
     val totalSilverCount: Int,
     val totalBronzeCount: Int,
 
-    val death0xCount: Int,
-    val death1xCount: Int,
-    val death2xCount: Int,
-    val death3xPlusCount: Int,
+    // Distribusi KDA: ≥ 2, 2, ≤ 1
+    val kdaGte2Count: Int,
+    val kda2Count: Int,
+    val kdaLte1Count: Int,
 
-    // Korelasi Tingkat Kematian Rendah (≤ 1x) vs Tinggi (≥ 2x)
-    val lowDeathMatchesCount: Int, // 0x atau 1x mati
-    val lowDeathWinRate: Float,
-    val highDeathMatchesCount: Int, // 2x atau >3x mati
-    val highDeathWinRate: Float
+    // Korelasi KDA Bagus (≥ 2) vs KDA Rendah (≤ 1)
+    val highKdaMatchesCount: Int,
+    val highKdaWinRate: Float,
+    val lowKdaMatchesCount: Int,
+    val lowKdaWinRate: Float
 )
 

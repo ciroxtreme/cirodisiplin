@@ -613,15 +613,19 @@ fun TacticalEvalCard(
                     )
                 }
 
-                // Badge Jumlah Mati
+                // Badge KDA
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(horizontal = 7.dp, vertical = 2.dp)
                 ) {
+                    val kdaText = detail.eval.deathCount.let {
+                        if (it.contains("kda", ignoreCase = true)) it
+                        else "$it KDA"
+                    }
                     Text(
-                        text = "💀 ${detail.eval.deathCount}",
+                        text = "⚔️ $kdaText",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -761,7 +765,7 @@ fun TacticalLogDialog(
     var selectedRoleId by remember { mutableStateOf(defaultRoleId) }
     var selectedResult by remember { mutableStateOf("MENANG") }
     var selectedMedal by remember { mutableStateOf("GOLD") }
-    var selectedDeath by remember { mutableStateOf("0x") }
+    var selectedDeath by remember { mutableStateOf("≥ 2") }
     var notes by remember { mutableStateOf("") }
 
     val rolePrinciples = remember(principles, selectedRoleId) {
@@ -863,27 +867,27 @@ fun TacticalLogDialog(
                     }
                 }
 
-                // Pilihan Jumlah Mati (Death Counter)
+                // Pilihan KDA (Kill/Death/Assist)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = "Jumlah Mati (Death):", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = "Performa KDA Match:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        listOf("0x" to "0x Mati", "1x" to "1x Mati", "2x" to "2x Mati", ">3x" to "> 3x Mati").forEach { (deathKey, deathLabel) ->
-                            val isSelected = selectedDeath == deathKey
+                        listOf("≥ 2" to "≥ 2 KDA", "2" to "2 KDA", "≤ 1" to "≤ 1 KDA").forEach { (kdaKey, kdaLabel) ->
+                            val isSelected = selectedDeath == kdaKey
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (isSelected) SkippedRed.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { selectedDeath = deathKey }
+                                    .clickable { selectedDeath = kdaKey }
                             ) {
                                 Text(
-                                    text = deathLabel,
+                                    text = kdaLabel,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) SkippedRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 6.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )

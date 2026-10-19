@@ -374,7 +374,7 @@ object ExportImportHelper {
                     timestamp = obj.optLong("timestamp", System.currentTimeMillis()),
                     matchResult = obj.optString("matchResult", "MENANG"),
                     medal = obj.optString("medal", "GOLD"),
-                    deathCount = obj.optString("deathCount", "0x"),
+                    deathCount = obj.optString("deathCount", "≥ 2"),
                     notes = obj.optString("notes", "")
                 )
             )

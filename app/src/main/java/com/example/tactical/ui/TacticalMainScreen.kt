@@ -78,10 +78,7 @@ fun TacticalMainScreen(
 
     Scaffold(
         topBar = {
-            TacticalTopBar(
-                onSwitchToDiscipline = onSwitchToDiscipline,
-                onOpenSettings = { onTabSelected(TacticalTab.SETTINGS) }
-            )
+            TacticalTopBar(onSwitchToDiscipline = onSwitchToDiscipline)
         },
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier.fillMaxSize()
@@ -158,8 +155,7 @@ fun TacticalMainScreen(
 
 @Composable
 private fun TacticalTopBar(
-    onSwitchToDiscipline: () -> Unit,
-    onOpenSettings: () -> Unit
+    onSwitchToDiscipline: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -180,9 +176,10 @@ private fun TacticalTopBar(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+                // Badge TAKTIK: Tap untuk beralih kembali ke Mode Disiplin (Simetris dengan badge SAMURAI di Mode Disiplin)
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.clickable { onSwitchToDiscipline() }
                 ) {
                     Row(
@@ -194,13 +191,13 @@ private fun TacticalTopBar(
                             text = "🎯 TAKTIK",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = "⇄ 侍",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.tertiary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -210,52 +207,6 @@ private fun TacticalTopBar(
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-
-        // Action Buttons: Settings & Switch to Disiplin
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Pengaturan",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.clickable { onSwitchToDiscipline() }
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = "Disiplin 🛡️",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
         }
     }
 }

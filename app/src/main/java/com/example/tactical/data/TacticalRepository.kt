@@ -52,7 +52,7 @@ class TacticalRepository(private val dao: TacticalDao) {
         evalMap: Map<Long, Boolean>, // principleId -> isDone (true = ✅, false = ❎)
         matchResult: String = "MENANG",
         medal: String = "GOLD",
-        deathCount: String = "0x",
+        deathCount: String = "≥ 2",
         notes: String = ""
     ): Long {
         val matchCount = dao.getMatchCountForRole(roleId) + 1
@@ -165,15 +165,14 @@ class TacticalRepository(private val dao: TacticalDao) {
             var totalSilver = 0
             var totalBronze = 0
 
-            var death0x = 0
-            var death1x = 0
-            var death2x = 0
-            var death3xPlus = 0
+            var kdaGte2 = 0
+            var kda2 = 0
+            var kdaLte1 = 0
 
-            var lowDeathMatches = 0
-            var lowDeathWins = 0
-            var highDeathMatches = 0
-            var highDeathWins = 0
+            var highKdaMatches = 0
+            var highKdaWins = 0
+            var lowKdaMatches = 0
+            var lowKdaWins = 0
 
             filteredEvals.forEach { eval ->
                 val evalItems = itemsByEvalId[eval.id] ?: emptyList()
@@ -188,19 +187,21 @@ class TacticalRepository(private val dao: TacticalDao) {
                     "BRONZE" -> totalBronze++
                 }
 
-                when (eval.deathCount) {
-                    "0x" -> death0x++
-                    "1x" -> death1x++
-                    "2x" -> death2x++
-                    else -> death3xPlus++
-                }
+                // Normalisasi KDA (kompatibel juga jika data lama 0x/1x/2x/>3x)
+                val isHighKda = eval.deathCount.contains("≥") || eval.deathCount == "0x" || eval.deathCount == "1x"
+                val isMidKda = eval.deathCount == "2" || eval.deathCount == "2x"
+                val isLowKda = eval.deathCount.contains("≤") || eval.deathCount == ">3x" || eval.deathCount == "3x"
 
-                if (eval.deathCount == "0x" || eval.deathCount == "1x") {
-                    lowDeathMatches++
-                    if (isWin) lowDeathWins++
+                if (isHighKda) {
+                    kdaGte2++
+                    highKdaMatches++
+                    if (isWin) highKdaWins++
+                } else if (isMidKda) {
+                    kda2++
                 } else {
-                    highDeathMatches++
-                    if (isWin) highDeathWins++
+                    kdaLte1++
+                    lowKdaMatches++
+                    if (isWin) lowKdaWins++
                 }
 
                 if (failCount == 0) {
@@ -232,15 +233,14 @@ class TacticalRepository(private val dao: TacticalDao) {
                 totalSilverCount = totalSilver,
                 totalBronzeCount = totalBronze,
 
-                death0xCount = death0x,
-                death1xCount = death1x,
-                death2xCount = death2x,
-                death3xPlusCount = death3xPlus,
+                kdaGte2Count = kdaGte2,
+                kda2Count = kda2,
+                kdaLte1Count = kdaLte1,
 
-                lowDeathMatchesCount = lowDeathMatches,
-                lowDeathWinRate = if (lowDeathMatches > 0) (lowDeathWins.toFloat() / lowDeathMatches) * 100f else 0f,
-                highDeathMatchesCount = highDeathMatches,
-                highDeathWinRate = if (highDeathMatches > 0) (highDeathWins.toFloat() / highDeathMatches) * 100f else 0f
+                highKdaMatchesCount = highKdaMatches,
+                highKdaWinRate = if (highKdaMatches > 0) (highKdaWins.toFloat() / highKdaMatches) * 100f else 0f,
+                lowKdaMatchesCount = lowKdaMatches,
+                lowKdaWinRate = if (lowKdaMatches > 0) (lowKdaWins.toFloat() / lowKdaMatches) * 100f else 0f
             )
         }
     }
