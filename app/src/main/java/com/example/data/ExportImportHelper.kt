@@ -5,6 +5,10 @@ import com.example.data.model.MatchLog
 import com.example.data.model.MatchRuleStatus
 import com.example.data.model.RankSettings
 import com.example.data.model.RuleItem
+import com.example.tactical.model.TacticalEvalItem
+import com.example.tactical.model.TacticalMatchEval
+import com.example.tactical.model.TacticalPrinciple
+import com.example.tactical.model.TacticalRole
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -21,10 +25,14 @@ object ExportImportHelper {
         ruleItems: List<RuleItem>,
         matchLogs: List<MatchLog>,
         statuses: List<MatchRuleStatus>,
-        settings: AppSettingsBackup? = null
+        settings: AppSettingsBackup? = null,
+        tacticalRoles: List<TacticalRole> = emptyList(),
+        tacticalPrinciples: List<TacticalPrinciple> = emptyList(),
+        tacticalMatchEvals: List<TacticalMatchEval> = emptyList(),
+        tacticalEvalItems: List<TacticalEvalItem> = emptyList()
     ): String {
         val root = JSONObject()
-        root.put("version", 2)
+        root.put("version", 3)
         root.put("appName", "GameCheck")
         root.put("exportedAt", System.currentTimeMillis())
 
@@ -111,6 +119,61 @@ object ExportImportHelper {
             root.put("settings", settingsObj)
         }
 
+        // Tactical Data Serialization
+        val rolesArr = JSONArray()
+        for (r in tacticalRoles) {
+            val obj = JSONObject()
+            obj.put("id", r.id)
+            obj.put("name", r.name)
+            obj.put("iconName", r.iconName)
+            obj.put("colorHex", r.colorHex)
+            obj.put("sortOrder", r.sortOrder)
+            obj.put("isDeleted", r.isDeleted)
+            obj.put("createdAt", r.createdAt)
+            rolesArr.put(obj)
+        }
+        root.put("tacticalRoles", rolesArr)
+
+        val principlesArr = JSONArray()
+        for (p in tacticalPrinciples) {
+            val obj = JSONObject()
+            obj.put("id", p.id)
+            obj.put("roleId", p.roleId)
+            obj.put("text", p.text)
+            obj.put("sortOrder", p.sortOrder)
+            obj.put("isDeleted", p.isDeleted)
+            obj.put("createdAt", p.createdAt)
+            principlesArr.put(obj)
+        }
+        root.put("tacticalPrinciples", principlesArr)
+
+        val evalsArr = JSONArray()
+        for (e in tacticalMatchEvals) {
+            val obj = JSONObject()
+            obj.put("id", e.id)
+            obj.put("roleId", e.roleId)
+            obj.put("matchNumber", e.matchNumber)
+            obj.put("gameName", e.gameName)
+            obj.put("timestamp", e.timestamp)
+            obj.put("matchResult", e.matchResult)
+            obj.put("medal", e.medal)
+            obj.put("deathCount", e.deathCount)
+            obj.put("notes", e.notes)
+            evalsArr.put(obj)
+        }
+        root.put("tacticalMatchEvals", evalsArr)
+
+        val evalItemsArr = JSONArray()
+        for (ei in tacticalEvalItems) {
+            val obj = JSONObject()
+            obj.put("id", ei.id)
+            obj.put("evalId", ei.evalId)
+            obj.put("principleId", ei.principleId)
+            obj.put("isDone", ei.isDone)
+            evalItemsArr.put(obj)
+        }
+        root.put("tacticalEvalItems", evalItemsArr)
+
         return root.toString(2)
     }
 
@@ -119,7 +182,11 @@ object ExportImportHelper {
         val ruleItems: List<RuleItem>,
         val matchLogs: List<MatchLog>,
         val statuses: List<MatchRuleStatus>,
-        val settings: AppSettingsBackup? = null
+        val settings: AppSettingsBackup? = null,
+        val tacticalRoles: List<TacticalRole> = emptyList(),
+        val tacticalPrinciples: List<TacticalPrinciple> = emptyList(),
+        val tacticalMatchEvals: List<TacticalMatchEval> = emptyList(),
+        val tacticalEvalItems: List<TacticalEvalItem> = emptyList()
     )
 
     fun parseFromJson(jsonString: String): ImportData {
@@ -260,12 +327,83 @@ object ExportImportHelper {
             }
         }
 
+        // Parsing Tactical Data (jika ada di v3, backward compatible jika tidak ada)
+        val tacticalRolesList = mutableListOf<TacticalRole>()
+        val rolesArr = root.optJSONArray("tacticalRoles") ?: JSONArray()
+        for (i in 0 until rolesArr.length()) {
+            val obj = rolesArr.getJSONObject(i)
+            tacticalRolesList.add(
+                TacticalRole(
+                    id = obj.optLong("id", 0L),
+                    name = obj.getString("name"),
+                    iconName = obj.optString("iconName", "sports_esports"),
+                    colorHex = obj.optString("colorHex", "#FFB300"),
+                    sortOrder = obj.optInt("sortOrder", 0),
+                    isDeleted = obj.optBoolean("isDeleted", false),
+                    createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                )
+            )
+        }
+
+        val tacticalPrinciplesList = mutableListOf<TacticalPrinciple>()
+        val principlesArr = root.optJSONArray("tacticalPrinciples") ?: JSONArray()
+        for (i in 0 until principlesArr.length()) {
+            val obj = principlesArr.getJSONObject(i)
+            tacticalPrinciplesList.add(
+                TacticalPrinciple(
+                    id = obj.optLong("id", 0L),
+                    roleId = obj.getLong("roleId"),
+                    text = obj.getString("text"),
+                    sortOrder = obj.optInt("sortOrder", 0),
+                    isDeleted = obj.optBoolean("isDeleted", false),
+                    createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                )
+            )
+        }
+
+        val tacticalMatchEvalsList = mutableListOf<TacticalMatchEval>()
+        val evalsArr = root.optJSONArray("tacticalMatchEvals") ?: JSONArray()
+        for (i in 0 until evalsArr.length()) {
+            val obj = evalsArr.getJSONObject(i)
+            tacticalMatchEvalsList.add(
+                TacticalMatchEval(
+                    id = obj.optLong("id", 0L),
+                    roleId = obj.getLong("roleId"),
+                    matchNumber = obj.getInt("matchNumber"),
+                    gameName = obj.optString("gameName", "Mobile Legends"),
+                    timestamp = obj.optLong("timestamp", System.currentTimeMillis()),
+                    matchResult = obj.optString("matchResult", "MENANG"),
+                    medal = obj.optString("medal", "GOLD"),
+                    deathCount = obj.optString("deathCount", "0x"),
+                    notes = obj.optString("notes", "")
+                )
+            )
+        }
+
+        val tacticalEvalItemsList = mutableListOf<TacticalEvalItem>()
+        val evalItemsArr = root.optJSONArray("tacticalEvalItems") ?: JSONArray()
+        for (i in 0 until evalItemsArr.length()) {
+            val obj = evalItemsArr.getJSONObject(i)
+            tacticalEvalItemsList.add(
+                TacticalEvalItem(
+                    id = obj.optLong("id", 0L),
+                    evalId = obj.getLong("evalId"),
+                    principleId = obj.getLong("principleId"),
+                    isDone = obj.getBoolean("isDone")
+                )
+            )
+        }
+
         return ImportData(
             gameGroups = gamesList,
             ruleItems = rulesList,
             matchLogs = matchesList,
             statuses = statusesList,
-            settings = settingsBackup
+            settings = settingsBackup,
+            tacticalRoles = tacticalRolesList,
+            tacticalPrinciples = tacticalPrinciplesList,
+            tacticalMatchEvals = tacticalMatchEvalsList,
+            tacticalEvalItems = tacticalEvalItemsList
         )
     }
 }

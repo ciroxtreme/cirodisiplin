@@ -30,3 +30,28 @@ data class RoleTacticalSummary(
     val totalPasses: Int,
     val adherencePercentage: Float
 )
+
+data class TacticalCorrelationStat(
+    val perfectMatchesCount: Int, // 0 blunder
+    val perfectWinsCount: Int,
+    val perfectWinRate: Float,
+    val perfectMvpGoldCount: Int,
+    val perfectMvpGoldRate: Float,
+
+    val flawedMatchesCount: Int, // >= 1 blunder
+    val flawedWinsCount: Int,
+    val flawedWinRate: Float,
+    val flawedMvpGoldCount: Int,
+    val flawedMvpGoldRate: Float,
+
+    val totalMvpCount: Int,
+    val totalGoldCount: Int,
+    val totalSilverCount: Int,
+    val totalBronzeCount: Int,
+
+    val death0xCount: Int,
+    val death1xCount: Int,
+    val death2xCount: Int,
+    val death3xPlusCount: Int
+)
+

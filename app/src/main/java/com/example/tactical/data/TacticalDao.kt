@@ -85,8 +85,29 @@ interface TacticalDao {
     suspend fun getEvalItemsForEval(evalId: Long): List<TacticalEvalItem>
 
     @Query("SELECT * FROM tactical_eval_items")
+    suspend fun getAllEvalItems(): List<TacticalEvalItem>
+
+    @Query("SELECT * FROM tactical_eval_items")
     fun getAllEvalItemsFlow(): Flow<List<TacticalEvalItem>>
 
     @Query("DELETE FROM tactical_eval_items WHERE evalId = :evalId")
     suspend fun deleteEvalItemsForEval(evalId: Long)
+
+    @Query("SELECT * FROM tactical_principles")
+    suspend fun getAllPrinciples(): List<TacticalPrinciple>
+
+    @Query("SELECT * FROM tactical_match_evals")
+    suspend fun getAllMatchEvals(): List<TacticalMatchEval>
+
+    @Query("DELETE FROM tactical_roles")
+    suspend fun deleteAllRoles()
+
+    @Query("DELETE FROM tactical_principles")
+    suspend fun deleteAllPrinciples()
+
+    @Query("DELETE FROM tactical_match_evals")
+    suspend fun deleteAllMatchEvals()
+
+    @Query("DELETE FROM tactical_eval_items")
+    suspend fun deleteAllEvalItems()
 }

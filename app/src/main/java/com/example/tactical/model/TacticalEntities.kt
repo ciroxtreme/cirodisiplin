@@ -61,6 +61,9 @@ data class TacticalMatchEval(
     val matchNumber: Int, // misal: Match 1, Match 2
     val gameName: String = "Mobile Legends",
     val timestamp: Long = System.currentTimeMillis(),
+    val matchResult: String = "MENANG", // MENANG, KALAH
+    val medal: String = "GOLD", // MVP, GOLD, SILVER, BRONZE
+    val deathCount: String = "0x", // 0x, 1x, 2x, >3x
     val notes: String = ""
 )
 

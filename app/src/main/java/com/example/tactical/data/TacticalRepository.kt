@@ -49,6 +49,9 @@ class TacticalRepository(private val dao: TacticalDao) {
         roleId: Long,
         gameName: String = "Mobile Legends",
         evalMap: Map<Long, Boolean>, // principleId -> isDone (true = ✅, false = ❎)
+        matchResult: String = "MENANG",
+        medal: String = "GOLD",
+        deathCount: String = "0x",
         notes: String = ""
     ): Long {
         val matchCount = dao.getMatchCountForRole(roleId) + 1
@@ -57,6 +60,9 @@ class TacticalRepository(private val dao: TacticalDao) {
             matchNumber = matchCount,
             gameName = gameName,
             timestamp = System.currentTimeMillis(),
+            matchResult = matchResult,
+            medal = medal,
+            deathCount = deathCount,
             notes = notes
         )
         val evalId = dao.insertMatchEval(eval)
@@ -133,6 +139,90 @@ class TacticalRepository(private val dao: TacticalDao) {
                 )
             }.filter { it.totalTested > 0 }
              .sortedByDescending { it.failCount }
+        }
+    }
+
+    // Korelasi Performa: Sempurna (0 Blunder) vs Banyak Blunder
+    fun getCorrelationStatFlow(roleIdFilter: Long? = null): Flow<TacticalCorrelationStat> {
+        return combine(
+            dao.getAllMatchEvalsFlow(),
+            dao.getAllEvalItemsFlow()
+        ) { evals, items ->
+            val filteredEvals = if (roleIdFilter == null) evals else evals.filter { it.roleId == roleIdFilter }
+            val itemsByEvalId = items.groupBy { it.evalId }
+
+            var perfectMatches = 0
+            var perfectWins = 0
+            var perfectMvpGold = 0
+
+            var flawedMatches = 0
+            var flawedWins = 0
+            var flawedMvpGold = 0
+
+            var totalMvp = 0
+            var totalGold = 0
+            var totalSilver = 0
+            var totalBronze = 0
+
+            var death0x = 0
+            var death1x = 0
+            var death2x = 0
+            var death3xPlus = 0
+
+            filteredEvals.forEach { eval ->
+                val evalItems = itemsByEvalId[eval.id] ?: emptyList()
+                val failCount = evalItems.count { !it.isDone }
+                val isWin = eval.matchResult == "MENANG"
+                val isMvpGold = eval.medal == "MVP" || eval.medal == "GOLD"
+
+                when (eval.medal) {
+                    "MVP" -> totalMvp++
+                    "GOLD" -> totalGold++
+                    "SILVER" -> totalSilver++
+                    "BRONZE" -> totalBronze++
+                }
+
+                when (eval.deathCount) {
+                    "0x" -> death0x++
+                    "1x" -> death1x++
+                    "2x" -> death2x++
+                    else -> death3xPlus++
+                }
+
+                if (failCount == 0) {
+                    perfectMatches++
+                    if (isWin) perfectWins++
+                    if (isMvpGold) perfectMvpGold++
+                } else {
+                    flawedMatches++
+                    if (isWin) flawedWins++
+                    if (isMvpGold) flawedMvpGold++
+                }
+            }
+
+            TacticalCorrelationStat(
+                perfectMatchesCount = perfectMatches,
+                perfectWinsCount = perfectWins,
+                perfectWinRate = if (perfectMatches > 0) (perfectWins.toFloat() / perfectMatches) * 100f else 0f,
+                perfectMvpGoldCount = perfectMvpGold,
+                perfectMvpGoldRate = if (perfectMatches > 0) (perfectMvpGold.toFloat() / perfectMatches) * 100f else 0f,
+
+                flawedMatchesCount = flawedMatches,
+                flawedWinsCount = flawedWins,
+                flawedWinRate = if (flawedMatches > 0) (flawedWins.toFloat() / flawedMatches) * 100f else 0f,
+                flawedMvpGoldCount = flawedMvpGold,
+                flawedMvpGoldRate = if (flawedMatches > 0) (flawedMvpGold.toFloat() / flawedMatches) * 100f else 0f,
+
+                totalMvpCount = totalMvp,
+                totalGoldCount = totalGold,
+                totalSilverCount = totalSilver,
+                totalBronzeCount = totalBronze,
+
+                death0xCount = death0x,
+                death1xCount = death1x,
+                death2xCount = death2x,
+                death3xPlusCount = death3xPlus
+            )
         }
     }
 

@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
                 val tacticalPrinciples by viewModel.tacticalPrinciples.collectAsStateWithLifecycle()
                 val tacticalEvalsDetail by viewModel.tacticalEvalsDetail.collectAsStateWithLifecycle()
                 val tacticalFailureStats by viewModel.tacticalFailureStats.collectAsStateWithLifecycle()
+                val tacticalCorrelationStat by viewModel.tacticalCorrelationStat.collectAsStateWithLifecycle()
                 val selectedTacticalRoleId by viewModel.selectedTacticalRoleId.collectAsStateWithLifecycle()
 
                 val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
@@ -222,10 +223,11 @@ class MainActivity : ComponentActivity() {
                                     principles = tacticalPrinciples,
                                     evalDetails = tacticalEvalsDetail,
                                     failureStats = tacticalFailureStats,
+                                    correlationStat = tacticalCorrelationStat,
                                     selectedRoleId = selectedTacticalRoleId,
                                     onSelectRole = { viewModel.setSelectedTacticalRole(it) },
-                                    onSaveEval = { roleId, gameName, evalMap, notes ->
-                                        viewModel.logTacticalEvaluation(roleId, gameName, evalMap, notes)
+                                    onSaveEval = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
+                                        viewModel.logTacticalEvaluation(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
                                     },
                                     onDeleteEval = { viewModel.deleteTacticalMatchEval(it) },
                                     onAddPrinciple = { roleId, text ->

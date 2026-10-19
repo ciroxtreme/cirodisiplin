@@ -65,6 +65,18 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private fun isSameDay(t1: Long, t2: Long = System.currentTimeMillis()): Boolean {
+    val c1 = java.util.Calendar.getInstance().apply { timeInMillis = t1 }
+    val c2 = java.util.Calendar.getInstance().apply { timeInMillis = t2 }
+    return c1.get(java.util.Calendar.YEAR) == c2.get(java.util.Calendar.YEAR) &&
+           c1.get(java.util.Calendar.DAY_OF_YEAR) == c2.get(java.util.Calendar.DAY_OF_YEAR)
+}
+
+enum class TacticalFilterMode(val label: String) {
+    TODAY("Hari Ini"),
+    ALL("Semua")
+}
+
 @Composable
 fun TacticalEvalScreen(
     roles: List<TacticalRole>,
@@ -73,16 +85,30 @@ fun TacticalEvalScreen(
     failureStats: List<PrincipleFailureStat>,
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
-    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, notes: String) -> Unit,
+    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDialog by remember { mutableStateOf(false) }
+    var filterMode by remember { mutableStateOf(TacticalFilterMode.TODAY) }
 
-    // Filter evalDetails and failureStats by selectedRoleId if present
-    val filteredEvals = remember(evalDetails, selectedRoleId) {
+    // Filter evalDetails by selectedRoleId
+    val roleFilteredEvals = remember(evalDetails, selectedRoleId) {
         if (selectedRoleId == null) evalDetails
         else evalDetails.filter { it.eval.roleId == selectedRoleId }
+    }
+
+    val todayCount = remember(roleFilteredEvals) {
+        roleFilteredEvals.count { isSameDay(it.eval.timestamp) }
+    }
+    val allCount = roleFilteredEvals.size
+
+    // Filter evalDetails by TODAY vs ALL
+    val displayedEvals = remember(roleFilteredEvals, filterMode) {
+        when (filterMode) {
+            TacticalFilterMode.TODAY -> roleFilteredEvals.filter { isSameDay(it.eval.timestamp) }
+            TacticalFilterMode.ALL -> roleFilteredEvals
+        }
     }
 
     val filteredFailures = remember(failureStats, selectedRoleId) {
@@ -172,7 +198,7 @@ fun TacticalEvalScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "+ Evaluasi Match Baru",
+                        text = "Evaluasi Match Baru",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -235,23 +261,75 @@ fun TacticalEvalScreen(
                 }
             }
 
-            // Section Riwayat Evaluasi Match
+            // Section Riwayat Evaluasi Match dengan Filter Ringan (Hari Ini vs Semua)
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Riwayat Match (${filteredEvals.size})",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Riwayat Match (${displayedEvals.size})",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+
+                    // Toggle Filter: Hari Ini vs Semua
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val isToday = filterMode == TacticalFilterMode.TODAY
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isToday) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { filterMode = TacticalFilterMode.TODAY }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "⚡ Hari Ini ($todayCount)",
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isToday) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        val isAll = filterMode == TacticalFilterMode.ALL
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isAll) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { filterMode = TacticalFilterMode.ALL }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "📜 Semua ($allCount)",
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isAll) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isAll) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            if (filteredEvals.isEmpty()) {
+            if (displayedEvals.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -268,7 +346,7 @@ fun TacticalEvalScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Belum ada evaluasi tersimpan",
+                                text = if (filterMode == TacticalFilterMode.TODAY) "Belum ada evaluasi match hari ini" else "Belum ada evaluasi tersimpan",
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -276,7 +354,7 @@ fun TacticalEvalScreen(
                     }
                 }
             } else {
-                items(filteredEvals, key = { it.eval.id }) { item ->
+                items(displayedEvals, key = { it.eval.id }) { item ->
                     TacticalEvalCard(
                         detail = item,
                         onDelete = { onDeleteEval(item.eval.id) }
@@ -292,8 +370,8 @@ fun TacticalEvalScreen(
             principles = principles,
             defaultRoleId = activeRole?.id ?: roles.firstOrNull()?.id ?: 0L,
             onDismiss = { showDialog = false },
-            onSave = { roleId, gameName, evalMap, notes ->
-                onSaveEval(roleId, gameName, evalMap, notes)
+            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
+                onSaveEval(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
                 showDialog = false
             }
         )
@@ -310,38 +388,49 @@ private fun BlunderBarItem(
 ) {
     val progress = (failCount.toFloat() / maxFail.coerceAtLeast(1)).coerceIn(0.1f, 1f)
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
                 Text(
                     text = "#$rank",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SkippedRed
+                    color = SkippedRed,
+                    modifier = Modifier.padding(top = 1.dp)
                 )
                 Text(
                     text = title,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    lineHeight = 18.sp,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
-                text = "${failCount}x gagal",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = SkippedRed
-            )
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = SkippedRed.copy(alpha = 0.15f),
+                modifier = Modifier.padding(top = 1.dp)
+            ) {
+                Text(
+                    text = "${failCount}x gagal",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SkippedRed,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
         }
 
         // Visual progress bar
@@ -414,6 +503,58 @@ fun TacticalEvalCard(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
+
+                        // Badge Menang / Kalah
+                        val isWin = detail.eval.matchResult == "MENANG"
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (isWin) DoneGreen.copy(alpha = 0.15f) else SkippedRed.copy(alpha = 0.15f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = if (isWin) "MENANG" else "KALAH",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isWin) DoneGreen else SkippedRed
+                            )
+                        }
+
+                        // Badge Medali
+                        val medalEmoji = when (detail.eval.medal) {
+                            "MVP" -> "🏆 MVP"
+                            "GOLD" -> "🥇 Gold"
+                            "SILVER" -> "🥈 Silver"
+                            else -> "🥉 Bronze"
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f))
+                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = medalEmoji,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
+
+                        // Badge Jumlah Mati
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "💀 ${detail.eval.deathCount}",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     Text(
                         text = dateStr,
@@ -461,19 +602,21 @@ fun TacticalEvalCard(
                 detail.items.forEach { itemWithPrinciple ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = if (itemWithPrinciple.item.isDone) "✅" else "❎",
-                            fontSize = 14.sp
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(top = 1.dp)
                         )
                         Text(
                             text = itemWithPrinciple.principleText,
                             fontSize = 13.sp,
                             color = if (itemWithPrinciple.item.isDone) MaterialTheme.colorScheme.onSurface
                             else SkippedRed,
-                            fontWeight = if (!itemWithPrinciple.item.isDone) FontWeight.SemiBold else FontWeight.Normal
+                            fontWeight = if (!itemWithPrinciple.item.isDone) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
@@ -503,9 +646,12 @@ fun TacticalLogDialog(
     principles: List<TacticalPrinciple>,
     defaultRoleId: Long,
     onDismiss: () -> Unit,
-    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, notes: String) -> Unit
+    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit
 ) {
     var selectedRoleId by remember { mutableStateOf(defaultRoleId) }
+    var selectedResult by remember { mutableStateOf("MENANG") }
+    var selectedMedal by remember { mutableStateOf("GOLD") }
+    var selectedDeath by remember { mutableStateOf("0x") }
     var notes by remember { mutableStateOf("") }
 
     val rolePrinciples = remember(principles, selectedRoleId) {
@@ -550,6 +696,88 @@ fun TacticalLogDialog(
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
+                        }
+                    }
+                }
+
+                // Hasil Match & Medali (Chip Cepat)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("MENANG" to "⚔️ Menang", "KALAH" to "💀 Kalah").forEach { (resKey, resLabel) ->
+                        val isSelected = selectedResult == resKey
+                        val activeColor = if (resKey == "MENANG") DoneGreen else SkippedRed
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (isSelected) activeColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { selectedResult = resKey }
+                        ) {
+                            Text(
+                                text = resLabel,
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) activeColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                // Pilihan Medali
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("MVP" to "🏆 MVP", "GOLD" to "🥇 Gold", "SILVER" to "🥈 Silver", "BRONZE" to "🥉 Bronze").forEach { (medKey, medLabel) ->
+                        val isSelected = selectedMedal == medKey
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { selectedMedal = medKey }
+                        ) {
+                            Text(
+                                text = medLabel,
+                                fontSize = 11.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 6.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                // Pilihan Jumlah Mati (Death Counter)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(text = "Jumlah Mati (Death):", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("0x" to "0x Mati", "1x" to "1x Mati", "2x" to "2x Mati", ">3x" to "> 3x Mati").forEach { (deathKey, deathLabel) ->
+                            val isSelected = selectedDeath == deathKey
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isSelected) SkippedRed.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { selectedDeath = deathKey }
+                            ) {
+                                Text(
+                                    text = deathLabel,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) SkippedRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 6.dp),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -617,7 +845,7 @@ fun TacticalLogDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onSave(selectedRoleId, "Mobile Legends", checkStates.toMap(), notes)
+                    onSave(selectedRoleId, "Mobile Legends", checkStates.toMap(), selectedResult, selectedMedal, selectedDeath, notes)
                 },
                 enabled = rolePrinciples.isNotEmpty()
             ) {

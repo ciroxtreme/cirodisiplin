@@ -54,6 +54,7 @@ enum class AppMode {
 
 enum class TacticalTab(val label: String) {
     EVALUASI("Evaluasi"),
+    ANALISA("Analisa"),
     INGATAN("Ingatan Singkat"),
     SETTINGS("Pengaturan")
 }
@@ -96,6 +97,32 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
 
     val tacticalFailureStats = _tacticalRepo.getPrincipleFailureStatsFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val tacticalCorrelationStat = _tacticalRepo.getCorrelationStatFlow()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            com.example.tactical.model.TacticalCorrelationStat(
+                perfectMatchesCount = 0,
+                perfectWinsCount = 0,
+                perfectWinRate = 0f,
+                perfectMvpGoldCount = 0,
+                perfectMvpGoldRate = 0f,
+                flawedMatchesCount = 0,
+                flawedWinsCount = 0,
+                flawedWinRate = 0f,
+                flawedMvpGoldCount = 0,
+                flawedMvpGoldRate = 0f,
+                totalMvpCount = 0,
+                totalGoldCount = 0,
+                totalSilverCount = 0,
+                totalBronzeCount = 0,
+                death0xCount = 0,
+                death1xCount = 0,
+                death2xCount = 0,
+                death3xPlusCount = 0
+            )
+        )
 
     // Selected Role Filter for Tactical Evaluation
     private val _selectedTacticalRoleId = MutableStateFlow<Long?>(null)
@@ -147,9 +174,25 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun logTacticalEvaluation(roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, notes: String = "") {
+    fun logTacticalEvaluation(
+        roleId: Long,
+        gameName: String,
+        evalMap: Map<Long, Boolean>,
+        matchResult: String = "MENANG",
+        medal: String = "GOLD",
+        deathCount: String = "0x",
+        notes: String = ""
+    ) {
         viewModelScope.launch {
-            _tacticalRepo.logMatchEvaluation(roleId, gameName, evalMap, notes)
+            _tacticalRepo.logMatchEvaluation(
+                roleId = roleId,
+                gameName = gameName,
+                evalMap = evalMap,
+                matchResult = matchResult,
+                medal = medal,
+                deathCount = deathCount,
+                notes = notes
+            )
             showToast("✅ Evaluasi Match disimpan!")
         }
     }

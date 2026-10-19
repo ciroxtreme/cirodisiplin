@@ -198,10 +198,27 @@ class GameRepository(
         val rules = dao.getAllRuleItems()
         val matches = dao.getAllMatchLogs()
         val statuses = dao.getAllMatchRuleStatuses()
-        return ExportImportHelper.exportToJson(games, rules, matches, statuses, settings)
+        val tacticalDao = db.tacticalDao()
+        val tacRoles = tacticalDao.getActiveRoles()
+        val tacPrinciples = tacticalDao.getAllPrinciples()
+        val tacEvals = tacticalDao.getAllMatchEvals()
+        val tacEvalItems = tacticalDao.getAllEvalItems()
+        return ExportImportHelper.exportToJson(
+            gameGroups = games,
+            ruleItems = rules,
+            matchLogs = matches,
+            statuses = statuses,
+            settings = settings,
+            tacticalRoles = tacRoles,
+            tacticalPrinciples = tacPrinciples,
+            tacticalMatchEvals = tacEvals,
+            tacticalEvalItems = tacEvalItems
+        )
     }
 
     suspend fun importData(data: ExportImportHelper.ImportData, overwrite: Boolean = false): Boolean = db.withTransaction {
+        val tacticalDao = db.tacticalDao()
+
         if (overwrite) {
             dao.clearAllMatchRuleStatuses()
             dao.clearAllMatchLogs()
@@ -212,6 +229,21 @@ class GameRepository(
             dao.insertRuleItems(data.ruleItems)
             dao.insertMatchLogs(data.matchLogs)
             dao.insertMatchRuleStatuses(data.statuses)
+
+            // Overwrite tactical tables jika ada data di backup
+            if (data.tacticalRoles.isNotEmpty()) {
+                tacticalDao.deleteAllEvalItems()
+                tacticalDao.deleteAllMatchEvals()
+                tacticalDao.deleteAllPrinciples()
+                tacticalDao.deleteAllRoles()
+
+                tacticalDao.insertRoles(data.tacticalRoles)
+                tacticalDao.insertPrinciples(data.tacticalPrinciples)
+                for (eval in data.tacticalMatchEvals) {
+                    tacticalDao.insertMatchEval(eval)
+                }
+                tacticalDao.insertEvalItems(data.tacticalEvalItems)
+            }
         } else {
             // MERGE MODE:
             // 1. Insert semua data dengan id = 0 agar Room menghasilkan ID baru otomatis
@@ -254,6 +286,47 @@ class GameRepository(
             }
             if (statusesToInsert.isNotEmpty()) {
                 dao.insertMatchRuleStatuses(statusesToInsert)
+            }
+
+            // MERGE Tactical Data
+            val roleIdMap = mutableMapOf<Long, Long>()
+            val principleIdMap = mutableMapOf<Long, Long>()
+            val evalIdMap = mutableMapOf<Long, Long>()
+
+            for (tr in data.tacticalRoles) {
+                val oldId = tr.id
+                val newId = tacticalDao.insertRole(tr.copy(id = 0L))
+                roleIdMap[oldId] = newId
+            }
+
+            for (tp in data.tacticalPrinciples) {
+                val newRoleId = roleIdMap[tp.roleId] ?: continue
+                val oldId = tp.id
+                val newId = tacticalDao.insertPrinciple(tp.copy(id = 0L, roleId = newRoleId))
+                principleIdMap[oldId] = newId
+            }
+
+            for (te in data.tacticalMatchEvals) {
+                val newRoleId = roleIdMap[te.roleId] ?: continue
+                val oldId = te.id
+                val newId = tacticalDao.insertMatchEval(te.copy(id = 0L, roleId = newRoleId))
+                evalIdMap[oldId] = newId
+            }
+
+            val evalItemsToInsert = mutableListOf<TacticalEvalItem>()
+            for (tei in data.tacticalEvalItems) {
+                val newEvalId = evalIdMap[tei.evalId] ?: continue
+                val newPrincipleId = principleIdMap[tei.principleId] ?: continue
+                evalItemsToInsert.add(
+                    tei.copy(
+                        id = 0L,
+                        evalId = newEvalId,
+                        principleId = newPrincipleId
+                    )
+                )
+            }
+            if (evalItemsToInsert.isNotEmpty()) {
+                tacticalDao.insertEvalItems(evalItemsToInsert)
             }
         }
         true

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -57,9 +58,10 @@ fun TacticalMainScreen(
     principles: List<TacticalPrinciple>,
     evalDetails: List<TacticalEvalDetail>,
     failureStats: List<PrincipleFailureStat>,
+    correlationStat: com.example.tactical.model.TacticalCorrelationStat,
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
-    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, notes: String) -> Unit,
+    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     onAddPrinciple: (roleId: Long, text: String) -> Unit,
     onUpdatePrinciple: (TacticalPrinciple) -> Unit,
@@ -101,6 +103,16 @@ fun TacticalMainScreen(
                             onSelectRole = onSelectRole,
                             onSaveEval = onSaveEval,
                             onDeleteEval = onDeleteEval
+                        )
+                    }
+
+                    TacticalTab.ANALISA -> {
+                        TacticalAnalysisScreen(
+                            roles = roles,
+                            failureStats = failureStats,
+                            correlationStat = correlationStat,
+                            selectedRoleId = selectedRoleId,
+                            onSelectRole = onSelectRole
                         )
                     }
 
@@ -252,6 +264,12 @@ private fun TacticalFloatingNavBar(
                 label = "Evaluasi",
                 selected = currentTab == TacticalTab.EVALUASI,
                 onClick = { onTabSelected(TacticalTab.EVALUASI) }
+            )
+            TacticalNavItem(
+                icon = Icons.Default.BarChart,
+                label = "Analisa",
+                selected = currentTab == TacticalTab.ANALISA,
+                onClick = { onTabSelected(TacticalTab.ANALISA) }
             )
             TacticalNavItem(
                 icon = Icons.Default.FormatListNumbered,

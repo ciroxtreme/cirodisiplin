@@ -141,7 +141,7 @@ fun TacticalPrinciplesScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "+ Tambah Poin untuk ${activeRole?.name ?: "Role Ini"}",
+                        text = "Tambah Poin untuk ${activeRole?.name ?: "Role Ini"}",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
