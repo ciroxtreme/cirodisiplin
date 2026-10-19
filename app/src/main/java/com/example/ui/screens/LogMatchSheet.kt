@@ -43,8 +43,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,8 +60,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import com.example.data.model.GameGroup
 import com.example.data.model.RuleItem
 import com.example.ui.components.GameFilterRow
@@ -108,6 +112,7 @@ fun LogMatchSheet(
 
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    var ruleToUncheck by remember { mutableStateOf<RuleItem?>(null) }
 
     val currentRules = remember(selectedGameId, allRules) {
         if (selectedGameId != null) {
@@ -383,7 +388,12 @@ fun LogMatchSheet(
                                 .border(1.2.dp, borderColor, RoundedCornerShape(18.dp))
                                 .clickable {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onToggleRule(rule.id)
+                                    if (isDone) {
+                                        // Sedang dicentang (hijau) -> mau dilewati (merah) -> beri jeda 10 detik agar sadar & jujur
+                                        ruleToUncheck = rule
+                                    } else {
+                                        onToggleRule(rule.id)
+                                    }
                                 }
                         ) {
                             Row(
@@ -645,6 +655,143 @@ fun LogMatchSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    // Dialog Jeda 10 Detik Saat Melewati / Membatalkan Centang Aturan (Agar Sadar & Jujur)
+    ruleToUncheck?.let { targetRule ->
+        var secondsLeft by remember(targetRule.id) { mutableStateOf(10) }
+
+        LaunchedEffect(targetRule.id) {
+            secondsLeft = 10
+            while (secondsLeft > 0) {
+                delay(1000)
+                secondsLeft--
+            }
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                ruleToUncheck = null
+            },
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(SkippedRed.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.HourglassTop,
+                        contentDescription = null,
+                        tint = SkippedRed,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = "Jeda Sadar & Jujur (10 Detik)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Anda akan menandai aturan ini sebagai Dilewati / Tidak Dijalani:",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "\"${targetRule.title}\"",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                        )
+                    }
+
+                    Text(
+                        text = "Apakah Tuan Ciro benar-benar terpaksa melewatkannya, atau sedang tergoda untuk tidak disiplin? Ambil jeda 10 detik sejenak untuk sadar dan jujur pada diri sendiri.",
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 16.sp,
+                        textAlign = TextAlign.Center
+                    )
+
+                    LinearProgressIndicator(
+                        progress = { ((10 - secondsLeft) / 10f).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp)),
+                        color = if (secondsLeft == 0) DoneGreen else SkippedRed,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+
+                    Text(
+                        text = if (secondsLeft > 0) {
+                            "⏳ Tunggu $secondsLeft detik untuk merenung..."
+                        } else {
+                            "✅ Waktu jeda selesai. Silakan pilih:"
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (secondsLeft > 0) SkippedRed else DoneGreen,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val ruleId = targetRule.id
+                        ruleToUncheck = null
+                        onToggleRule(ruleId)
+                    },
+                    enabled = secondsLeft == 0,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SkippedRed,
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(
+                        text = if (secondsLeft > 0) "Tunggu ($secondsLeft s)" else "Ya, Tandai Dilewati",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = { ruleToUncheck = null },
+                    colors = ButtonDefaults.buttonColors(containerColor = DoneGreen),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Batal (Tetap Dilakukan)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Color.White)
+                }
+            }
+        )
     }
 }
 
