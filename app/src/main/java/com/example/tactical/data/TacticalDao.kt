@@ -21,6 +21,9 @@ interface TacticalDao {
     @Query("SELECT * FROM tactical_roles WHERE isDeleted = 0 ORDER BY sortOrder ASC, createdAt ASC")
     suspend fun getActiveRoles(): List<TacticalRole>
 
+    @Query("SELECT * FROM tactical_roles ORDER BY sortOrder ASC, createdAt ASC")
+    suspend fun getAllRoles(): List<TacticalRole>
+
     @Query("SELECT * FROM tactical_roles WHERE id = :id LIMIT 1")
     suspend fun getRoleById(id: Long): TacticalRole?
 

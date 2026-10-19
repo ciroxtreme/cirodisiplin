@@ -200,7 +200,7 @@ class GameRepository(
         val matches = dao.getAllMatchLogs()
         val statuses = dao.getAllMatchRuleStatuses()
         val tacticalDao = db.tacticalDao()
-        val tacRoles = tacticalDao.getActiveRoles()
+        val tacRoles = tacticalDao.getAllRoles()
         val tacPrinciples = tacticalDao.getAllPrinciples()
         val tacEvals = tacticalDao.getAllMatchEvals()
         val tacEvalItems = tacticalDao.getAllEvalItems()
@@ -226,10 +226,19 @@ class GameRepository(
             dao.clearAllRuleItems()
             dao.clearAllGameGroups()
 
-            dao.insertGameGroups(data.gameGroups)
-            dao.insertRuleItems(data.ruleItems)
-            dao.insertMatchLogs(data.matchLogs)
-            dao.insertMatchRuleStatuses(data.statuses)
+            // Sanitasi disiplin data terhadap parent key yang valid
+            val validGameGroups = data.gameGroups
+            val validGameGroupIds = validGameGroups.map { it.id }.toSet()
+            val validRules = data.ruleItems.filter { it.gameGroupId in validGameGroupIds }
+            val validRuleIds = validRules.map { it.id }.toSet()
+            val validMatches = data.matchLogs.filter { it.gameGroupId in validGameGroupIds }
+            val validMatchIds = validMatches.map { it.id }.toSet()
+            val validStatuses = data.statuses.filter { it.matchLogId in validMatchIds && it.ruleItemId in validRuleIds }
+
+            dao.insertGameGroups(validGameGroups)
+            dao.insertRuleItems(validRules)
+            dao.insertMatchLogs(validMatches)
+            dao.insertMatchRuleStatuses(validStatuses)
 
             // Overwrite tactical tables jika ada data di backup
             if (data.tacticalRoles.isNotEmpty()) {
@@ -238,12 +247,30 @@ class GameRepository(
                 tacticalDao.deleteAllPrinciples()
                 tacticalDao.deleteAllRoles()
 
-                tacticalDao.insertRoles(data.tacticalRoles)
-                tacticalDao.insertPrinciples(data.tacticalPrinciples)
-                for (eval in data.tacticalMatchEvals) {
+                // Sanitasi referensi foreign key tactical data
+                val validTacticalRoles = data.tacticalRoles
+                val validRoleIds = validTacticalRoles.map { it.id }.toSet()
+
+                val validTacticalPrinciples = data.tacticalPrinciples.filter { it.roleId in validRoleIds }
+                val validPrincipleIds = validTacticalPrinciples.map { it.id }.toSet()
+
+                val validTacticalEvals = data.tacticalMatchEvals.filter { it.roleId in validRoleIds }
+                val validEvalIds = validTacticalEvals.map { it.id }.toSet()
+
+                val validTacticalEvalItems = data.tacticalEvalItems.filter {
+                    it.evalId in validEvalIds && it.principleId in validPrincipleIds
+                }
+
+                tacticalDao.insertRoles(validTacticalRoles)
+                if (validTacticalPrinciples.isNotEmpty()) {
+                    tacticalDao.insertPrinciples(validTacticalPrinciples)
+                }
+                for (eval in validTacticalEvals) {
                     tacticalDao.insertMatchEval(eval)
                 }
-                tacticalDao.insertEvalItems(data.tacticalEvalItems)
+                if (validTacticalEvalItems.isNotEmpty()) {
+                    tacticalDao.insertEvalItems(validTacticalEvalItems)
+                }
             }
         } else {
             // MERGE MODE:
