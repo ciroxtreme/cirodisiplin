@@ -459,6 +459,10 @@ class TacticalRepository(private val dao: TacticalDao) {
         )
     }
 
+    suspend fun updateSituation(situation: com.example.tactical.model.TacticalSituation) {
+        dao.updateSituation(situation)
+    }
+
     suspend fun deleteSituation(id: Long) {
         dao.deleteSituation(id)
     }

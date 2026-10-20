@@ -249,6 +249,7 @@ class MainActivity : ComponentActivity() {
                                     roleLaneNotes = roleLaneNotes,
                                     tacticalSituations = tacticalSituations,
                                     onAddSituation = { viewModel.addTacticalSituation(it) },
+                                    onUpdateSituation = { viewModel.updateTacticalSituation(it) },
                                     onDeleteSituation = { viewModel.deleteTacticalSituation(it) },
                                     onSaveHeroPlaybook = { viewModel.updateHeroPlaybook(it) },
                                     onSaveRoleLaneNote = { lane, title, notes ->

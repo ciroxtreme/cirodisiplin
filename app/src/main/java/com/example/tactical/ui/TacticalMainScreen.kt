@@ -76,6 +76,7 @@ fun TacticalMainScreen(
     roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList(),
     tacticalSituations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
     onAddSituation: (String) -> Unit = {},
+    onUpdateSituation: (com.example.tactical.model.TacticalSituation) -> Unit = {},
     onDeleteSituation: (Long) -> Unit = {},
     onSaveHeroPlaybook: (com.example.tactical.model.HeroPlaybook) -> Unit = {},
     onSaveRoleLaneNote: (String, String, String) -> Unit = { _, _, _ -> },
@@ -123,6 +124,7 @@ fun TacticalMainScreen(
                             roles = roles,
                             failureStats = failureStats,
                             correlationStat = correlationStat,
+                            evalDetails = evalDetails,
                             selectedRoleId = selectedRoleId,
                             onSelectRole = onSelectRole
                         )
@@ -158,6 +160,7 @@ fun TacticalMainScreen(
                             onUpdateRole = onUpdateRole,
                             onDeleteRole = onDeleteRole,
                             onAddSituation = onAddSituation,
+                            onUpdateSituation = onUpdateSituation,
                             onDeleteSituation = onDeleteSituation,
                             onSwitchToDiscipline = onSwitchToDiscipline
                         )

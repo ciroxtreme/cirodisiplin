@@ -176,6 +176,9 @@ interface TacticalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSituation(situation: com.example.tactical.model.TacticalSituation): Long
 
+    @Update
+    suspend fun updateSituation(situation: com.example.tactical.model.TacticalSituation)
+
     @Query("DELETE FROM tactical_situations WHERE id = :id")
     suspend fun deleteSituation(id: Long)
 

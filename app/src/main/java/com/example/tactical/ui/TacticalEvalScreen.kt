@@ -707,6 +707,49 @@ fun TacticalEvalCard(
                 }
             }
 
+            // Baris Ketiga (Di Bawah): Info Hero yang Dimainkan & Situasi Rumit (Agar Lega & Anti-Desak)
+            val playedHero = detail.eval.heroName
+            val complexSit = detail.eval.complexSituation
+            if (playedHero.isNotBlank() || complexSit.isNotBlank()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (playedHero.isNotBlank()) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f))
+                                .padding(horizontal = 7.dp, vertical = 2.5.dp)
+                        ) {
+                            Text(
+                                text = "🎭 $playedHero",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+
+                    if (complexSit.isNotBlank()) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
+                                .padding(horizontal = 7.dp, vertical = 2.5.dp)
+                        ) {
+                            Text(
+                                text = "⚡ $complexSit",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
+                }
+            }
+
             // Bagian Detail Informasi yang Disembunyikan (Collapsible)
             AnimatedVisibility(
                 visible = isExpanded,
@@ -957,50 +1000,69 @@ fun TacticalLogDialog(
                     }
                 }
 
-                // Pilih Hero (Filter berdasarkan role bila ada)
-                val activeRoleObj = roles.find { it.id == selectedRoleId }
-                val heroesForRole = remember(heroes, activeRoleObj) {
-                    if (activeRoleObj == null) heroes
-                    else {
-                        val roleCode = when (activeRoleObj.name.uppercase()) {
-                            "GOLD LANE", "GOLDLANER", "MARKSMAN" -> "GOLD"
-                            "EXP LANE", "EXPLANER", "FIGHTER" -> "EXP"
-                            "MID LANE", "MIDLANER", "MAGE" -> "MID"
-                            "ROAMER", "ROAM", "TANK", "SUPPORT" -> "ROAM"
-                            "JUNGLER", "JUNGLE", "ASSASSIN" -> "JUNGLE"
-                            else -> ""
-                        }
-                        if (roleCode.isNotBlank()) {
-                            heroes.filter { it.roleLane.contains(roleCode, ignoreCase = true) }
-                        } else heroes
-                    }
+                // Pilih Hero (Mode Instant Search - Cepat & Praktis)
+                var heroSearchQuery by remember { mutableStateOf("") }
+                val filteredHeroes = remember(heroes, heroSearchQuery) {
+                    if (heroSearchQuery.isBlank()) heroes.take(8)
+                    else heroes.filter { it.heroName.contains(heroSearchQuery.trim(), ignoreCase = true) }
                 }
 
-                if (heroesForRole.isNotEmpty()) {
-                    Text(text = "Pilih Hero Dimainkan (Opsional):", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.fillMaxWidth()
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        items(heroesForRole, key = { it.heroId }) { h ->
-                            val isHeroSelected = selectedHero.equals(h.heroName, ignoreCase = true)
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (isHeroSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.clickable {
-                                    selectedHero = if (isHeroSelected) "" else h.heroName
-                                }
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        Text(
+                            text = "Hero Dimainkan (Opsional):",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (selectedHero.isNotBlank()) {
+                            Text(
+                                text = "Terpilih: $selectedHero (Hapus)",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.clickable { selectedHero = "" }
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = heroSearchQuery,
+                        onValueChange = { heroSearchQuery = it },
+                        placeholder = { Text("Ketik nama hero (misal: Claude, Miya)...", fontSize = 12.sp) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp)
+                    )
+
+                    if (filteredHeroes.isNotEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(filteredHeroes, key = { it.heroId }) { h ->
+                                val isHeroSelected = selectedHero.equals(h.heroName, ignoreCase = true)
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isHeroSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    modifier = Modifier.clickable {
+                                        selectedHero = if (isHeroSelected) "" else h.heroName
+                                    }
                                 ) {
-                                    Text(
-                                        text = h.heroName,
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isHeroSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isHeroSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                    ) {
+                                        Text(
+                                            text = h.heroName,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (isHeroSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isHeroSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }

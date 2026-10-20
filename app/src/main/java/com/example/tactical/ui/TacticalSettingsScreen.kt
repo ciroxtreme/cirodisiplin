@@ -52,6 +52,7 @@ fun TacticalSettingsScreen(
     onUpdateRole: (TacticalRole) -> Unit,
     onDeleteRole: (Long) -> Unit,
     onAddSituation: (String) -> Unit = {},
+    onUpdateSituation: (com.example.tactical.model.TacticalSituation) -> Unit = {},
     onDeleteSituation: (Long) -> Unit = {},
     onSwitchToDiscipline: () -> Unit,
     modifier: Modifier = Modifier
@@ -59,6 +60,7 @@ fun TacticalSettingsScreen(
     var showAddRoleDialog by remember { mutableStateOf(false) }
     var editingRole by remember { mutableStateOf<TacticalRole?>(null) }
     var showAddSituationDialog by remember { mutableStateOf(false) }
+    var editingSituation by remember { mutableStateOf<com.example.tactical.model.TacticalSituation?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -234,13 +236,23 @@ fun TacticalSettingsScreen(
                             modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
 
-                        IconButton(onClick = { onDeleteSituation(sit.id) }, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus",
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(16.dp)
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { editingSituation = sit }, modifier = Modifier.size(32.dp)) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Edit",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            IconButton(onClick = { onDeleteSituation(sit.id) }, modifier = Modifier.size(32.dp)) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Hapus",
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -312,6 +324,42 @@ fun TacticalSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAddSituationDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+    editingSituation?.let { sit ->
+        var editTitle by remember { mutableStateOf(sit.title) }
+        AlertDialog(
+            onDismissRequest = { editingSituation = null },
+            title = { Text("Edit Situasi Rumit", fontWeight = FontWeight.Bold) },
+            text = {
+                OutlinedTextField(
+                    value = editTitle,
+                    onValueChange = { editTitle = it },
+                    label = { Text("Nama Situasi") },
+                    placeholder = { Text("Contoh: Mm agresif") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (editTitle.isNotBlank()) {
+                            onUpdateSituation(sit.copy(title = editTitle.trim()))
+                            editingSituation = null
+                        }
+                    },
+                    enabled = editTitle.isNotBlank()
+                ) {
+                    Text("Perbarui")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingSituation = null }) {
                     Text("Batal")
                 }
             }

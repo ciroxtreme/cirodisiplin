@@ -52,6 +52,7 @@ fun TacticalAnalysisScreen(
     roles: List<TacticalRole>,
     failureStats: List<PrincipleFailureStat>,
     correlationStat: TacticalCorrelationStat,
+    evalDetails: List<com.example.tactical.model.TacticalEvalDetail> = emptyList(),
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
     modifier: Modifier = Modifier
@@ -63,6 +64,19 @@ fun TacticalAnalysisScreen(
             failureStats.filter { it.roleName.equals(roleName, ignoreCase = true) }
         }
         list.filter { it.failCount > 0 }.sortedByDescending { it.failCount }
+    }
+
+    // Hitung Situasi Rumit Paling Sering Muncul
+    val filteredSituations = remember(evalDetails, selectedRoleId) {
+        val list = if (selectedRoleId == null) evalDetails
+        else evalDetails.filter { it.eval.roleId == selectedRoleId }
+        
+        list.map { it.eval.complexSituation.trim() }
+            .filter { it.isNotBlank() }
+            .groupingBy { it }
+            .eachCount()
+            .toList()
+            .sortedByDescending { it.second }
     }
 
     val totalMatches = correlationStat.perfectMatchesCount + correlationStat.flawedMatchesCount
@@ -210,6 +224,54 @@ fun TacticalAnalysisScreen(
                                             title = stat.principleText,
                                             failCount = stat.failCount,
                                             maxFail = maxFail
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 1.5 KARTU POLA SITUASI RUMIT PALING SERING (Tepat di bawah Pola Kesalahan)
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(text = "⚡", fontSize = 16.sp)
+                                Text(
+                                    text = "Pola Situasi Rumit Paling Sering",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            if (filteredSituations.isEmpty()) {
+                                Text(
+                                    text = "Belum ada catatan situasi rumit. Game berjalan lancar!",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            } else {
+                                val maxSitCount = filteredSituations.maxOfOrNull { it.second } ?: 1
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    filteredSituations.take(5).forEachIndexed { idx, pair ->
+                                        AnalysisSituationBarItem(
+                                            rank = idx + 1,
+                                            title = pair.first,
+                                            count = pair.second,
+                                            maxCount = maxSitCount
                                         )
                                     }
                                 }
@@ -586,6 +648,78 @@ private fun AnalysisBlunderBarItem(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(SkippedRed)
+            )
+        }
+    }
+}
+
+@Composable
+fun AnalysisSituationBarItem(
+    rank: Int,
+    title: String,
+    count: Int,
+    maxCount: Int
+) {
+    val progress = (count.toFloat() / maxCount.coerceAtLeast(1)).coerceIn(0.1f, 1f)
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = "#$rank",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 1.dp)
+                )
+                Text(
+                    text = title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    lineHeight = 18.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                modifier = Modifier.padding(top = 1.dp)
+            ) {
+                Text(
+                    text = "${count}x muncul",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = progress)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.primary)
             )
         }
     }

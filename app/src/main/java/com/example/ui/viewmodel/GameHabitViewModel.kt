@@ -146,6 +146,12 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun updateTacticalSituation(situation: com.example.tactical.model.TacticalSituation) {
+        viewModelScope.launch {
+            _tacticalRepo.updateSituation(situation)
+        }
+    }
+
     fun deleteTacticalSituation(id: Long) {
         viewModelScope.launch {
             _tacticalRepo.deleteSituation(id)
