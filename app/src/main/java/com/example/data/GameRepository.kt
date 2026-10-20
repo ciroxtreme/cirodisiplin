@@ -272,6 +272,16 @@ class GameRepository(
                     tacticalDao.insertEvalItems(validTacticalEvalItems)
                 }
             }
+
+            // Overwrite playbook jika ada di backup
+            if (data.heroPlaybooks.isNotEmpty()) {
+                tacticalDao.deleteAllHeroPlaybooks()
+                tacticalDao.insertHeroPlaybooks(data.heroPlaybooks)
+            }
+            if (data.roleLaneNotes.isNotEmpty()) {
+                tacticalDao.deleteAllRoleLaneNotes()
+                tacticalDao.insertRoleLaneNotes(data.roleLaneNotes)
+            }
         } else {
             // MERGE MODE:
             // 1. Insert semua data dengan id = 0 agar Room menghasilkan ID baru otomatis
@@ -371,6 +381,14 @@ class GameRepository(
             }
             if (evalItemsToInsert.isNotEmpty()) {
                 tacticalDao.insertEvalItems(evalItemsToInsert)
+            }
+
+            // Merge Hero Playbooks: timpa jika ada catatan baru di backup
+            if (data.heroPlaybooks.isNotEmpty()) {
+                tacticalDao.insertHeroPlaybooks(data.heroPlaybooks)
+            }
+            if (data.roleLaneNotes.isNotEmpty()) {
+                tacticalDao.insertRoleLaneNotes(data.roleLaneNotes)
             }
         }
         true

@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
                 val tacticalFailureStats by viewModel.tacticalFailureStats.collectAsStateWithLifecycle()
                 val tacticalCorrelationStat by viewModel.tacticalCorrelationStat.collectAsStateWithLifecycle()
                 val selectedTacticalRoleId by viewModel.selectedTacticalRoleId.collectAsStateWithLifecycle()
+                val heroPlaybooks by viewModel.allHeroPlaybooks.collectAsStateWithLifecycle()
+                val roleLaneNotes by viewModel.allRoleLaneNotes.collectAsStateWithLifecycle()
 
                 val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
                 val games by viewModel.gameGroups.collectAsStateWithLifecycle()
@@ -241,7 +243,13 @@ class MainActivity : ComponentActivity() {
                                     onAddRole = { viewModel.addTacticalRole(it) },
                                     onUpdateRole = { viewModel.updateTacticalRole(it) },
                                     onDeleteRole = { viewModel.deleteTacticalRole(it) },
-                                    onSwitchToDiscipline = { viewModel.setAppMode(com.example.ui.viewmodel.AppMode.DISIPLIN) }
+                                    onSwitchToDiscipline = { viewModel.setAppMode(com.example.ui.viewmodel.AppMode.DISIPLIN) },
+                                    heroPlaybooks = heroPlaybooks,
+                                    roleLaneNotes = roleLaneNotes,
+                                    onSaveHeroPlaybook = { viewModel.updateHeroPlaybook(it) },
+                                    onSaveRoleLaneNote = { lane, title, notes ->
+                                        viewModel.saveRoleLaneNote(lane, title, notes)
+                                    }
                                 )
                             }
                         }

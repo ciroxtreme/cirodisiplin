@@ -25,9 +25,11 @@ import com.example.tactical.model.TacticalRole
         TacticalRole::class,
         TacticalPrinciple::class,
         TacticalMatchEval::class,
-        TacticalEvalItem::class
+        TacticalEvalItem::class,
+        com.example.tactical.model.HeroPlaybook::class,
+        com.example.tactical.model.RoleLaneNote::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -119,4 +119,47 @@ interface TacticalDao {
 
     @Query("DELETE FROM tactical_eval_items")
     suspend fun deleteAllEvalItems()
+
+    // --- HERO PLAYBOOK & ROLE LANE NOTES ---
+    @Query("SELECT * FROM hero_playbooks ORDER BY heroName ASC")
+    fun getAllHeroPlaybooksFlow(): Flow<List<com.example.tactical.model.HeroPlaybook>>
+
+    @Query("SELECT * FROM hero_playbooks WHERE roleLane = :lane ORDER BY heroName ASC")
+    fun getHeroPlaybooksByLaneFlow(lane: String): Flow<List<com.example.tactical.model.HeroPlaybook>>
+
+    @Query("SELECT * FROM hero_playbooks WHERE heroId = :heroId LIMIT 1")
+    suspend fun getHeroPlaybookById(heroId: String): com.example.tactical.model.HeroPlaybook?
+
+    @Query("SELECT * FROM hero_playbooks")
+    suspend fun getAllHeroPlaybooks(): List<com.example.tactical.model.HeroPlaybook>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHeroPlaybooks(heroes: List<com.example.tactical.model.HeroPlaybook>)
+
+    @Update
+    suspend fun updateHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook)
+
+    @Query("SELECT * FROM role_lane_notes")
+    fun getAllRoleLaneNotesFlow(): Flow<List<com.example.tactical.model.RoleLaneNote>>
+
+    @Query("SELECT * FROM role_lane_notes WHERE roleLane = :lane LIMIT 1")
+    suspend fun getRoleLaneNote(lane: String): com.example.tactical.model.RoleLaneNote?
+
+    @Query("SELECT * FROM role_lane_notes")
+    suspend fun getAllRoleLaneNotes(): List<com.example.tactical.model.RoleLaneNote>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoleLaneNotes(notes: List<com.example.tactical.model.RoleLaneNote>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoleLaneNote(note: com.example.tactical.model.RoleLaneNote)
+
+    @Query("DELETE FROM hero_playbooks")
+    suspend fun deleteAllHeroPlaybooks()
+
+    @Query("DELETE FROM role_lane_notes")
+    suspend fun deleteAllRoleLaneNotes()
 }

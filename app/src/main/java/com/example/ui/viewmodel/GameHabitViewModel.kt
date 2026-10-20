@@ -56,6 +56,7 @@ enum class TacticalTab(val label: String) {
     EVALUASI("Evaluasi"),
     ANALISA("Analisa"),
     INGATAN("Ingatan Singkat"),
+    PLAYBOOK("Playbook"),
     SETTINGS("Pengaturan")
 }
 
@@ -125,6 +126,29 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 flawedKdaLte1Count = 0
             )
         )
+
+    // --- PLAYBOOK STATE FLOWS ---
+    val allHeroPlaybooks: StateFlow<List<com.example.tactical.model.HeroPlaybook>> =
+        tacticalRepository.getAllHeroPlaybooksFlow()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allRoleLaneNotes: StateFlow<List<com.example.tactical.model.RoleLaneNote>> =
+        tacticalRepository.getAllRoleLaneNotesFlow()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun updateHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook) {
+        viewModelScope.launch {
+            tacticalRepository.updateHeroPlaybook(hero)
+            _userMessage.value = "Catatan ${hero.heroName} berhasil disimpan!"
+        }
+    }
+
+    fun saveRoleLaneNote(lane: String, title: String, generalNotes: String) {
+        viewModelScope.launch {
+            tacticalRepository.saveRoleLaneNote(lane, title, generalNotes)
+            _userMessage.value = "Catatan umum $title berhasil disimpan!"
+        }
+    }
 
     // Selected Role Filter for Tactical Evaluation
     private val _selectedTacticalRoleId = MutableStateFlow<Long?>(null)
@@ -241,6 +265,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 try {
                     repository.seedPresetDataIfEmpty()
                     tacticalRepository.seedDefaultsIfEmpty()
+            tacticalRepository.seedHeroPlaybooksIfEmpty(application)
                     prefs.edit().putBoolean("has_initialized_seed", true).apply()
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -249,6 +274,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         } else {
             viewModelScope.launch {
                 tacticalRepository.seedDefaultsIfEmpty()
+            tacticalRepository.seedHeroPlaybooksIfEmpty(application)
             }
         }
     }

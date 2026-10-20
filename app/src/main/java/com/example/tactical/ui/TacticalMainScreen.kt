@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -71,6 +72,10 @@ fun TacticalMainScreen(
     onUpdateRole: (TacticalRole) -> Unit,
     onDeleteRole: (Long) -> Unit,
     onSwitchToDiscipline: () -> Unit,
+    heroPlaybooks: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
+    roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList(),
+    onSaveHeroPlaybook: (com.example.tactical.model.HeroPlaybook) -> Unit = {},
+    onSaveRoleLaneNote: (String, String, String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     BackHandler(enabled = currentTab != TacticalTab.EVALUASI) {
@@ -127,6 +132,15 @@ fun TacticalMainScreen(
                             onAddPrinciple = onAddPrinciple,
                             onUpdatePrinciple = onUpdatePrinciple,
                             onDeletePrinciple = onDeletePrinciple
+                        )
+                    }
+
+                    TacticalTab.PLAYBOOK -> {
+                        TacticalPlaybookScreen(
+                            heroes = heroPlaybooks,
+                            laneNotes = roleLaneNotes,
+                            onSaveHero = onSaveHeroPlaybook,
+                            onSaveLaneNote = onSaveRoleLaneNote
                         )
                     }
 
@@ -250,9 +264,15 @@ private fun TacticalFloatingNavBar(
             )
             TacticalNavItem(
                 icon = Icons.Default.FormatListNumbered,
-                label = "Ingatan Singkat",
+                label = "Ingatan",
                 selected = currentTab == TacticalTab.INGATAN,
                 onClick = { onTabSelected(TacticalTab.INGATAN) }
+            )
+            TacticalNavItem(
+                icon = Icons.Default.MenuBook,
+                label = "Playbook",
+                selected = currentTab == TacticalTab.PLAYBOOK,
+                onClick = { onTabSelected(TacticalTab.PLAYBOOK) }
             )
             TacticalNavItem(
                 icon = Icons.Default.Settings,

@@ -314,3 +314,96 @@ class TacticalRepository(private val dao: TacticalDao) {
         }
     }
 }
+
+    // --- PLAYBOOK & LANE NOTES REPO METHODS ---
+    fun getAllHeroPlaybooksFlow(): Flow<List<com.example.tactical.model.HeroPlaybook>> = dao.getAllHeroPlaybooksFlow()
+
+    fun getHeroPlaybooksByLaneFlow(lane: String): Flow<List<com.example.tactical.model.HeroPlaybook>> = dao.getHeroPlaybooksByLaneFlow(lane)
+
+    suspend fun getHeroPlaybookById(heroId: String): com.example.tactical.model.HeroPlaybook? = dao.getHeroPlaybookById(heroId)
+
+    suspend fun updateHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook) {
+        dao.updateHeroPlaybook(hero.copy(updatedAt = System.currentTimeMillis()))
+    }
+
+    suspend fun insertHeroPlaybooks(heroes: List<com.example.tactical.model.HeroPlaybook>) {
+        dao.insertHeroPlaybooks(heroes)
+    }
+
+    fun getAllRoleLaneNotesFlow(): Flow<List<com.example.tactical.model.RoleLaneNote>> = dao.getAllRoleLaneNotesFlow()
+
+    suspend fun getRoleLaneNote(lane: String): com.example.tactical.model.RoleLaneNote? = dao.getRoleLaneNote(lane)
+
+    suspend fun saveRoleLaneNote(lane: String, title: String, generalNotes: String) {
+        dao.insertRoleLaneNote(
+            com.example.tactical.model.RoleLaneNote(
+                roleLane = lane,
+                title = title,
+                generalNotes = generalNotes,
+                updatedAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    suspend fun seedHeroPlaybooksIfEmpty(context: android.content.Context) {
+        val existing = dao.getAllHeroPlaybooks()
+        if (existing.isEmpty()) {
+            try {
+                val jsonString = context.assets.open("mlbb_heroes.json").bufferedReader().use { it.readText() }
+                val jsonArr = org.json.JSONArray(jsonString)
+                val list = mutableListOf<com.example.tactical.model.HeroPlaybook>()
+                for (i in 0 until jsonArr.length()) {
+                    val obj = jsonArr.getJSONObject(i)
+                    list.add(
+                        com.example.tactical.model.HeroPlaybook(
+                            heroId = obj.getString("heroId"),
+                            heroName = obj.getString("name"),
+                            roleLane = obj.getString("roleLane"),
+                            avatarUrl = obj.getString("avatarUrl"),
+                            dos = "",
+                            donts = "",
+                            combos = "",
+                            coreItems = ""
+                        )
+                    )
+                }
+                dao.insertHeroPlaybooks(list)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        val existingNotes = dao.getAllRoleLaneNotes()
+        if (existingNotes.isEmpty()) {
+            val defaultNotes = listOf(
+                com.example.tactical.model.RoleLaneNote(
+                    roleLane = "GOLD",
+                    title = "Gold Lane (Marksman)",
+                    generalNotes = "1. Fokus farming menit 1-5, jangan nafsu kill jika wave belum bersih.\n2. Waspada gank mid/roam musuh, freeze minion dekat turret jika tertekan.\n3. Jangan buka bush sendirian tanpa perlindungan tank/roam."
+                ),
+                com.example.tactical.model.RoleLaneNote(
+                    roleLane = "EXP",
+                    title = "EXP Lane (Fighter / Tank)",
+                    generalNotes = "1. Menang level 2/4 untuk trade damage.\n2. Prioritas bantu kontes Turtle pertama (menit 2) jika lane aman.\n3. Saat teamfight, fokus zoning damage dealer musuh (Mage/MM)."
+                ),
+                com.example.tactical.model.RoleLaneNote(
+                    roleLane = "MID",
+                    title = "Mid Lane (Mage)",
+                    generalNotes = "1. Bersihkan wave secepat mungkin, lalu rotasi bantu Gold atau EXP lane.\n2. Cek bush menggunakan skill jarak jauh, jangan face check.\n3. Jangan pernah jalan sendirian di river tanpa vision."
+                ),
+                com.example.tactical.model.RoleLaneNote(
+                    roleLane = "ROAM",
+                    title = "Roamer (Tank / Support)",
+                    generalNotes = "1. Buka map dan berikan info lokasi jungler musuh di awal game.\n2. Bantu jungler amankan buff, lalu cover laner yang ditekan.\n3. Disiplin inisiasi: pastikan kawan siap follow-up sebelum ulti/stun."
+                ),
+                com.example.tactical.model.RoleLaneNote(
+                    roleLane = "JUNGLE",
+                    title = "Jungler (Assassin / Fighter / Tank)",
+                    generalNotes = "1. Efisiensi rute rotasi buff dan creep hutan.\n2. Amankan objektif objektif utama: Turtle dan Lord dengan Retribution tepat waktu.\n3. Incar shutdown carry musuh, hindari trade kill yang tidak menguntungkan."
+                )
+            )
+            dao.insertRoleLaneNotes(defaultNotes)
+        }
+    }
+
+}
