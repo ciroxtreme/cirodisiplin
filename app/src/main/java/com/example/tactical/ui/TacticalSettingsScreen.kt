@@ -136,7 +136,7 @@ fun TacticalSettingsScreen(
                 }
             }
 
-            items(roles, key = { it.id }) { role ->
+            items(roles, key = { "role_${it.id}" }) { role ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -213,7 +213,7 @@ fun TacticalSettingsScreen(
                 }
             }
 
-            items(situations, key = { it.id }) { sit ->
+            items(situations, key = { "situation_${it.id}" }) { sit ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),

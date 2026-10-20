@@ -54,6 +54,71 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `hero_playbooks` (
+                        `heroId` TEXT NOT NULL,
+                        `heroName` TEXT NOT NULL,
+                        `roleLane` TEXT NOT NULL,
+                        `avatarUrl` TEXT NOT NULL,
+                        `tags` TEXT NOT NULL,
+                        `dos` TEXT NOT NULL,
+                        `donts` TEXT NOT NULL,
+                        `combos` TEXT NOT NULL,
+                        `coreItems` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`heroId`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `role_lane_notes` (
+                        `roleLane` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `generalNotes` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`roleLane`)
+                    )
+                """.trimIndent())
+            }
+        }
+
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Tambah kolom ke tactical_match_evals
+                try {
+                    db.execSQL("ALTER TABLE `tactical_match_evals` ADD COLUMN `heroName` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+                try {
+                    db.execSQL("ALTER TABLE `tactical_match_evals` ADD COLUMN `complexSituation` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+
+                // Tambah kolom ke hero_playbooks
+                try {
+                    db.execSQL("ALTER TABLE `hero_playbooks` ADD COLUMN `strongAgainst` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+                try {
+                    db.execSQL("ALTER TABLE `hero_playbooks` ADD COLUMN `strongAgainstNotes` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+                try {
+                    db.execSQL("ALTER TABLE `hero_playbooks` ADD COLUMN `weakAgainst` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+                try {
+                    db.execSQL("ALTER TABLE `hero_playbooks` ADD COLUMN `weakAgainstNotes` TEXT NOT NULL DEFAULT ''")
+                } catch (e: Exception) { e.printStackTrace() }
+
+                // Buat tabel tactical_situations
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `tactical_situations` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `sortOrder` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                """.trimIndent())
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -61,7 +126,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "game_check_db"
                 )
-                    .addMigrations(MIGRATION_2_3, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

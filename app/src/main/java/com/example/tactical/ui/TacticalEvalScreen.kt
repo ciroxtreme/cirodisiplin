@@ -1014,7 +1014,7 @@ fun TacticalLogDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        items(situations, key = { it.id }) { sit ->
+                        items(situations, key = { "eval_sit_${it.id}" }) { sit ->
                             val isSitSelected = selectedSituation.equals(sit.title, ignoreCase = true)
                             Surface(
                                 shape = RoundedCornerShape(12.dp),

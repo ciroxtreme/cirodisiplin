@@ -320,6 +320,17 @@ class TacticalRepository(private val dao: TacticalDao) {
         if (existing.isEmpty()) {
             com.example.data.AppDatabase.seedTacticalDefaultData(dao)
         }
+        val existingSituations = dao.getAllSituations()
+        if (existingSituations.isEmpty()) {
+            val defaultSituations = listOf(
+                com.example.tactical.model.TacticalSituation(title = "Mm agresif", sortOrder = 0),
+                com.example.tactical.model.TacticalSituation(title = "Ga ada tank tebel", sortOrder = 1),
+                com.example.tactical.model.TacticalSituation(title = "Jungler feeder / no obj", sortOrder = 2),
+                com.example.tactical.model.TacticalSituation(title = "Kalah draft total", sortOrder = 3),
+                com.example.tactical.model.TacticalSituation(title = "Troll / AFK satu tim", sortOrder = 4)
+            )
+            dao.insertSituations(defaultSituations)
+        }
     }
 
     // --- PLAYBOOK & LANE NOTES REPO METHODS ---
