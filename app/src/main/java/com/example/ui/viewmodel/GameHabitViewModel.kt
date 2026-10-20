@@ -269,19 +269,6 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
             showToast("✅ Evaluasi diperbarui!")
         }
     }
-            _tacticalRepo.updateMatchEvaluation(
-                evalId = evalId,
-                roleId = roleId,
-                gameName = gameName,
-                evalMap = evalMap,
-                matchResult = matchResult,
-                medal = medal,
-                deathCount = deathCount,
-                notes = notes
-            )
-            showToast("✅ Evaluasi Match berhasil diubah!")
-        }
-    }
 
     fun deleteTacticalMatchEval(evalId: Long) {
         viewModelScope.launch {
