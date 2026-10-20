@@ -313,7 +313,6 @@ class TacticalRepository(private val dao: TacticalDao) {
             com.example.data.AppDatabase.seedTacticalDefaultData(dao)
         }
     }
-}
 
     // --- PLAYBOOK & LANE NOTES REPO METHODS ---
     fun getAllHeroPlaybooksFlow(): Flow<List<com.example.tactical.model.HeroPlaybook>> = dao.getAllHeroPlaybooksFlow()
