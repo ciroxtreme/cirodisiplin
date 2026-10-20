@@ -2,6 +2,11 @@ package com.example.tactical.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,9 +43,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -415,6 +422,7 @@ private fun LaneFolderDetailScreen(
     onSaveLaneNote: (String) -> Unit
 ) {
     var isEditingGeneralNotes by remember { mutableStateOf(false) }
+    var isNotesVisible by remember { mutableStateOf(true) }
     var notesText by remember(laneNote.generalNotes) { mutableStateOf(laneNote.generalNotes) }
     var selectedTagFilter by remember { mutableStateOf<String?>(null) } // null = Semua Tag
     var localSearchQuery by remember { mutableStateOf("") }
@@ -480,6 +488,11 @@ private fun LaneFolderDetailScreen(
         }
 
         // 1. [CATATAN UMUM FOLDER]
+        val chevronRotation by animateFloatAsState(
+            targetValue = if (isNotesVisible) 180f else 0f,
+            label = "lane_notes_chevron"
+        )
+
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
@@ -506,8 +519,13 @@ private fun LaneFolderDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.weight(1f))
+
+                    // Tombol Edit
                     IconButton(
                         onClick = {
+                            if (!isNotesVisible) {
+                                isNotesVisible = true
+                            }
                             if (isEditingGeneralNotes) {
                                 onSaveLaneNote(notesText)
                             }
@@ -522,25 +540,49 @@ private fun LaneFolderDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Tombol Toggle Hide / Show Catatan
+                    IconButton(
+                        onClick = { isNotesVisible = !isNotesVisible },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (isNotesVisible) "Sembunyikan Catatan" else "Tampilkan Catatan",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .rotate(chevronRotation)
+                        )
+                    }
                 }
 
-                if (isEditingGeneralNotes) {
-                    OutlinedTextField(
-                        value = notesText,
-                        onValueChange = { notesText = it },
-                        label = { Text("Tulis instruksi & prioritas ${lane.title} di sini") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 8,
-                        colors = OutlinedTextFieldDefaults.colors()
-                    )
-                } else {
-                    Text(
-                        text = if (notesText.isNotBlank()) notesText else "Belum ada catatan umum. Tap icon pensil di atas untuk menulis mindset lane ini.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (notesText.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
+                AnimatedVisibility(
+                    visible = isNotesVisible,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column(modifier = Modifier.padding(top = 8.dp)) {
+                        if (isEditingGeneralNotes) {
+                            OutlinedTextField(
+                                value = notesText,
+                                onValueChange = { notesText = it },
+                                label = { Text("Tulis instruksi & prioritas ${lane.title} di sini") },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 3,
+                                maxLines = 8,
+                                colors = OutlinedTextFieldDefaults.colors()
+                            )
+                        } else {
+                            Text(
+                                text = if (notesText.isNotBlank()) notesText else "Belum ada catatan umum. Tap icon pensil di atas untuk menulis mindset lane ini.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (notesText.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
                 }
             }
         }
