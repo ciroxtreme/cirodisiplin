@@ -163,268 +163,7 @@ fun TacticalAnalysisScreen(
                     }
                 }
             } else {
-                // KARTU KORELASI 1: Main Sempurna vs Ada Blunder
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = DoneGreen,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "Hubungan Disiplin Taktis vs Hasil Match",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            // Kolom Sempurna (0 Blunder)
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = DoneGreen.copy(alpha = 0.08f),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.SentimentSatisfiedAlt,
-                                            contentDescription = null,
-                                            tint = DoneGreen,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = "Saat Bermain Sempurna (0 Blunder):",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = DoneGreen
-                                        )
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceAround
-                                    ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(
-                                                text = "${correlationStat.perfectWinRate.toInt()}%",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = DoneGreen
-                                            )
-                                            Text(
-                                                text = "Win Rate (${correlationStat.perfectWinsCount}/${correlationStat.perfectMatchesCount})",
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(
-                                                text = "${correlationStat.perfectMvpGoldRate.toInt()}%",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = DoneGreen
-                                            )
-                                            Text(
-                                                text = "MVP / Gold (${correlationStat.perfectMvpGoldCount}/${correlationStat.perfectMatchesCount})",
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Kolom Ada Blunder (≥ 1 Blunder)
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = SkippedRed.copy(alpha = 0.08f),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.SentimentDissatisfied,
-                                            contentDescription = null,
-                                            tint = SkippedRed,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = "Saat Ada Blunder (≥ 1 Blunder):",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = SkippedRed
-                                        )
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceAround
-                                    ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(
-                                                text = "${correlationStat.flawedWinRate.toInt()}%",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = SkippedRed
-                                            )
-                                            Text(
-                                                text = "Win Rate (${correlationStat.flawedWinsCount}/${correlationStat.flawedMatchesCount})",
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(
-                                                text = "${correlationStat.flawedMvpGoldRate.toInt()}%",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = SkippedRed
-                                            )
-                                            Text(
-                                                text = "MVP / Gold (${correlationStat.flawedMvpGoldCount}/${correlationStat.flawedMatchesCount})",
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // KARTU DISTRIBUSI MEDALI & MATI (DEATH COUNTER)
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.EmojiEvents,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "Raihan Medali & Kedisiplinan Mati",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            // Medals Grid
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                MedalPill(emoji = "🏆 MVP", count = correlationStat.totalMvpCount, modifier = Modifier.weight(1f))
-                                MedalPill(emoji = "🥇 Gold", count = correlationStat.totalGoldCount, modifier = Modifier.weight(1f))
-                                MedalPill(emoji = "🥈 Silver", count = correlationStat.totalSilverCount, modifier = Modifier.weight(1f))
-                                MedalPill(emoji = "🥉 Bronze", count = correlationStat.totalBronzeCount, modifier = Modifier.weight(1f))
-                            }
-
-                            Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            // KDA Breakdown
-                            Text(
-                                text = "Distribusi Performa KDA:",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                DeathPill(label = "≥ 2 KDA", count = correlationStat.kdaGte2Count, isGood = true, modifier = Modifier.weight(1f))
-                                DeathPill(label = "2 KDA", count = correlationStat.kda2Count, isGood = true, modifier = Modifier.weight(1f))
-                                DeathPill(label = "≤ 1 KDA", count = correlationStat.kdaLte1Count, isGood = false, modifier = Modifier.weight(1f))
-                            }
-
-                            // Korelasi Dampak KDA ke Kemenangan
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(10.dp),
-                                    horizontalArrangement = Arrangement.SpaceAround,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "${correlationStat.highKdaWinRate.toInt()}% Win Rate",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = DoneGreen
-                                        )
-                                        Text(
-                                            text = "Saat KDA Bagus (≥ 2)",
-                                            fontSize = 10.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Text(text = "vs", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "${correlationStat.lowKdaWinRate.toInt()}% Win Rate",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = SkippedRed
-                                        )
-                                        Text(
-                                            text = "Saat KDA Rendah (≤ 1)",
-                                            fontSize = 10.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // KARTU LEADERBOARD KESALAHAN PALING SERING
+                // 1. KARTU LEADERBOARD KESALAHAN PALING SERING (Ditaruh di ATAS)
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -472,6 +211,258 @@ fun TacticalAnalysisScreen(
                                             failCount = stat.failCount,
                                             maxFail = maxFail
                                         )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 2. KARTU PERBANDINGAN KOMPREHENSIF: Saat Sempurna vs Ada Blunder
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = DoneGreen,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Hubungan Disiplin Taktis vs Hasil Match",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // Kolom Sempurna (0 Blunder)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = DoneGreen.copy(alpha = 0.08f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.SentimentSatisfiedAlt,
+                                            contentDescription = null,
+                                            tint = DoneGreen,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = "Saat Bermain Sempurna (0 Blunder) - ${correlationStat.perfectMatchesCount} Match:",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = DoneGreen
+                                        )
+                                    }
+
+                                    // Win Rate
+                                    val perfTotal = correlationStat.perfectMatchesCount
+                                    val perfWr = if (perfTotal > 0) (correlationStat.perfectWinsCount.toFloat() / perfTotal * 100f).toInt() else 0
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("⚔️ Win Rate", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            text = "$perfWr% (${correlationStat.perfectWinsCount}x)",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = DoneGreen
+                                        )
+                                    }
+
+                                    Divider(color = DoneGreen.copy(alpha = 0.15f))
+
+                                    // Medali Breakdown
+                                    Text("Raihan Medali:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf(
+                                            Triple("🏆 MVP", correlationStat.perfectMvpCount, perfTotal),
+                                            Triple("🥇 Gold", correlationStat.perfectGoldCount, perfTotal),
+                                            Triple("🥈 Silver", correlationStat.perfectSilverCount, perfTotal),
+                                            Triple("🥉 Bronze", correlationStat.perfectBronzeCount, perfTotal)
+                                        ).forEach { (label, count, total) ->
+                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(label, fontSize = 9.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DoneGreen)
+                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Divider(color = DoneGreen.copy(alpha = 0.15f))
+
+                                    // KDA Breakdown
+                                    Text("Performa KDA:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf(
+                                            Triple("≥ 2 KDA", correlationStat.perfectKdaGte2Count, perfTotal),
+                                            Triple("2 KDA", correlationStat.perfectKda2Count, perfTotal),
+                                            Triple("≤ 1 KDA", correlationStat.perfectKdaLte1Count, perfTotal)
+                                        ).forEach { (label, count, total) ->
+                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(label, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DoneGreen)
+                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Kolom Ada Blunder (≥ 1 Blunder)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = SkippedRed.copy(alpha = 0.08f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.SentimentDissatisfied,
+                                            contentDescription = null,
+                                            tint = SkippedRed,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = "Saat Ada Blunder (≥ 1 Blunder) - ${correlationStat.flawedMatchesCount} Match:",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SkippedRed
+                                        )
+                                    }
+
+                                    // Win Rate
+                                    val flawTotal = correlationStat.flawedMatchesCount
+                                    val flawWr = if (flawTotal > 0) (correlationStat.flawedWinsCount.toFloat() / flawTotal * 100f).toInt() else 0
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("💀 Win Rate", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            text = "$flawWr% (${correlationStat.flawedWinsCount}x)",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SkippedRed
+                                        )
+                                    }
+
+                                    Divider(color = SkippedRed.copy(alpha = 0.15f))
+
+                                    // Medali Breakdown
+                                    Text("Raihan Medali:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf(
+                                            Triple("🏆 MVP", correlationStat.flawedMvpCount, flawTotal),
+                                            Triple("🥇 Gold", correlationStat.flawedGoldCount, flawTotal),
+                                            Triple("🥈 Silver", correlationStat.flawedSilverCount, flawTotal),
+                                            Triple("🥉 Bronze", correlationStat.flawedBronzeCount, flawTotal)
+                                        ).forEach { (label, count, total) ->
+                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(label, fontSize = 9.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SkippedRed)
+                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Divider(color = SkippedRed.copy(alpha = 0.15f))
+
+                                    // KDA Breakdown
+                                    Text("Performa KDA:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf(
+                                            Triple("≥ 2 KDA", correlationStat.flawedKdaGte2Count, flawTotal),
+                                            Triple("2 KDA", correlationStat.flawedKda2Count, flawTotal),
+                                            Triple("≤ 1 KDA", correlationStat.flawedKdaLte1Count, flawTotal)
+                                        ).forEach { (label, count, total) ->
+                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
+                                            Surface(
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(label, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SkippedRed)
+                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

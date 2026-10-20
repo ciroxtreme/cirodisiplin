@@ -229,9 +229,12 @@ class MainActivity : ComponentActivity() {
                                     onSaveEval = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
                                         viewModel.logTacticalEvaluation(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
                                     },
+                                    onUpdateEval = { evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
+                                        viewModel.updateTacticalEvaluation(evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+                                    },
                                     onDeleteEval = { viewModel.deleteTacticalMatchEval(it) },
-                                    onAddPrinciple = { roleId, text ->
-                                        viewModel.addTacticalPrinciple(roleId, text)
+                                    onAddPrinciple = { roleId, text, desc ->
+                                        viewModel.addTacticalPrinciple(roleId, text, desc)
                                     },
                                     onUpdatePrinciple = { viewModel.updateTacticalPrinciple(it) },
                                     onDeletePrinciple = { viewModel.deleteTacticalPrinciple(it) },

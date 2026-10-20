@@ -35,29 +35,31 @@ data class TacticalCorrelationStat(
     val perfectMatchesCount: Int, // 0 blunder
     val perfectWinsCount: Int,
     val perfectWinRate: Float,
-    val perfectMvpGoldCount: Int,
-    val perfectMvpGoldRate: Float,
+    val perfectMvpCount: Int,
+    val perfectGoldCount: Int,
+    val perfectSilverCount: Int,
+    val perfectBronzeCount: Int,
+    val perfectKdaGte2Count: Int,
+    val perfectKda2Count: Int,
+    val perfectKdaLte1Count: Int,
 
     val flawedMatchesCount: Int, // >= 1 blunder
     val flawedWinsCount: Int,
     val flawedWinRate: Float,
-    val flawedMvpGoldCount: Int,
-    val flawedMvpGoldRate: Float,
+    val flawedMvpCount: Int,
+    val flawedGoldCount: Int,
+    val flawedSilverCount: Int,
+    val flawedBronzeCount: Int,
+    val flawedKdaGte2Count: Int,
+    val flawedKda2Count: Int,
+    val flawedKdaLte1Count: Int,
 
-    val totalMvpCount: Int,
-    val totalGoldCount: Int,
-    val totalSilverCount: Int,
-    val totalBronzeCount: Int,
-
-    // Distribusi KDA: ≥ 2, 2, ≤ 1
-    val kdaGte2Count: Int,
-    val kda2Count: Int,
-    val kdaLte1Count: Int,
-
-    // Korelasi KDA Bagus (≥ 2) vs KDA Rendah (≤ 1)
-    val highKdaMatchesCount: Int,
-    val highKdaWinRate: Float,
-    val lowKdaMatchesCount: Int,
-    val lowKdaWinRate: Float
+    val totalMvpCount: Int = 0,
+    val totalGoldCount: Int = 0,
+    val totalSilverCount: Int = 0,
+    val totalBronzeCount: Int = 0,
+    val kdaGte2Count: Int = 0,
+    val kda2Count: Int = 0,
+    val kdaLte1Count: Int = 0
 )
 

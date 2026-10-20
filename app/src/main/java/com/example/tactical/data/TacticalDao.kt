@@ -74,6 +74,12 @@ interface TacticalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMatchEval(eval: TacticalMatchEval): Long
 
+    @Update
+    suspend fun updateMatchEval(eval: TacticalMatchEval)
+
+    @Query("SELECT * FROM tactical_match_evals WHERE id = :id LIMIT 1")
+    suspend fun getMatchEvalById(id: Long): TacticalMatchEval?
+
     @Query("DELETE FROM tactical_match_evals WHERE id = :id")
     suspend fun deleteMatchEval(id: Long)
 

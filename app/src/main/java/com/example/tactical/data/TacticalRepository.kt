@@ -33,9 +33,16 @@ class TacticalRepository(private val dao: TacticalDao) {
         dao.softDeleteRole(roleId)
     }
 
-    suspend fun addPrinciple(roleId: Long, text: String): Long {
+    suspend fun addPrinciple(roleId: Long, text: String, description: String? = null): Long {
         val count = dao.getPrinciplesForRole(roleId).size
-        return dao.insertPrinciple(TacticalPrinciple(roleId = roleId, text = text.trim(), sortOrder = count))
+        return dao.insertPrinciple(
+            TacticalPrinciple(
+                roleId = roleId,
+                text = text.trim(),
+                description = description?.trim()?.ifBlank { null },
+                sortOrder = count
+            )
+        )
     }
 
     suspend fun updatePrinciple(principle: TacticalPrinciple) {
@@ -76,6 +83,39 @@ class TacticalRepository(private val dao: TacticalDao) {
         }
         dao.insertEvalItems(items)
         return evalId
+    }
+
+    suspend fun updateMatchEvaluation(
+        evalId: Long,
+        roleId: Long,
+        gameName: String = "Mobile Legends",
+        evalMap: Map<Long, Boolean>,
+        matchResult: String,
+        medal: String,
+        deathCount: String,
+        notes: String
+    ) {
+        val existing = dao.getMatchEvalById(evalId) ?: return
+        val updated = existing.copy(
+            roleId = roleId,
+            gameName = gameName,
+            matchResult = matchResult,
+            medal = medal,
+            deathCount = deathCount,
+            notes = notes
+        )
+        dao.updateMatchEval(updated)
+
+        // Update checklist items: hapus item lama dari eval ini lalu insert ulang status yang baru
+        dao.deleteEvalItemsForEval(evalId)
+        val items = evalMap.map { (principleId, isDone) ->
+            TacticalEvalItem(
+                evalId = evalId,
+                principleId = principleId,
+                isDone = isDone
+            )
+        }
+        dao.insertEvalItems(items)
     }
 
     suspend fun deleteMatchEval(evalId: Long) {
@@ -154,11 +194,23 @@ class TacticalRepository(private val dao: TacticalDao) {
 
             var perfectMatches = 0
             var perfectWins = 0
-            var perfectMvpGold = 0
+            var perfectMvp = 0
+            var perfectGold = 0
+            var perfectSilver = 0
+            var perfectBronze = 0
+            var perfectKdaGte2 = 0
+            var perfectKda2 = 0
+            var perfectKdaLte1 = 0
 
             var flawedMatches = 0
             var flawedWins = 0
-            var flawedMvpGold = 0
+            var flawedMvp = 0
+            var flawedGold = 0
+            var flawedSilver = 0
+            var flawedBronze = 0
+            var flawedKdaGte2 = 0
+            var flawedKda2 = 0
+            var flawedKdaLte1 = 0
 
             var totalMvp = 0
             var totalGold = 0
@@ -169,16 +221,10 @@ class TacticalRepository(private val dao: TacticalDao) {
             var kda2 = 0
             var kdaLte1 = 0
 
-            var highKdaMatches = 0
-            var highKdaWins = 0
-            var lowKdaMatches = 0
-            var lowKdaWins = 0
-
             filteredEvals.forEach { eval ->
                 val evalItems = itemsByEvalId[eval.id] ?: emptyList()
                 val failCount = evalItems.count { !it.isDone }
                 val isWin = eval.matchResult == "MENANG"
-                val isMvpGold = eval.medal == "MVP" || eval.medal == "GOLD"
 
                 when (eval.medal) {
                     "MVP" -> totalMvp++
@@ -194,24 +240,36 @@ class TacticalRepository(private val dao: TacticalDao) {
 
                 if (isHighKda) {
                     kdaGte2++
-                    highKdaMatches++
-                    if (isWin) highKdaWins++
                 } else if (isMidKda) {
                     kda2++
                 } else {
                     kdaLte1++
-                    lowKdaMatches++
-                    if (isWin) lowKdaWins++
                 }
 
                 if (failCount == 0) {
                     perfectMatches++
                     if (isWin) perfectWins++
-                    if (isMvpGold) perfectMvpGold++
+                    when (eval.medal) {
+                        "MVP" -> perfectMvp++
+                        "GOLD" -> perfectGold++
+                        "SILVER" -> perfectSilver++
+                        "BRONZE" -> perfectBronze++
+                    }
+                    if (isHighKda) perfectKdaGte2++
+                    else if (isMidKda) perfectKda2++
+                    else perfectKdaLte1++
                 } else {
                     flawedMatches++
                     if (isWin) flawedWins++
-                    if (isMvpGold) flawedMvpGold++
+                    when (eval.medal) {
+                        "MVP" -> flawedMvp++
+                        "GOLD" -> flawedGold++
+                        "SILVER" -> flawedSilver++
+                        "BRONZE" -> flawedBronze++
+                    }
+                    if (isHighKda) flawedKdaGte2++
+                    else if (isMidKda) flawedKda2++
+                    else flawedKdaLte1++
                 }
             }
 
@@ -219,28 +277,32 @@ class TacticalRepository(private val dao: TacticalDao) {
                 perfectMatchesCount = perfectMatches,
                 perfectWinsCount = perfectWins,
                 perfectWinRate = if (perfectMatches > 0) (perfectWins.toFloat() / perfectMatches) * 100f else 0f,
-                perfectMvpGoldCount = perfectMvpGold,
-                perfectMvpGoldRate = if (perfectMatches > 0) (perfectMvpGold.toFloat() / perfectMatches) * 100f else 0f,
+                perfectMvpCount = perfectMvp,
+                perfectGoldCount = perfectGold,
+                perfectSilverCount = perfectSilver,
+                perfectBronzeCount = perfectBronze,
+                perfectKdaGte2Count = perfectKdaGte2,
+                perfectKda2Count = perfectKda2,
+                perfectKdaLte1Count = perfectKdaLte1,
 
                 flawedMatchesCount = flawedMatches,
                 flawedWinsCount = flawedWins,
                 flawedWinRate = if (flawedMatches > 0) (flawedWins.toFloat() / flawedMatches) * 100f else 0f,
-                flawedMvpGoldCount = flawedMvpGold,
-                flawedMvpGoldRate = if (flawedMatches > 0) (flawedMvpGold.toFloat() / flawedMatches) * 100f else 0f,
+                flawedMvpCount = flawedMvp,
+                flawedGoldCount = flawedGold,
+                flawedSilverCount = flawedSilver,
+                flawedBronzeCount = flawedBronze,
+                flawedKdaGte2Count = flawedKdaGte2,
+                flawedKda2Count = flawedKda2,
+                flawedKdaLte1Count = flawedKdaLte1,
 
                 totalMvpCount = totalMvp,
                 totalGoldCount = totalGold,
                 totalSilverCount = totalSilver,
                 totalBronzeCount = totalBronze,
-
                 kdaGte2Count = kdaGte2,
                 kda2Count = kda2,
-                kdaLte1Count = kdaLte1,
-
-                highKdaMatchesCount = highKdaMatches,
-                highKdaWinRate = if (highKdaMatches > 0) (highKdaWins.toFloat() / highKdaMatches) * 100f else 0f,
-                lowKdaMatchesCount = lowKdaMatches,
-                lowKdaWinRate = if (lowKdaMatches > 0) (lowKdaWins.toFloat() / lowKdaMatches) * 100f else 0f
+                kdaLte1Count = kdaLte1
             )
         }
     }

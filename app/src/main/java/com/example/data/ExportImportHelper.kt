@@ -140,6 +140,7 @@ object ExportImportHelper {
             obj.put("id", p.id)
             obj.put("roleId", p.roleId)
             obj.put("text", p.text)
+            if (p.description != null) obj.put("description", p.description)
             obj.put("sortOrder", p.sortOrder)
             obj.put("isDeleted", p.isDeleted)
             obj.put("createdAt", p.createdAt)
@@ -354,6 +355,7 @@ object ExportImportHelper {
                     id = obj.optLong("id", 0L),
                     roleId = obj.getLong("roleId"),
                     text = obj.getString("text"),
+                    description = if (obj.has("description") && !obj.isNull("description")) obj.optString("description") else null,
                     sortOrder = obj.optInt("sortOrder", 0),
                     isDeleted = obj.optBoolean("isDeleted", false),
                     createdAt = obj.optLong("createdAt", System.currentTimeMillis())

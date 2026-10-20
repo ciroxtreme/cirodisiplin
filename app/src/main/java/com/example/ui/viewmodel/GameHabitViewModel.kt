@@ -106,24 +106,23 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 perfectMatchesCount = 0,
                 perfectWinsCount = 0,
                 perfectWinRate = 0f,
-                perfectMvpGoldCount = 0,
-                perfectMvpGoldRate = 0f,
+                perfectMvpCount = 0,
+                perfectGoldCount = 0,
+                perfectSilverCount = 0,
+                perfectBronzeCount = 0,
+                perfectKdaGte2Count = 0,
+                perfectKda2Count = 0,
+                perfectKdaLte1Count = 0,
                 flawedMatchesCount = 0,
                 flawedWinsCount = 0,
                 flawedWinRate = 0f,
-                flawedMvpGoldCount = 0,
-                flawedMvpGoldRate = 0f,
-                totalMvpCount = 0,
-                totalGoldCount = 0,
-                totalSilverCount = 0,
-                totalBronzeCount = 0,
-                kdaGte2Count = 0,
-                kda2Count = 0,
-                kdaLte1Count = 0,
-                highKdaMatchesCount = 0,
-                highKdaWinRate = 0f,
-                lowKdaMatchesCount = 0,
-                lowKdaWinRate = 0f
+                flawedMvpCount = 0,
+                flawedGoldCount = 0,
+                flawedSilverCount = 0,
+                flawedBronzeCount = 0,
+                flawedKdaGte2Count = 0,
+                flawedKda2Count = 0,
+                flawedKdaLte1Count = 0
             )
         )
 
@@ -156,9 +155,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun addTacticalPrinciple(roleId: Long, text: String) {
+    fun addTacticalPrinciple(roleId: Long, text: String, description: String? = null) {
         viewModelScope.launch {
-            _tacticalRepo.addPrinciple(roleId, text)
+            _tacticalRepo.addPrinciple(roleId, text, description)
             showToast("Ingatan singkat ditambahkan!")
         }
     }
@@ -197,6 +196,31 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 notes = notes
             )
             showToast("✅ Evaluasi Match disimpan!")
+        }
+    }
+
+    fun updateTacticalEvaluation(
+        evalId: Long,
+        roleId: Long,
+        gameName: String,
+        evalMap: Map<Long, Boolean>,
+        matchResult: String,
+        medal: String,
+        deathCount: String,
+        notes: String
+    ) {
+        viewModelScope.launch {
+            _tacticalRepo.updateMatchEvaluation(
+                evalId = evalId,
+                roleId = roleId,
+                gameName = gameName,
+                evalMap = evalMap,
+                matchResult = matchResult,
+                medal = medal,
+                deathCount = deathCount,
+                notes = notes
+            )
+            showToast("✅ Evaluasi Match berhasil diubah!")
         }
     }
 

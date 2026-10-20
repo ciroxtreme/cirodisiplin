@@ -30,6 +30,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TrendingDown
@@ -94,10 +99,12 @@ fun TacticalEvalScreen(
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
     onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
+    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDialog by remember { mutableStateOf(false) }
+    var editingEvalDetail by remember { mutableStateOf<TacticalEvalDetail?>(null) }
     var filterMode by remember { mutableStateOf(TacticalFilterMode.TODAY) }
 
     // Filter evalDetails by selectedRoleId
@@ -365,6 +372,7 @@ fun TacticalEvalScreen(
                 items(displayedEvals, key = { it.eval.id }) { item ->
                     TacticalEvalCard(
                         detail = item,
+                        onEdit = { editingEvalDetail = item },
                         onDelete = { onDeleteEval(item.eval.id) }
                     )
                 }
@@ -381,6 +389,20 @@ fun TacticalEvalScreen(
             onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
                 onSaveEval(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
                 showDialog = false
+            }
+        )
+    }
+
+    editingEvalDetail?.let { detail ->
+        TacticalLogDialog(
+            roles = roles,
+            principles = principles,
+            defaultRoleId = detail.eval.roleId,
+            initialEvalDetail = detail,
+            onDismiss = { editingEvalDetail = null },
+            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
+                onUpdateEval(detail.eval.id, roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+                editingEvalDetail = null
             }
         )
     }
@@ -463,6 +485,7 @@ private fun BlunderBarItem(
 @Composable
 fun TacticalEvalCard(
     detail: TacticalEvalDetail,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -698,12 +721,35 @@ fun TacticalEvalCard(
                         }
                     }
 
-                    // Baris Aksi Hapus dengan Tombol Jelas
+                    // Baris Aksi Edit & Hapus
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        OutlinedButton(
+                            onClick = onEdit,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary
+                            ),
+                            modifier = Modifier.height(34.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit",
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Edit Match",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
                         OutlinedButton(
                             onClick = { showDeleteConfirm = true },
                             shape = RoundedCornerShape(10.dp),
@@ -759,35 +805,77 @@ fun TacticalLogDialog(
     roles: List<TacticalRole>,
     principles: List<TacticalPrinciple>,
     defaultRoleId: Long,
+    initialEvalDetail: TacticalEvalDetail? = null,
     onDismiss: () -> Unit,
     onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit
 ) {
-    var selectedRoleId by remember { mutableStateOf(defaultRoleId) }
-    var selectedResult by remember { mutableStateOf("MENANG") }
-    var selectedMedal by remember { mutableStateOf("GOLD") }
-    var selectedDeath by remember { mutableStateOf("≥ 2") }
-    var notes by remember { mutableStateOf("") }
+    val isEdit = initialEvalDetail != null
+    var selectedRoleId by remember { mutableStateOf(initialEvalDetail?.eval?.roleId ?: defaultRoleId) }
+    var selectedResult by remember { mutableStateOf(initialEvalDetail?.eval?.matchResult ?: "MENANG") }
+    var selectedMedal by remember { mutableStateOf(initialEvalDetail?.eval?.medal ?: "GOLD") }
+    var selectedDeath by remember { mutableStateOf(initialEvalDetail?.eval?.deathCount ?: "≥ 2") }
+    var notes by remember { mutableStateOf(initialEvalDetail?.eval?.notes.orEmpty()) }
+
+    // Input KDA manual (Kill, Death, Assist)
+    var killInput by remember { mutableStateOf("") }
+    var deathInput by remember { mutableStateOf("") }
+    var assistInput by remember { mutableStateOf("") }
+    var kdaInsight by remember { mutableStateOf<String?>(null) }
+
+    // Set item yang sedang di-expand penjelasannya
+    val expandedPrincipleIds = remember { mutableStateSetOf<Long>() }
 
     val rolePrinciples = remember(principles, selectedRoleId) {
         principles.filter { it.roleId == selectedRoleId && !it.isDeleted }
     }
 
     // Map: PrincipleId -> Boolean (true = Aman ✅, false = Gagal ❎)
-    // Default true (Aman)
-    val checkStates = remember(rolePrinciples) {
+    val checkStates = remember(rolePrinciples, initialEvalDetail) {
         mutableStateMapOf<Long, Boolean>().apply {
-            rolePrinciples.forEach { put(it.id, true) }
+            if (initialEvalDetail != null) {
+                val existingMap = initialEvalDetail.items.associate { it.item.principleId to it.item.isDone }
+                rolePrinciples.forEach { put(it.id, existingMap[it.id] ?: true) }
+            } else {
+                rolePrinciples.forEach { put(it.id, true) }
+            }
+        }
+    }
+
+    // Hitung otomatis saat K/D/A diinput
+    fun calculateKdaAuto() {
+        val k = killInput.toIntOrNull()
+        val d = deathInput.toIntOrNull()
+        val a = assistInput.toIntOrNull()
+        if (k != null && d != null && a != null) {
+            val ratio = (k + a).toFloat() / maxOf(1, d).toFloat()
+            val ratioStr = String.format(Locale.US, "%.1f", ratio)
+            if (ratio >= 2.5f || d <= 2) {
+                selectedDeath = "≥ 2"
+                kdaInsight = "KDA $ratioStr (K:$k D:$d A:$a) - Kontribusi tim tinggi & rotasi solid! ⚔️"
+            } else if (ratio >= 1.5f) {
+                selectedDeath = "2"
+                kdaInsight = "KDA $ratioStr (K:$k D:$d A:$a) - Pertukaran seimbang, masih batas aman."
+            } else {
+                selectedDeath = "≤ 1"
+                kdaInsight = "KDA $ratioStr (K:$k D:$d A:$a) - Sering ter-pickoff, evaluasi positioning! 💀"
+            }
         }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = "Evaluasi Match Baru 🎯", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(
+                text = if (isEdit) "Edit Match #${initialEvalDetail?.eval?.matchNumber} ✏️" else "Evaluasi Match Baru 🎯",
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Pilih Role
@@ -867,30 +955,94 @@ fun TacticalLogDialog(
                     }
                 }
 
-                // Pilihan KDA (Kill/Death/Assist)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = "Performa KDA Match:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                // Kalkulator K/D/A Otomatis & Pilihan KDA
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        listOf("≥ 2" to "≥ 2 KDA", "2" to "2 KDA", "≤ 1" to "≤ 1 KDA").forEach { (kdaKey, kdaLabel) ->
-                            val isSelected = selectedDeath == kdaKey
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { selectedDeath = kdaKey }
-                            ) {
-                                Text(
-                                    text = kdaLabel,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(vertical = 6.dp),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
+                        Text(
+                            text = "Kalkulator KDA (Ketik Kill, Death, Assist):",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = killInput,
+                                onValueChange = {
+                                    killInput = it.filter { char -> char.isDigit() }
+                                    calculateKdaAuto()
+                                },
+                                label = { Text("Kill", fontSize = 10.sp) },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            )
+                            OutlinedTextField(
+                                value = deathInput,
+                                onValueChange = {
+                                    deathInput = it.filter { char -> char.isDigit() }
+                                    calculateKdaAuto()
+                                },
+                                label = { Text("Death", fontSize = 10.sp) },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            )
+                            OutlinedTextField(
+                                value = assistInput,
+                                onValueChange = {
+                                    assistInput = it.filter { char -> char.isDigit() }
+                                    calculateKdaAuto()
+                                },
+                                label = { Text("Assist", fontSize = 10.sp) },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                            )
+                        }
+
+                        if (!kdaInsight.isNullOrBlank()) {
+                            Text(
+                                text = kdaInsight!!,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (selectedDeath == "≥ 2") DoneGreen else if (selectedDeath == "2") MaterialTheme.colorScheme.primary else SkippedRed
+                            )
+                        }
+
+                        // Chip KDA Tier Cepat
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf("≥ 2" to "≥ 2 KDA", "2" to "2 KDA", "≤ 1" to "≤ 1 KDA").forEach { (kdaKey, kdaLabel) ->
+                                val isSelected = selectedDeath == kdaKey
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable { selectedDeath = kdaKey }
+                                ) {
+                                    Text(
+                                        text = kdaLabel,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(vertical = 6.dp),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
@@ -915,6 +1067,9 @@ fun TacticalLogDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         rolePrinciples.forEach { item ->
                             val isDone = checkStates[item.id] ?: true
+                            val hasDesc = !item.description.isNullOrBlank()
+                            val isItemExpanded = expandedPrincipleIds.contains(item.id)
+
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = if (isDone) DoneGreen.copy(alpha = 0.1f) else SkippedRed.copy(alpha = 0.12f),
@@ -922,25 +1077,74 @@ fun TacticalLogDialog(
                                     .fillMaxWidth()
                                     .clickable { checkStates[item.id] = !isDone }
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = item.text,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = if (isDone) "✅ Aman" else "❎ Gagal",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isDone) DoneGreen else SkippedRed
-                                    )
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.weight(1f),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = item.text,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.weight(1f, fill = false)
+                                            )
+
+                                            // Ikon Catatan / Info Deskripsi
+                                            if (hasDesc) {
+                                                IconButton(
+                                                    onClick = {
+                                                        if (isItemExpanded) expandedPrincipleIds.remove(item.id)
+                                                        else expandedPrincipleIds.add(item.id)
+                                                    },
+                                                    modifier = Modifier.size(24.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Description,
+                                                        contentDescription = "Lihat Catatan",
+                                                        tint = if (isItemExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = if (isDone) "✅ Aman" else "❎ Gagal",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isDone) DoneGreen else SkippedRed
+                                        )
+                                    }
+
+                                    // Accordion Turun ke Bawah (Deskripsi)
+                                    AnimatedVisibility(
+                                        visible = isItemExpanded && hasDesc,
+                                        enter = expandVertically() + fadeIn(),
+                                        exit = shrinkVertically() + fadeOut()
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = item.description.orEmpty(),
+                                                fontSize = 11.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(8.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -963,7 +1167,7 @@ fun TacticalLogDialog(
                 },
                 enabled = rolePrinciples.isNotEmpty()
             ) {
-                Text("Simpan Evaluasi")
+                Text(if (isEdit) "Simpan Perubahan" else "Simpan Evaluasi")
             }
         },
         dismissButton = {
@@ -972,4 +1176,5 @@ fun TacticalLogDialog(
             }
         }
     )
+}
 }

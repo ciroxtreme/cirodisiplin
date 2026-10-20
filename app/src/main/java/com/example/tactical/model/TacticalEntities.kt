@@ -37,6 +37,7 @@ data class TacticalPrinciple(
     val id: Long = 0,
     val roleId: Long,
     val text: String, // misal: "Sabar tunggu tank buka map", "Ga lihat exp lawan dimana"
+    val description: String? = null, // Penjelasan detail / catatan ingatan singkat
     val sortOrder: Int = 0,
     val isDeleted: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()

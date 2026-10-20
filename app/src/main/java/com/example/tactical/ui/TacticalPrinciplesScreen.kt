@@ -58,7 +58,7 @@ fun TacticalPrinciplesScreen(
     principles: List<TacticalPrinciple>,
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
-    onAddPrinciple: (roleId: Long, text: String) -> Unit,
+    onAddPrinciple: (roleId: Long, text: String, description: String?) -> Unit,
     onUpdatePrinciple: (TacticalPrinciple) -> Unit,
     onDeletePrinciple: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -208,12 +208,23 @@ fun TacticalPrinciplesScreen(
                                     )
                                 }
 
-                                Text(
-                                    text = item.text,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = item.text,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if (!item.description.isNullOrBlank()) {
+                                        Text(
+                                            text = item.description,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -251,6 +262,7 @@ fun TacticalPrinciplesScreen(
     // Dialog Tambah Poin
     if (showAddDialog) {
         var newText by remember { mutableStateOf("") }
+        var newDesc by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             title = {
@@ -261,20 +273,31 @@ fun TacticalPrinciplesScreen(
                 )
             },
             text = {
-                OutlinedTextField(
-                    value = newText,
-                    onValueChange = { newText = it },
-                    label = { Text("Contoh: Sabar tunggu tank buka map") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = false,
-                    maxLines = 3
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = newText,
+                        onValueChange = { newText = it },
+                        label = { Text("Poin Ingatan Singkat (misal: Movement S)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false,
+                        maxLines = 2
+                    )
+                    OutlinedTextField(
+                        value = newDesc,
+                        onValueChange = { newDesc = it },
+                        label = { Text("Penjelasan / Catatan (Opsional)") },
+                        placeholder = { Text("Contoh: Goyangkan analog zig-zag saat laning...") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false,
+                        maxLines = 4
+                    )
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
                         if (newText.isNotBlank()) {
-                            onAddPrinciple(activeRoleId, newText.trim())
+                            onAddPrinciple(activeRoleId, newText.trim(), newDesc.trim().ifBlank { null })
                             showAddDialog = false
                         }
                     },
@@ -294,6 +317,7 @@ fun TacticalPrinciplesScreen(
     // Dialog Edit Poin
     editingPrinciple?.let { principle ->
         var editText by remember { mutableStateOf(principle.text) }
+        var editDesc by remember { mutableStateOf(principle.description.orEmpty()) }
         AlertDialog(
             onDismissRequest = { editingPrinciple = null },
             title = {
@@ -304,20 +328,36 @@ fun TacticalPrinciplesScreen(
                 )
             },
             text = {
-                OutlinedTextField(
-                    value = editText,
-                    onValueChange = { editText = it },
-                    label = { Text("Poin Ingatan Singkat") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = false,
-                    maxLines = 3
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editText,
+                        onValueChange = { editText = it },
+                        label = { Text("Poin Ingatan Singkat") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false,
+                        maxLines = 2
+                    )
+                    OutlinedTextField(
+                        value = editDesc,
+                        onValueChange = { editDesc = it },
+                        label = { Text("Penjelasan / Catatan (Opsional)") },
+                        placeholder = { Text("Detail apa maksud aturan ini...") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false,
+                        maxLines = 4
+                    )
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
                         if (editText.isNotBlank()) {
-                            onUpdatePrinciple(principle.copy(text = editText.trim()))
+                            onUpdatePrinciple(
+                                principle.copy(
+                                    text = editText.trim(),
+                                    description = editDesc.trim().ifBlank { null }
+                                )
+                            )
                             editingPrinciple = null
                         }
                     },

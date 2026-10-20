@@ -62,8 +62,9 @@ fun TacticalMainScreen(
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
     onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
+    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
-    onAddPrinciple: (roleId: Long, text: String) -> Unit,
+    onAddPrinciple: (roleId: Long, text: String, description: String?) -> Unit,
     onUpdatePrinciple: (TacticalPrinciple) -> Unit,
     onDeletePrinciple: (Long) -> Unit,
     onAddRole: (name: String) -> Unit,
@@ -102,6 +103,7 @@ fun TacticalMainScreen(
                             selectedRoleId = selectedRoleId,
                             onSelectRole = onSelectRole,
                             onSaveEval = onSaveEval,
+                            onUpdateEval = onUpdateEval,
                             onDeleteEval = onDeleteEval
                         )
                     }

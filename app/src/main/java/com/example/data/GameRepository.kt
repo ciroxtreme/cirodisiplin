@@ -316,24 +316,40 @@ class GameRepository(
                 dao.insertMatchRuleStatuses(statusesToInsert)
             }
 
-            // MERGE Tactical Data
+            // MERGE Tactical Data dengan Smart Deduplication (Role & Principle Matching)
+            val existingRoles = tacticalDao.getAllRoles()
+            val existingRoleByName = existingRoles.associateBy { it.name.trim().lowercase() }
             val roleIdMap = mutableMapOf<Long, Long>()
-            val principleIdMap = mutableMapOf<Long, Long>()
-            val evalIdMap = mutableMapOf<Long, Long>()
 
             for (tr in data.tacticalRoles) {
                 val oldId = tr.id
-                val newId = tacticalDao.insertRole(tr.copy(id = 0L))
-                roleIdMap[oldId] = newId
+                val matchedExisting = existingRoleByName[tr.name.trim().lowercase()]
+                if (matchedExisting != null) {
+                    roleIdMap[oldId] = matchedExisting.id
+                } else {
+                    val newId = tacticalDao.insertRole(tr.copy(id = 0L))
+                    roleIdMap[oldId] = newId
+                }
             }
+
+            val existingPrinciples = tacticalDao.getAllPrinciples()
+            val existingPrincipleByKey = existingPrinciples.associateBy { "${it.roleId}_${it.text.trim().lowercase()}" }
+            val principleIdMap = mutableMapOf<Long, Long>()
 
             for (tp in data.tacticalPrinciples) {
                 val newRoleId = roleIdMap[tp.roleId] ?: continue
                 val oldId = tp.id
-                val newId = tacticalDao.insertPrinciple(tp.copy(id = 0L, roleId = newRoleId))
-                principleIdMap[oldId] = newId
+                val key = "${newRoleId}_${tp.text.trim().lowercase()}"
+                val matchedExisting = existingPrincipleByKey[key]
+                if (matchedExisting != null) {
+                    principleIdMap[oldId] = matchedExisting.id
+                } else {
+                    val newId = tacticalDao.insertPrinciple(tp.copy(id = 0L, roleId = newRoleId))
+                    principleIdMap[oldId] = newId
+                }
             }
 
+            val evalIdMap = mutableMapOf<Long, Long>()
             for (te in data.tacticalMatchEvals) {
                 val newRoleId = roleIdMap[te.roleId] ?: continue
                 val oldId = te.id
