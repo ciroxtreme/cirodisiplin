@@ -136,17 +136,31 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _tacticalRepo.getAllRoleLaneNotesFlow()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val allTacticalSituations: StateFlow<List<com.example.tactical.model.TacticalSituation>> =
+        _tacticalRepo.getAllSituationsFlow()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun addTacticalSituation(title: String) {
+        viewModelScope.launch {
+            _tacticalRepo.addSituation(title)
+        }
+    }
+
+    fun deleteTacticalSituation(id: Long) {
+        viewModelScope.launch {
+            _tacticalRepo.deleteSituation(id)
+        }
+    }
+
     fun updateHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook) {
         viewModelScope.launch {
             _tacticalRepo.updateHeroPlaybook(hero)
-            _userMessage.value = "Catatan ${hero.heroName} berhasil disimpan!"
         }
     }
 
     fun saveRoleLaneNote(lane: String, title: String, generalNotes: String) {
         viewModelScope.launch {
             _tacticalRepo.saveRoleLaneNote(lane, title, generalNotes)
-            _userMessage.value = "Catatan umum $title berhasil disimpan!"
         }
     }
 
@@ -207,7 +221,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         matchResult: String = "MENANG",
         medal: String = "GOLD",
         deathCount: String = "≥ 2",
-        notes: String = ""
+        notes: String = "",
+        heroName: String = "",
+        complexSituation: String = ""
     ) {
         viewModelScope.launch {
             _tacticalRepo.logMatchEvaluation(
@@ -217,7 +233,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 matchResult = matchResult,
                 medal = medal,
                 deathCount = deathCount,
-                notes = notes
+                notes = notes,
+                heroName = heroName,
+                complexSituation = complexSituation
             )
             showToast("✅ Evaluasi Match disimpan!")
         }
@@ -231,9 +249,26 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         matchResult: String,
         medal: String,
         deathCount: String,
-        notes: String
+        notes: String,
+        heroName: String = "",
+        complexSituation: String = ""
     ) {
         viewModelScope.launch {
+            _tacticalRepo.updateMatchEvaluation(
+                evalId = evalId,
+                roleId = roleId,
+                gameName = gameName,
+                evalMap = evalMap,
+                matchResult = matchResult,
+                medal = medal,
+                deathCount = deathCount,
+                notes = notes,
+                heroName = heroName,
+                complexSituation = complexSituation
+            )
+            showToast("✅ Evaluasi diperbarui!")
+        }
+    }
             _tacticalRepo.updateMatchEvaluation(
                 evalId = evalId,
                 roleId = roleId,

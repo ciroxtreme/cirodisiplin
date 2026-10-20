@@ -60,6 +60,8 @@ data class TacticalMatchEval(
     val id: Long = 0,
     val roleId: Long,
     val matchNumber: Int, // misal: Match 1, Match 2
+    val heroName: String = "", // Hero yang digunakan (e.g. "Claude", "Beatrix")
+    val complexSituation: String = "", // Situasi rumit (e.g. "MM Lawan Agresif Dive Belakang")
     val gameName: String = "Mobile Legends",
     val timestamp: Long = System.currentTimeMillis(),
     val matchResult: String = "MENANG", // MENANG, KALAH
@@ -92,4 +94,16 @@ data class TacticalEvalItem(
     val evalId: Long,
     val principleId: Long,
     val isDone: Boolean // true = ✅ Aman/Dilakukan, false = ❎ Gagal/Blunder
+)
+
+/**
+ * Entitas master untuk preset opsi Situasi Rumit yang dikelola di Tab Settings.
+ */
+@Entity(tableName = "tactical_situations")
+data class TacticalSituation(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val title: String,
+    val sortOrder: Int = 0,
+    val createdAt: Long = System.currentTimeMillis()
 )

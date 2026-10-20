@@ -282,6 +282,10 @@ class GameRepository(
                 tacticalDao.deleteAllRoleLaneNotes()
                 tacticalDao.insertRoleLaneNotes(data.roleLaneNotes)
             }
+            if (data.tacticalSituations.isNotEmpty()) {
+                tacticalDao.deleteAllSituations()
+                tacticalDao.insertSituations(data.tacticalSituations)
+            }
         } else {
             // MERGE MODE:
             // 1. Insert semua data dengan id = 0 agar Room menghasilkan ID baru otomatis
@@ -389,6 +393,9 @@ class GameRepository(
             }
             if (data.roleLaneNotes.isNotEmpty()) {
                 tacticalDao.insertRoleLaneNotes(data.roleLaneNotes)
+            }
+            if (data.tacticalSituations.isNotEmpty()) {
+                tacticalDao.insertSituations(data.tacticalSituations)
             }
         }
         true

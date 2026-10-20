@@ -47,14 +47,18 @@ import com.example.tactical.model.TacticalRole
 @Composable
 fun TacticalSettingsScreen(
     roles: List<TacticalRole>,
+    situations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
     onAddRole: (name: String) -> Unit,
     onUpdateRole: (TacticalRole) -> Unit,
     onDeleteRole: (Long) -> Unit,
+    onAddSituation: (String) -> Unit = {},
+    onDeleteSituation: (Long) -> Unit = {},
     onSwitchToDiscipline: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showAddRoleDialog by remember { mutableStateOf(false) }
     var editingRole by remember { mutableStateOf<TacticalRole?>(null) }
+    var showAddSituationDialog by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -173,6 +177,74 @@ fun TacticalSettingsScreen(
                     }
                 }
             }
+
+            // --- SECTION SITUASI RUMIT ---
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = "⚡ Daftar Situasi Rumit",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Opsi kondisi apes/khusus saat evaluasi match",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Button(
+                        onClick = { showAddSituationDialog = true },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(text = "Tambah", fontSize = 12.sp)
+                    }
+                }
+            }
+
+            items(situations, key = { it.id }) { sit ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = sit.title,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+
+                        IconButton(onClick = { onDeleteSituation(sit.id) }, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Hapus",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -205,6 +277,41 @@ fun TacticalSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAddRoleDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
+        if (showAddSituationDialog) {
+        var situationTitle by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAddSituationDialog = false },
+            title = { Text("Tambah Situasi Rumit", fontWeight = FontWeight.Bold) },
+            text = {
+                OutlinedTextField(
+                    value = situationTitle,
+                    onValueChange = { situationTitle = it },
+                    label = { Text("Contoh: MM Lawan Agresif Dive") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (situationTitle.isNotBlank()) {
+                            onAddSituation(situationTitle.trim())
+                            showAddSituationDialog = false
+                        }
+                    },
+                    enabled = situationTitle.isNotBlank()
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddSituationDialog = false }) {
                     Text("Batal")
                 }
             }

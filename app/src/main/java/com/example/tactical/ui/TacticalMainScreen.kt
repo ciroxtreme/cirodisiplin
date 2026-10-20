@@ -62,8 +62,8 @@ fun TacticalMainScreen(
     correlationStat: com.example.tactical.model.TacticalCorrelationStat,
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
-    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
-    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
+    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
+    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     onAddPrinciple: (roleId: Long, text: String, description: String?) -> Unit,
     onUpdatePrinciple: (TacticalPrinciple) -> Unit,
@@ -74,6 +74,9 @@ fun TacticalMainScreen(
     onSwitchToDiscipline: () -> Unit,
     heroPlaybooks: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
     roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList(),
+    tacticalSituations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
+    onAddSituation: (String) -> Unit = {},
+    onDeleteSituation: (Long) -> Unit = {},
     onSaveHeroPlaybook: (com.example.tactical.model.HeroPlaybook) -> Unit = {},
     onSaveRoleLaneNote: (String, String, String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
@@ -107,6 +110,8 @@ fun TacticalMainScreen(
                             failureStats = failureStats,
                             selectedRoleId = selectedRoleId,
                             onSelectRole = onSelectRole,
+                            heroes = heroPlaybooks,
+                            situations = tacticalSituations,
                             onSaveEval = onSaveEval,
                             onUpdateEval = onUpdateEval,
                             onDeleteEval = onDeleteEval
@@ -139,6 +144,7 @@ fun TacticalMainScreen(
                         TacticalPlaybookScreen(
                             heroes = heroPlaybooks,
                             laneNotes = roleLaneNotes,
+                            evalDetails = evalDetails,
                             onSaveHero = onSaveHeroPlaybook,
                             onSaveLaneNote = onSaveRoleLaneNote
                         )
@@ -147,9 +153,12 @@ fun TacticalMainScreen(
                     TacticalTab.SETTINGS -> {
                         TacticalSettingsScreen(
                             roles = roles,
+                            situations = tacticalSituations,
                             onAddRole = onAddRole,
                             onUpdateRole = onUpdateRole,
                             onDeleteRole = onDeleteRole,
+                            onAddSituation = onAddSituation,
+                            onDeleteSituation = onDeleteSituation,
                             onSwitchToDiscipline = onSwitchToDiscipline
                         )
                     }

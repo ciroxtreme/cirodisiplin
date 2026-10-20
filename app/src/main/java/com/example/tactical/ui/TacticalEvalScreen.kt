@@ -98,8 +98,10 @@ fun TacticalEvalScreen(
     failureStats: List<PrincipleFailureStat>,
     selectedRoleId: Long?,
     onSelectRole: (Long?) -> Unit,
-    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
-    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit,
+    heroes: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
+    situations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
+    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
+    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -118,11 +120,23 @@ fun TacticalEvalScreen(
     }
     val allCount = roleFilteredEvals.size
 
-    // Filter evalDetails by TODAY vs ALL
-    val displayedEvals = remember(roleFilteredEvals, filterMode) {
-        when (filterMode) {
+    var matchSearchQuery by remember { mutableStateOf("") }
+
+    // Filter evalDetails by TODAY vs ALL & Search Query
+    val displayedEvals = remember(roleFilteredEvals, filterMode, matchSearchQuery) {
+        val baseList = when (filterMode) {
             TacticalFilterMode.TODAY -> roleFilteredEvals.filter { isSameDay(it.eval.timestamp) }
             TacticalFilterMode.ALL -> roleFilteredEvals
+        }
+        if (matchSearchQuery.isBlank()) baseList
+        else {
+            val q = matchSearchQuery.trim().lowercase()
+            baseList.filter {
+                it.eval.heroName.lowercase().contains(q) ||
+                it.eval.complexSituation.lowercase().contains(q) ||
+                it.eval.notes.lowercase().contains(q) ||
+                it.roleName.lowercase().contains(q)
+            }
         }
     }
 
@@ -145,9 +159,40 @@ fun TacticalEvalScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Header Section: Role Selector Chips
+            // Header Section: Search Bar & Role Selector Chips
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Search Bar di Tab Evaluasi
+                    OutlinedTextField(
+                        value = matchSearchQuery,
+                        onValueChange = { matchSearchQuery = it },
+                        placeholder = { Text("Cari hero, situasi, atau catatan...", fontSize = 12.sp) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Default.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        trailingIcon = {
+                            if (matchSearchQuery.isNotEmpty()) {
+                                IconButton(onClick = { matchSearchQuery = "" }) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Default.Close,
+                                        contentDescription = "Hapus",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        )
+                    )
                     Text(
                         text = "Pilih Role Analisa:",
                         fontSize = 13.sp,
@@ -1162,7 +1207,7 @@ fun TacticalLogDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onSave(selectedRoleId, "Mobile Legends", checkStates.toMap(), selectedResult, selectedMedal, selectedDeath, notes)
+                    onSave(selectedRoleId, "Mobile Legends", checkStates.toMap(), selectedResult, selectedMedal, selectedDeath, notes, selectedHero, selectedSituation)
                 },
                 enabled = rolePrinciples.isNotEmpty()
             ) {

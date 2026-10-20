@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                 val selectedTacticalRoleId by viewModel.selectedTacticalRoleId.collectAsStateWithLifecycle()
                 val heroPlaybooks by viewModel.allHeroPlaybooks.collectAsStateWithLifecycle()
                 val roleLaneNotes by viewModel.allRoleLaneNotes.collectAsStateWithLifecycle()
+                val tacticalSituations by viewModel.allTacticalSituations.collectAsStateWithLifecycle()
 
                 val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
                 val games by viewModel.gameGroups.collectAsStateWithLifecycle()
@@ -228,11 +229,11 @@ class MainActivity : ComponentActivity() {
                                     correlationStat = tacticalCorrelationStat,
                                     selectedRoleId = selectedTacticalRoleId,
                                     onSelectRole = { viewModel.setSelectedTacticalRole(it) },
-                                    onSaveEval = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
-                                        viewModel.logTacticalEvaluation(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+                                    onSaveEval = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation ->
+                                        viewModel.logTacticalEvaluation(roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation)
                                     },
-                                    onUpdateEval = { evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
-                                        viewModel.updateTacticalEvaluation(evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+                                    onUpdateEval = { evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation ->
+                                        viewModel.updateTacticalEvaluation(evalId, roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation)
                                     },
                                     onDeleteEval = { viewModel.deleteTacticalMatchEval(it) },
                                     onAddPrinciple = { roleId, text, desc ->
@@ -246,6 +247,9 @@ class MainActivity : ComponentActivity() {
                                     onSwitchToDiscipline = { viewModel.setAppMode(com.example.ui.viewmodel.AppMode.DISIPLIN) },
                                     heroPlaybooks = heroPlaybooks,
                                     roleLaneNotes = roleLaneNotes,
+                                    tacticalSituations = tacticalSituations,
+                                    onAddSituation = { viewModel.addTacticalSituation(it) },
+                                    onDeleteSituation = { viewModel.deleteTacticalSituation(it) },
                                     onSaveHeroPlaybook = { viewModel.updateHeroPlaybook(it) },
                                     onSaveRoleLaneNote = { lane, title, notes ->
                                         viewModel.saveRoleLaneNote(lane, title, notes)

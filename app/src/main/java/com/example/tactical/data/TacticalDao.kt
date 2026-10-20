@@ -162,4 +162,24 @@ interface TacticalDao {
 
     @Query("DELETE FROM role_lane_notes")
     suspend fun deleteAllRoleLaneNotes()
+
+    // --- TACTICAL SITUATIONS (SITUASI RUMIT) ---
+    @Query("SELECT * FROM tactical_situations ORDER BY sortOrder ASC, id ASC")
+    fun getAllSituationsFlow(): Flow<List<com.example.tactical.model.TacticalSituation>>
+
+    @Query("SELECT * FROM tactical_situations ORDER BY sortOrder ASC, id ASC")
+    suspend fun getAllSituations(): List<com.example.tactical.model.TacticalSituation>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSituations(situations: List<com.example.tactical.model.TacticalSituation>): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSituation(situation: com.example.tactical.model.TacticalSituation): Long
+
+    @Query("DELETE FROM tactical_situations WHERE id = :id")
+    suspend fun deleteSituation(id: Long)
+
+    @Query("DELETE FROM tactical_situations")
+    suspend fun deleteAllSituations()
+
 }

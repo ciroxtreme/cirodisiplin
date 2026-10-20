@@ -31,7 +31,8 @@ object ExportImportHelper {
         tacticalMatchEvals: List<TacticalMatchEval> = emptyList(),
         tacticalEvalItems: List<TacticalEvalItem> = emptyList(),
         heroPlaybooks: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
-        roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList()
+        roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList(),
+        tacticalSituations: List<com.example.tactical.model.TacticalSituation> = emptyList()
     ): String {
         val root = JSONObject()
         root.put("version", 3)
@@ -186,6 +187,10 @@ object ExportImportHelper {
             obj.put("roleLane", hp.roleLane)
             obj.put("avatarUrl", hp.avatarUrl)
             obj.put("tags", hp.tags)
+            obj.put("strongAgainst", hp.strongAgainst)
+            obj.put("strongAgainstNotes", hp.strongAgainstNotes)
+            obj.put("weakAgainst", hp.weakAgainst)
+            obj.put("weakAgainstNotes", hp.weakAgainstNotes)
             obj.put("dos", hp.dos)
             obj.put("donts", hp.donts)
             obj.put("combos", hp.combos)
@@ -207,6 +212,17 @@ object ExportImportHelper {
         }
         root.put("roleLaneNotes", laneNotesArr)
 
+        val situationsArr = JSONArray()
+        for (sit in tacticalSituations) {
+            val obj = JSONObject()
+            obj.put("id", sit.id)
+            obj.put("title", sit.title)
+            obj.put("sortOrder", sit.sortOrder)
+            obj.put("createdAt", sit.createdAt)
+            situationsArr.put(obj)
+        }
+        root.put("tacticalSituations", situationsArr)
+
         return root.toString(2)
     }
 
@@ -221,7 +237,8 @@ object ExportImportHelper {
         val tacticalMatchEvals: List<TacticalMatchEval> = emptyList(),
         val tacticalEvalItems: List<TacticalEvalItem> = emptyList(),
         val heroPlaybooks: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
-        val roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList()
+        val roleLaneNotes: List<com.example.tactical.model.RoleLaneNote> = emptyList(),
+        val tacticalSituations: List<com.example.tactical.model.TacticalSituation> = emptyList()
     )
 
     fun parseFromJson(jsonString: String): ImportData {
@@ -409,6 +426,8 @@ object ExportImportHelper {
                     gameName = obj.optString("gameName", "Mobile Legends"),
                     timestamp = obj.optLong("timestamp", System.currentTimeMillis()),
                     matchResult = obj.optString("matchResult", "MENANG"),
+                    heroName = obj.optString("heroName", ""),
+                    complexSituation = obj.optString("complexSituation", ""),
                     medal = obj.optString("medal", "GOLD"),
                     deathCount = obj.optString("deathCount", "≥ 2"),
                     notes = obj.optString("notes", "")
@@ -442,6 +461,10 @@ object ExportImportHelper {
                     roleLane = obj.optString("roleLane", "EXP"),
                     avatarUrl = obj.optString("avatarUrl", ""),
                     tags = obj.optString("tags", ""),
+                    strongAgainst = obj.optString("strongAgainst", ""),
+                    strongAgainstNotes = obj.optString("strongAgainstNotes", ""),
+                    weakAgainst = obj.optString("weakAgainst", ""),
+                    weakAgainstNotes = obj.optString("weakAgainstNotes", ""),
                     dos = obj.optString("dos", ""),
                     donts = obj.optString("donts", ""),
                     combos = obj.optString("combos", ""),
@@ -465,6 +488,20 @@ object ExportImportHelper {
             )
         }
 
+        val situationsList = mutableListOf<com.example.tactical.model.TacticalSituation>()
+        val situationsArr = root.optJSONArray("tacticalSituations") ?: JSONArray()
+        for (i in 0 until situationsArr.length()) {
+            val obj = situationsArr.getJSONObject(i)
+            situationsList.add(
+                com.example.tactical.model.TacticalSituation(
+                    id = obj.optLong("id", 0L),
+                    title = obj.getString("title"),
+                    sortOrder = obj.optInt("sortOrder", 0),
+                    createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                )
+            )
+        }
+
         return ImportData(
             gameGroups = gamesList,
             ruleItems = rulesList,
@@ -476,7 +513,8 @@ object ExportImportHelper {
             tacticalMatchEvals = tacticalMatchEvalsList,
             tacticalEvalItems = tacticalEvalItemsList,
             heroPlaybooks = playbooksList,
-            roleLaneNotes = laneNotesList
+            roleLaneNotes = laneNotesList,
+            tacticalSituations = situationsList
         )
     }
 }

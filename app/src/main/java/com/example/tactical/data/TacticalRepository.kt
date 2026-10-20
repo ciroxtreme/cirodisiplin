@@ -60,12 +60,16 @@ class TacticalRepository(private val dao: TacticalDao) {
         matchResult: String = "MENANG",
         medal: String = "GOLD",
         deathCount: String = "≥ 2",
-        notes: String = ""
+        notes: String = "",
+        heroName: String = "",
+        complexSituation: String = ""
     ): Long {
         val matchCount = dao.getMatchCountForRole(roleId) + 1
         val eval = TacticalMatchEval(
             roleId = roleId,
             matchNumber = matchCount,
+            heroName = heroName,
+            complexSituation = complexSituation,
             gameName = gameName,
             timestamp = System.currentTimeMillis(),
             matchResult = matchResult,
@@ -93,7 +97,9 @@ class TacticalRepository(private val dao: TacticalDao) {
         matchResult: String,
         medal: String,
         deathCount: String,
-        notes: String
+        notes: String,
+        heroName: String = "",
+        complexSituation: String = ""
     ) {
         val existing = dao.getMatchEvalById(evalId) ?: return
         val updated = existing.copy(
@@ -102,7 +108,9 @@ class TacticalRepository(private val dao: TacticalDao) {
             matchResult = matchResult,
             medal = medal,
             deathCount = deathCount,
-            notes = notes
+            notes = notes,
+            heroName = heroName,
+            complexSituation = complexSituation
         )
         dao.updateMatchEval(updated)
 
@@ -424,6 +432,24 @@ class TacticalRepository(private val dao: TacticalDao) {
             )
             dao.insertRoleLaneNotes(defaultNotes)
         }
+    }
+
+
+    // --- TACTICAL SITUATIONS REPO METHODS ---
+    fun getAllSituationsFlow(): Flow<List<com.example.tactical.model.TacticalSituation>> = dao.getAllSituationsFlow()
+
+    suspend fun addSituation(title: String) {
+        val list = dao.getAllSituations()
+        dao.insertSituation(
+            com.example.tactical.model.TacticalSituation(
+                title = title.trim(),
+                sortOrder = list.size
+            )
+        )
+    }
+
+    suspend fun deleteSituation(id: Long) {
+        dao.deleteSituation(id)
     }
 
 }

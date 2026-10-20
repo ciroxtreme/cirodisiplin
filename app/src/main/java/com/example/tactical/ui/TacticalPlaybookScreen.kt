@@ -86,6 +86,7 @@ enum class LaneFolder(val code: String, val title: String, val subtitle: String,
 fun TacticalPlaybookScreen(
     heroes: List<HeroPlaybook>,
     laneNotes: List<RoleLaneNote>,
+    evalDetails: List<com.example.tactical.model.TacticalEvalDetail> = emptyList(),
     onSaveHero: (HeroPlaybook) -> Unit,
     onSaveLaneNote: (lane: String, title: String, notes: String) -> Unit,
     modifier: Modifier = Modifier
@@ -109,6 +110,8 @@ fun TacticalPlaybookScreen(
                 val currentHero = selectedHero!!
                 HeroDetailPlaybookScreen(
                     hero = currentHero,
+                    allHeroes = heroes,
+                    evalDetails = evalDetails,
                     onBack = { selectedHero = null },
                     onSave = { updated ->
                         onSaveHero(updated)
@@ -774,6 +777,8 @@ private fun HeroGridItemCard(
 @Composable
 private fun HeroDetailPlaybookScreen(
     hero: HeroPlaybook,
+    allHeroes: List<HeroPlaybook> = emptyList(),
+    evalDetails: List<com.example.tactical.model.TacticalEvalDetail> = emptyList(),
     onBack: () -> Unit,
     onSave: (HeroPlaybook) -> Unit
 ) {
@@ -784,6 +789,66 @@ private fun HeroDetailPlaybookScreen(
     var dontsText by remember(hero.donts) { mutableStateOf(hero.donts) }
     var combosText by remember(hero.combos) { mutableStateOf(hero.combos) }
     var itemsText by remember(hero.coreItems) { mutableStateOf(hero.coreItems) }
+
+    // Counter Laning States
+    var strongList by remember(hero.strongAgainst) {
+        mutableStateOf(hero.strongAgainst.split(",").map { it.trim() }.filter { it.isNotBlank() }.toMutableList())
+    }
+    var strongNotesText by remember(hero.strongAgainstNotes) { mutableStateOf(hero.strongAgainstNotes) }
+
+    var weakList by remember(hero.weakAgainst) {
+        mutableStateOf(hero.weakAgainst.split(",").map { it.trim() }.filter { it.isNotBlank() }.toMutableList())
+    }
+    var weakNotesText by remember(hero.weakAgainstNotes) { mutableStateOf(hero.weakAgainstNotes) }
+
+    var showStrongHeroPicker by remember { mutableStateOf(false) }
+    var showWeakHeroPicker by remember { mutableStateOf(false) }
+
+    // Modal Dialog States for Blunder & Situasi Rumit breakdown
+    var showBlunderBreakdown by remember { mutableStateOf(false) }
+    var showSituationBreakdown by remember { mutableStateOf(false) }
+
+    // Hitung statistik performa Tuan untuk hero ini secara otomatis
+    val heroMatches = remember(evalDetails, hero.heroName) {
+        evalDetails.filter { it.eval.heroName.equals(hero.heroName, ignoreCase = true) }
+    }
+    val totalHeroMatches = heroMatches.size
+    val heroWins = heroMatches.count { it.eval.matchResult.equals("MENANG", ignoreCase = true) }
+    val heroWinRate = if (totalHeroMatches > 0) (heroWins.toFloat() / totalHeroMatches) * 100f else 0f
+
+    // Hitung frekuensi blunder (prinsip gagal)
+    val blunderCounts = remember(heroMatches) {
+        val map = mutableMapOf<String, Int>()
+        heroMatches.forEach { detail ->
+            detail.items.forEach { item ->
+                if (!item.item.isDone) {
+                    map[item.principleText] = (map[item.principleText] ?: 0) + 1
+                }
+            }
+        }
+        map.toList().sortedByDescending { it.second }
+    }
+    val totalBlunders = blunderCounts.sumOf { it.second }
+
+    // Hitung frekuensi situasi rumit
+    val situationCounts = remember(heroMatches) {
+        val map = mutableMapOf<String, Int>()
+        heroMatches.forEach { detail ->
+            val sit = detail.eval.complexSituation.trim()
+            if (sit.isNotBlank()) {
+                map[sit] = (map[sit] ?: 0) + 1
+            }
+        }
+        map.toList().sortedByDescending { it.second }
+    }
+    val totalSituations = situationCounts.sumOf { it.second }
+
+    // Dynamic Tags Presets yang pernah dibuat Tuan Ciro di seluruh hero
+    val dynamicTagPresets = remember(allHeroes) {
+        allHeroes.flatMap { h ->
+            h.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        }.distinct().sorted()
+    }
 
     // State Multi-Role Lanes yang dipilih Tuan Ciro
     var selectedLanes by remember(hero.roleLane) {
@@ -807,12 +872,19 @@ private fun HeroDetailPlaybookScreen(
         tagsList.joinToString(",")
     }
 
+    val formattedStrong = remember(strongList) { strongList.joinToString(",") }
+    val formattedWeak = remember(weakList) { weakList.joinToString(",") }
+
     val hasChanges = dosText != hero.dos ||
             dontsText != hero.donts ||
             combosText != hero.combos ||
             itemsText != hero.coreItems ||
             formattedLanes != hero.roleLane ||
-            formattedTags != hero.tags
+            formattedTags != hero.tags ||
+            formattedStrong != hero.strongAgainst ||
+            strongNotesText != hero.strongAgainstNotes ||
+            formattedWeak != hero.weakAgainst ||
+            weakNotesText != hero.weakAgainstNotes
 
     Column(
         modifier = Modifier
@@ -845,6 +917,10 @@ private fun HeroDetailPlaybookScreen(
                         hero.copy(
                             roleLane = formattedLanes,
                             tags = formattedTags,
+                            strongAgainst = formattedStrong,
+                            strongAgainstNotes = strongNotesText,
+                            weakAgainst = formattedWeak,
+                            weakAgainstNotes = weakNotesText,
                             dos = dosText,
                             donts = dontsText,
                             combos = combosText,
@@ -908,6 +984,79 @@ private fun HeroDetailPlaybookScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+
+            // Stat Bar Performa Hero (Match, WR, Blunder, Rumit)
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Match Count
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                    Text("MATCH", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("$totalHeroMatches", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                }
+
+                // Win Rate
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                    Text("WIN RATE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val wrColor = if (heroWinRate >= 60f) Color(0xFF00E676) else if (heroWinRate >= 50f) MaterialTheme.colorScheme.primary else Color(0xFFFF5252)
+                    Text(
+                        if (totalHeroMatches > 0) String.format(java.util.Locale.US, "%.0f%%", heroWinRate) else "-",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = wrColor
+                    )
+                }
+
+                // Blunder Clickable
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (totalBlunders > 0) Color(0xFFFF5252).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .weight(1.2f)
+                        .clickable { showBlunderBreakdown = true }
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("🚨 BLUNDER", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = if (totalBlunders > 0) Color(0xFFFF5252) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("$totalBlunders kali ℹ️", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (totalBlunders > 0) Color(0xFFFF5252) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                // Situasi Rumit Clickable
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (totalSituations > 0) Color(0xFFFF9100).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .clickable { showSituationBreakdown = true }
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("⚡ RUMIT", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = if (totalSituations > 0) Color(0xFFFF9100) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("$totalSituations kali ℹ️", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (totalSituations > 0) Color(0xFFFF9100) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -1082,35 +1231,238 @@ private fun HeroDetailPlaybookScreen(
                     }
                 }
 
-                // Preset Tag Cepat (Tier S, A, B, C)
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Preset:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    listOf("Tag S", "Tag A", "Tag B", "Tag C").forEach { preset ->
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.clickable {
-                                if (!tagsList.contains(preset)) {
-                                    val updated = tagsList.toMutableList()
-                                    updated.add(preset)
-                                    tagsList = updated
+                // Preset Tag Dinamis dari Seluruh Tag Hero yang Pernah Dibuat
+                val unusedPresets = remember(dynamicTagPresets, tagsList) {
+                    dynamicTagPresets.filter { !tagsList.contains(it) }
+                }
+                if (unusedPresets.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("💡 Rekomendasi Tag Preset:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        unusedPresets.forEach { preset ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.clickable {
+                                    if (!tagsList.contains(preset)) {
+                                        val updated = tagsList.toMutableList()
+                                        updated.add(preset)
+                                        tagsList = updated
+                                    }
                                 }
+                            ) {
+                                Text(
+                                    text = "+ $preset",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
                             }
-                        ) {
-                            Text(
-                                text = "+ $preset",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
                         }
                     }
                 }
+            }
+        }
+
+        // BAGIAN MATCHUP COUNTER LANING (KUAT LAWAN & LEMAH LAWAN)
+        // 1. KUAT LAWAN (Strong Against)
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    Text("🟢", fontSize = 16.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Kuat Lawan (Counter)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF00E676)
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Button(
+                        onClick = { showStrongHeroPicker = true },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676).copy(alpha = 0.2f), contentColor = Color(0xFF00E676))
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Pilih Hero", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Text(
+                    text = "Hero yang diunggulkan/mudah dikalahkan oleh ${hero.heroName}:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                if (strongList.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        strongList.forEachIndexed { idx, hName ->
+                            val matchedHero = allHeroes.find { it.heroName.equals(hName, ignoreCase = true) }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF00E676).copy(alpha = 0.15f)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    if (matchedHero != null && matchedHero.avatarUrl.isNotBlank()) {
+                                        SubcomposeAsyncImage(
+                                            model = ImageRequest.Builder(context).data(matchedHero.avatarUrl).crossfade(true).build(),
+                                            contentDescription = hName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(20.dp).clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(hName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Hapus",
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clickable {
+                                                val updated = strongList.toMutableList()
+                                                updated.removeAt(idx)
+                                                strongList = updated
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = strongNotesText,
+                    onValueChange = { strongNotesText = it },
+                    placeholder = { Text("Taktik & alasan kuat (misal: poking jarak jauh bikin musuh ga bisa farm)...", fontSize = 12.sp) },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+        }
+
+        // 2. LEMAH LAWAN (Weak Against)
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    Text("🔴", fontSize = 16.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Lemah Lawan (Dicounter)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFF5252)
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Button(
+                        onClick = { showWeakHeroPicker = true },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF5252).copy(alpha = 0.2f), contentColor = Color(0xFFFF5252))
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Pilih Hero", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Text(
+                    text = "Hero yang berbahaya & mencounter ${hero.heroName}:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                if (weakList.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        weakList.forEachIndexed { idx, hName ->
+                            val matchedHero = allHeroes.find { it.heroName.equals(hName, ignoreCase = true) }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFFFF5252).copy(alpha = 0.15f)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    if (matchedHero != null && matchedHero.avatarUrl.isNotBlank()) {
+                                        SubcomposeAsyncImage(
+                                            model = ImageRequest.Builder(context).data(matchedHero.avatarUrl).crossfade(true).build(),
+                                            contentDescription = hName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(20.dp).clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(hName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Hapus",
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clickable {
+                                                val updated = weakList.toMutableList()
+                                                updated.removeAt(idx)
+                                                weakList = updated
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = weakNotesText,
+                    onValueChange = { weakNotesText = it },
+                    placeholder = { Text("Taktik bertahan & mitigasi (misal: freeze lane dekat tower, tunggu gank roamer)...", fontSize = 12.sp) },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                    shape = RoundedCornerShape(12.dp)
+                )
             }
         }
 
@@ -1164,6 +1516,253 @@ private fun HeroDetailPlaybookScreen(
 
         Spacer(modifier = Modifier.height(80.dp))
     }
+
+    // Modal Hero Picker Dialog (untuk Kuat Lawan)
+    if (showStrongHeroPicker) {
+        HeroSelectPickerDialog(
+            title = "Pilih Hero (Kuat Lawan)",
+            allHeroes = allHeroes.filter { it.heroName != hero.heroName && !strongList.contains(it.heroName) },
+            onSelect = { selectedH ->
+                val updated = strongList.toMutableList()
+                updated.add(selectedH.heroName)
+                strongList = updated
+                showStrongHeroPicker = false
+            },
+            onDismiss = { showStrongHeroPicker = false }
+        )
+    }
+
+    // Modal Hero Picker Dialog (untuk Lemah Lawan)
+    if (showWeakHeroPicker) {
+        HeroSelectPickerDialog(
+            title = "Pilih Hero (Lemah Lawan / Counter)",
+            allHeroes = allHeroes.filter { it.heroName != hero.heroName && !weakList.contains(it.heroName) },
+            onSelect = { selectedH ->
+                val updated = weakList.toMutableList()
+                updated.add(selectedH.heroName)
+                weakList = updated
+                showWeakHeroPicker = false
+            },
+            onDismiss = { showWeakHeroPicker = false }
+        )
+    }
+
+    // Modal Dialog Detail Blunder
+    if (showBlunderBreakdown) {
+        AlertDialog(
+            onDismissRequest = { showBlunderBreakdown = false },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("🚨 Riwayat Blunder", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("(${hero.heroName})", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            text = {
+                if (blunderCounts.isEmpty()) {
+                    Text(
+                        "Bersih! Belum ada pelanggaran prinsip/blunder saat memakai hero ini.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            Text(
+                                "Daftar prinsip/disiplin yang paling sering dilanggar:",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        items(blunderCounts) { (principle, count) ->
+                            Card(
+                                shape = RoundedCornerShape(10.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = principle,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = Color(0xFFFF5252).copy(alpha = 0.2f)
+                                    ) {
+                                        Text(
+                                            text = "$count x",
+                                            color = Color(0xFFFF5252),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showBlunderBreakdown = false }) {
+                    Text("Tutup", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+
+    // Modal Dialog Detail Situasi Rumit
+    if (showSituationBreakdown) {
+        AlertDialog(
+            onDismissRequest = { showSituationBreakdown = false },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("⚡ Riwayat Situasi Rumit", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("(${hero.heroName})", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            text = {
+                if (situationCounts.isEmpty()) {
+                    Text(
+                        "Aman! Belum ada catatan situasi rumit yang terjadi di match hero ini.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            Text(
+                                "Kondisi permainan rumit yang tercatat:",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        items(situationCounts) { (situation, count) ->
+                            Card(
+                                shape = RoundedCornerShape(10.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = situation,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = Color(0xFFFF9100).copy(alpha = 0.2f)
+                                    ) {
+                                        Text(
+                                            text = "$count x",
+                                            color = Color(0xFFFF9100),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSituationBreakdown = false }) {
+                    Text("Tutup", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun HeroSelectPickerDialog(
+    title: String,
+    allHeroes: List<HeroPlaybook>,
+    onSelect: (HeroPlaybook) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    val filtered = remember(allHeroes, searchQuery) {
+        if (searchQuery.isBlank()) allHeroes
+        else allHeroes.filter { it.heroName.contains(searchQuery.trim(), ignoreCase = true) }
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Cari nama hero...", fontSize = 12.sp) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    shape = RoundedCornerShape(10.dp)
+                )
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(300.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(filtered, key = { it.heroId }) { h ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect(h) }
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(8.dp)
+                            ) {
+                                SubcomposeAsyncImage(
+                                    model = ImageRequest.Builder(context).data(h.avatarUrl).crossfade(true).build(),
+                                    contentDescription = h.heroName,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp))
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(h.heroName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(h.heroRole, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal")
+            }
+        }
+    )
 }
 
 @Composable

@@ -27,9 +27,10 @@ import com.example.tactical.model.TacticalRole
         TacticalMatchEval::class,
         TacticalEvalItem::class,
         com.example.tactical.model.HeroPlaybook::class,
-        com.example.tactical.model.RoleLaneNote::class
+        com.example.tactical.model.RoleLaneNote::class,
+        com.example.tactical.model.TacticalSituation::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -227,6 +228,15 @@ abstract class AppDatabase : RoomDatabase() {
                     dao.insertPrinciples(roamPrinciples)
                 }
             }
+
+            val defaultSituations = listOf(
+                com.example.tactical.model.TacticalSituation(title = "MM Lawan Agresif Dive Belakang", sortOrder = 0),
+                com.example.tactical.model.TacticalSituation(title = "Ga Ada Tank Tebel / No Frontline", sortOrder = 1),
+                com.example.tactical.model.TacticalSituation(title = "Roam Kawan Gak Buka Map / No Vision", sortOrder = 2),
+                com.example.tactical.model.TacticalSituation(title = "Kalah Power Draft / Outdrafted", sortOrder = 3),
+                com.example.tactical.model.TacticalSituation(title = "Kawan Troll / Feeding / AFK", sortOrder = 4)
+            )
+            dao.insertSituations(defaultSituations)
         }
     }
 }
