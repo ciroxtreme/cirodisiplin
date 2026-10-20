@@ -129,23 +129,23 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
 
     // --- PLAYBOOK STATE FLOWS ---
     val allHeroPlaybooks: StateFlow<List<com.example.tactical.model.HeroPlaybook>> =
-        tacticalRepository.getAllHeroPlaybooksFlow()
+        _tacticalRepo.getAllHeroPlaybooksFlow()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allRoleLaneNotes: StateFlow<List<com.example.tactical.model.RoleLaneNote>> =
-        tacticalRepository.getAllRoleLaneNotesFlow()
+        _tacticalRepo.getAllRoleLaneNotesFlow()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun updateHeroPlaybook(hero: com.example.tactical.model.HeroPlaybook) {
         viewModelScope.launch {
-            tacticalRepository.updateHeroPlaybook(hero)
+            _tacticalRepo.updateHeroPlaybook(hero)
             _userMessage.value = "Catatan ${hero.heroName} berhasil disimpan!"
         }
     }
 
     fun saveRoleLaneNote(lane: String, title: String, generalNotes: String) {
         viewModelScope.launch {
-            tacticalRepository.saveRoleLaneNote(lane, title, generalNotes)
+            _tacticalRepo.saveRoleLaneNote(lane, title, generalNotes)
             _userMessage.value = "Catatan umum $title berhasil disimpan!"
         }
     }
