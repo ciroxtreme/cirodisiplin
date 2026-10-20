@@ -1759,7 +1759,7 @@ private fun HeroSelectPickerDialog(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(h.heroName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text(h.heroRole, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(h.roleLane, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
