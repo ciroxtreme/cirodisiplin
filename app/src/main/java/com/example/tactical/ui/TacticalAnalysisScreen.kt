@@ -79,6 +79,60 @@ fun TacticalAnalysisScreen(
             .sortedByDescending { it.second }
     }
 
+    // Hitung Statistik Hero: Doyan Blunder vs Minim Blunder
+    data class HeroBlunderStat(
+        val heroName: String,
+        val totalMatches: Int,
+        val blunderMatches: Int,
+        val cleanMatches: Int,
+        val totalBlunders: Int,
+        val blunderRate: Float // blunderMatches / totalMatches
+    )
+
+    val (topDoyanBlunder, topMinimBlunder) = remember(evalDetails, selectedRoleId) {
+        val list = if (selectedRoleId == null) evalDetails
+        else evalDetails.filter { it.eval.roleId == selectedRoleId }
+
+        val heroGroup = list.filter { it.eval.heroName.isNotBlank() }
+            .groupBy { it.eval.heroName.trim() }
+
+        val stats = heroGroup.map { (hero, evals) ->
+            val total = evals.size
+            var blunderMatches = 0
+            var cleanMatches = 0
+            var totalBlunders = 0
+
+            evals.forEach { ev ->
+                val fails = ev.items.count { !it.item.isDone }
+                if (fails > 0) {
+                    blunderMatches++
+                    totalBlunders += fails
+                } else {
+                    cleanMatches++
+                }
+            }
+            val rate = if (total > 0) blunderMatches.toFloat() / total else 0f
+            HeroBlunderStat(
+                heroName = hero,
+                totalMatches = total,
+                blunderMatches = blunderMatches,
+                cleanMatches = cleanMatches,
+                totalBlunders = totalBlunders,
+                blunderRate = rate
+            )
+        }
+
+        // Top Doyan Blunder: urutkan dari blunder rate tertinggi atau total blunder terbanyak
+        val doyan = stats.filter { it.totalBlunders > 0 }
+            .sortedWith(compareByDescending<HeroBlunderStat> { it.blunderRate }.thenByDescending { it.totalBlunders })
+
+        // Top Minim Blunder: hero yang pernah dimainkan dan punya clean matches (disiplin) tinggi
+        val minim = stats.filter { it.cleanMatches > 0 }
+            .sortedWith(compareBy<HeroBlunderStat> { it.blunderRate }.thenByDescending { it.cleanMatches })
+
+        Pair(doyan, minim)
+    }
+
     val totalMatches = correlationStat.perfectMatchesCount + correlationStat.flawedMatchesCount
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -273,6 +327,179 @@ fun TacticalAnalysisScreen(
                                             count = pair.second,
                                             maxCount = maxSitCount
                                         )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 1.6 KARTU STATISTIK HERO: DOYAN BLUNDER VS MINIM BLUNDER
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(text = "🎭", fontSize = 16.sp)
+                                Text(
+                                    text = "Statistik Kedisiplinan Hero",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // Sub-seksi 1: Top Hero Doyan Blunder
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(text = "⚠️", fontSize = 13.sp)
+                                    Text(
+                                        text = "Top Hero Doyan Blunder",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SkippedRed
+                                    )
+                                }
+
+                                if (topDoyanBlunder.isEmpty()) {
+                                    Text(
+                                        text = "Belum ada hero dengan catatan blunder.",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    topDoyanBlunder.take(4).forEachIndexed { idx, stat ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(SkippedRed.copy(alpha = 0.08f))
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = "#${idx + 1}",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = SkippedRed
+                                                )
+                                                Text(
+                                                    text = stat.heroName,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    text = "(${stat.totalMatches} match)",
+                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = SkippedRed.copy(alpha = 0.2f)
+                                            ) {
+                                                Text(
+                                                    text = "${stat.totalBlunders} blunder (${(stat.blunderRate * 100).toInt()}%)",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = SkippedRed,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                            // Sub-seksi 2: Top Hero Minim Blunder (Disiplin)
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(text = "🛡️", fontSize = 13.sp)
+                                    Text(
+                                        text = "Top Hero Minim Blunder (Disiplin)",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DoneGreen
+                                    )
+                                }
+
+                                if (topMinimBlunder.isEmpty()) {
+                                    Text(
+                                        text = "Belum ada hero dengan catatan bersih.",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    topMinimBlunder.take(4).forEachIndexed { idx, stat ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(DoneGreen.copy(alpha = 0.08f))
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = "#${idx + 1}",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = DoneGreen
+                                                )
+                                                Text(
+                                                    text = stat.heroName,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    text = "(${stat.totalMatches} match)",
+                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = DoneGreen.copy(alpha = 0.2f)
+                                            ) {
+                                                Text(
+                                                    text = "${stat.cleanMatches} bersih / 0 blunder",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = DoneGreen,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
