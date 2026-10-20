@@ -106,8 +106,9 @@ fun TacticalPlaybookScreen(
         when {
             // Level 3: Detail Hero Playbook Screen (Custom Role, Multi-Tags, DO, DON'T, COMBO, ITEM)
             selectedHero != null -> {
+                val currentHero = selectedHero!!
                 HeroDetailPlaybookScreen(
-                    hero = selectedHero!,
+                    hero = currentHero,
                     onBack = { selectedHero = null },
                     onSave = { updated ->
                         onSaveHero(updated)
