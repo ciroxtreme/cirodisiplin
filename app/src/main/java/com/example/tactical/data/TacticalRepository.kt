@@ -345,20 +345,38 @@ class TacticalRepository(private val dao: TacticalDao) {
     }
 
     suspend fun seedHeroPlaybooksIfEmpty(context: android.content.Context) {
-        val existing = dao.getAllHeroPlaybooks()
-        if (existing.isEmpty()) {
-            try {
-                val jsonString = context.assets.open("mlbb_heroes.json").bufferedReader().use { it.readText() }
-                val jsonArr = org.json.JSONArray(jsonString)
-                val list = mutableListOf<com.example.tactical.model.HeroPlaybook>()
-                for (i in 0 until jsonArr.length()) {
-                    val obj = jsonArr.getJSONObject(i)
-                    list.add(
+        try {
+            val jsonString = context.assets.open("mlbb_heroes.json").bufferedReader().use { it.readText() }
+            val jsonArr = org.json.JSONArray(jsonString)
+            val existing = dao.getAllHeroPlaybooks().associateBy { it.heroName.lowercase() }
+            val toInsertOrUpdate = mutableListOf<com.example.tactical.model.HeroPlaybook>()
+
+            for (i in 0 until jsonArr.length()) {
+                val obj = jsonArr.getJSONObject(i)
+                val heroId = obj.getString("heroId")
+                val name = obj.getString("name")
+                val lane = obj.getString("roleLane")
+                val url = obj.getString("avatarUrl")
+
+                val existingHero = existing[name.lowercase()]
+                if (existingHero != null) {
+                    // Perbarui roleLane & avatarUrl jika meta berubah, tapi pertahankan catatan user (dos, donts, combos, coreItems)
+                    if (existingHero.roleLane != lane || (existingHero.avatarUrl.isEmpty() && url.isNotEmpty())) {
+                        toInsertOrUpdate.add(
+                            existingHero.copy(
+                                roleLane = lane,
+                                avatarUrl = if (url.isNotEmpty()) url else existingHero.avatarUrl
+                            )
+                        )
+                    }
+                } else {
+                    // Hero baru (seperti Zhuxin, Suyou, Lukas, Zetian, Obsidia, Hirara, dll)
+                    toInsertOrUpdate.add(
                         com.example.tactical.model.HeroPlaybook(
-                            heroId = obj.getString("heroId"),
-                            heroName = obj.getString("name"),
-                            roleLane = obj.getString("roleLane"),
-                            avatarUrl = obj.getString("avatarUrl"),
+                            heroId = heroId,
+                            heroName = name,
+                            roleLane = lane,
+                            avatarUrl = url,
                             dos = "",
                             donts = "",
                             combos = "",
@@ -366,10 +384,12 @@ class TacticalRepository(private val dao: TacticalDao) {
                         )
                     )
                 }
-                dao.insertHeroPlaybooks(list)
-            } catch (e: Exception) {
-                e.printStackTrace()
             }
+            if (toInsertOrUpdate.isNotEmpty()) {
+                dao.insertHeroPlaybooks(toInsertOrUpdate)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
         val existingNotes = dao.getAllRoleLaneNotes()

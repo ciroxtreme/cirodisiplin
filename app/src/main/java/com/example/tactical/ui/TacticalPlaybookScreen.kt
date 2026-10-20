@@ -115,7 +115,7 @@ fun TacticalPlaybookScreen(
                 val currentLane = selectedLane!!
                 val currentNote = laneNotes.find { it.roleLane == currentLane.code }
                     ?: RoleLaneNote(roleLane = currentLane.code, title = currentLane.title, generalNotes = "")
-                val laneHeroes = heroes.filter { it.roleLane.equals(currentLane.code, ignoreCase = true) }
+                val laneHeroes = heroes.filter { it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(currentLane.code.uppercase()) }
 
                 LaneFolderDetailScreen(
                     lane = currentLane,
@@ -186,9 +186,9 @@ private fun LaneFoldersOverviewScreen(
         )
 
         LaneFolder.entries.forEach { lane ->
-            val count = heroes.count { it.roleLane.equals(lane.code, ignoreCase = true) }
+            val count = heroes.count { it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase()) }
             val hasNotesCount = heroes.count { 
-                it.roleLane.equals(lane.code, ignoreCase = true) && 
+                it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase()) && 
                 (it.dos.isNotBlank() || it.donts.isNotBlank() || it.combos.isNotBlank() || it.coreItems.isNotBlank())
             }
 

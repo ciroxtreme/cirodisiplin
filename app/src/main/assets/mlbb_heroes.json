@@ -8,41 +8,41 @@
   {
     "heroId": "9",
     "name": "Akai",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,JUNGLE",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/25141fb8aa27cfbe9f030449721b11af.png?w=150-150-4f3225"
   },
   {
-    "heroId": "64",
+    "heroId": "65",
     "name": "Aldous",
-    "roleLane": "EXP",
+    "roleLane": "EXP,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_433f9653743e72e1e152428d26838f9e.png"
   },
   {
     "heroId": "4",
     "name": "Alice",
-    "roleLane": "MID",
+    "roleLane": "MID,EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_7f0da9c3ddefff4530e8dbe17054c45e.png"
   },
   {
     "heroId": "28",
     "name": "Alpha",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/796cd5f6a8ba0e76226fd0cd6866eb1e.jpg?w=100-100-28181b"
   },
   {
     "heroId": "7",
     "name": "Alucard",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_2f53289ddd423fa9bc95d380b6d79719.jpg"
   },
   {
-    "heroId": "55",
+    "heroId": "58",
     "name": "Angela",
     "roleLane": "ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_feffcc9c39731586e645dbef2ce70afd.png"
   },
   {
-    "heroId": "45",
+    "heroId": "50",
     "name": "Argus",
     "roleLane": "EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/14fa1f3db81e6b3507c6bac842b45553.png?w=150-149-30384b"
@@ -50,7 +50,7 @@
   {
     "heroId": "120",
     "name": "Arlott",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/bd640274b1595c6713c5c360c458a740.png?w=150-150-414254"
   },
   {
@@ -62,43 +62,43 @@
   {
     "heroId": "108",
     "name": "Aulus",
-    "roleLane": "EXP",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/c5d496ae30a8f83e42e70a80f07240fa.jpg?w=150-150-401a19"
   },
   {
     "heroId": "36",
     "name": "Aurora",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/737f20a2934bbae1c5fd1b129dcbe066.jpg?w=200-200-fefefe"
   },
   {
-    "heroId": "77",
+    "heroId": "78",
     "name": "Badang",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_686f5e16b9d129d7012751241943c2c9.png"
   },
   {
     "heroId": "2",
     "name": "Balmond",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://indoch.s3.ml.moonlian.com/web/madmin/image_be884c14d560f6bc5827e2a663439f94.png"
   },
   {
     "heroId": "11",
     "name": "Bane",
-    "roleLane": "JUNGLE",
+    "roleLane": "EXP,JUNGLE,MID",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/4df530323017868ec04315818e9c2954.png?w=150-150-241615"
   },
   {
     "heroId": "99",
     "name": "Barats",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_52c80b58ebb105e96295c11d9bfd9a9b.jpg"
   },
   {
     "heroId": "87",
     "name": "Baxia",
-    "roleLane": "ROAM",
+    "roleLane": "JUNGLE,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_22474dd14312ea67d5d2caa742bff2ec.png"
   },
   {
@@ -108,15 +108,15 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_bc9478f69dafbf6ff27d8e19899637ca.png"
   },
   {
-    "heroId": "70",
+    "heroId": "700",
     "name": "Belerick",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_f9b01617505b9562d3bbc75e9d392c91.jpg"
   },
   {
     "heroId": "97",
     "name": "Benedetta",
-    "roleLane": "JUNGLE",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_f09a3869e4236053915d3757c1ff1f3f.jpg"
   },
   {
@@ -134,7 +134,7 @@
   {
     "heroId": "92",
     "name": "Carmilla",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_b7f2851b57e938c41ce32c00c685e0c8.jpg"
   },
   {
@@ -144,9 +144,9 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_a66ec3b1b8036839538cc0ade8aff50c.jpg"
   },
   {
-    "heroId": "61",
+    "heroId": "67",
     "name": "Chang'e",
-    "roleLane": "MID",
+    "roleLane": "MID,GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_1a6b949d43ed33a7ad939ee4a0420b3e.png"
   },
   {
@@ -158,7 +158,7 @@
   {
     "heroId": "26",
     "name": "Chou",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_a3dd4a2b8bd5b8f25a8dd520f2c1c71a.png"
   },
   {
@@ -168,7 +168,7 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/bc77a45f649d36befd844b767a0b66e2.png?w=200-200-4675b1"
   },
   {
-    "heroId": "65",
+    "heroId": "69",
     "name": "Claude",
     "roleLane": "GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_99318a0a409d80f0f2d4b47ee63b6bda.png"
@@ -182,32 +182,26 @@
   {
     "heroId": "33",
     "name": "Cyclops",
-    "roleLane": "MID",
+    "roleLane": "MID,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_cef4d89fd02965d3aae272c30990dbe8.png"
   },
   {
-    "heroId": "48",
+    "heroId": "51",
     "name": "Diggie",
     "roleLane": "ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_84b30de71c6315ecc936a8b4d5076efc.png"
   },
   {
-    "heroId": "85",
+    "heroId": "84",
     "name": "Dyrroth",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_1604bdeb797af75682b7e3ae3728e3db.png"
   },
   {
     "heroId": "111",
     "name": "Edith",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/04d1a3a5e49f6a68604bab57ca96ab5c.png?w=150-150-312b1f"
-  },
-  {
-    "heroId": "81",
-    "name": "Esmeralda",
-    "roleLane": "EXP",
-    "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_b691012cb168b31b172da8b62552e746.png"
   },
   {
     "heroId": "34",
@@ -228,9 +222,9 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_523a730c11b8c22fc6c3fcc5575c29a2.png"
   },
   {
-    "heroId": "76",
+    "heroId": "81",
     "name": "Faramis",
-    "roleLane": "ROAM",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/977b95bbb8a5dc634d741bdd5bda3b2f.png?w=150-150-2a3e44"
   },
   {
@@ -248,25 +242,25 @@
   {
     "heroId": "117",
     "name": "Fredrinn",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/5157d0f32d6032a079d4437d3320dfe1.png?w=150-150-272323"
   },
   {
     "heroId": "22",
     "name": "Freya",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_a9a20c5d2a4a94af878a62c07ea373e0.jpg"
   },
   {
-    "heroId": "41",
+    "heroId": "47",
     "name": "Gatotkaca",
-    "roleLane": "ROAM",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_8b7e7d0bf164c78553806661deb1d672.png"
   },
   {
     "heroId": "104",
     "name": "Gloo",
-    "roleLane": "ROAM",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/14a44f871e2d9e0aaf35149e6201fb8a.png?w=150-150-e2ddd3"
   },
   {
@@ -278,49 +272,49 @@
   {
     "heroId": "79",
     "name": "Granger",
-    "roleLane": "GOLD",
+    "roleLane": "GOLD,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_c7e48401ff0d33cb91ff1b4a59b3c0cf.png"
   },
   {
-    "heroId": "44",
+    "heroId": "46",
     "name": "Grock",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_47c9a9a373919fd9cc0c68ff7788b32a.png"
   },
   {
     "heroId": "80",
     "name": "Guinevere",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_0bb9349ff0a17747c126ea107a11e6cd.png"
   },
   {
-    "heroId": "56",
+    "heroId": "59",
     "name": "Gusion",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,MID",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/0226b7cc6015fb50aa8ff4e1c9cf8c62.png?w=150-150-242539"
   },
   {
-    "heroId": "60",
+    "heroId": "62",
     "name": "Hanabi",
     "roleLane": "GOLD",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/e03a3e6f2eb41243b9d9d1cc1f89cadd.png?w=150-150-070b18"
   },
   {
-    "heroId": "69",
+    "heroId": "41",
     "name": "Hanzo",
     "roleLane": "JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_94a3512d03632badcf05fb858ac6d573.png"
   },
   {
-    "heroId": "73",
+    "heroId": "74",
     "name": "Harith",
-    "roleLane": "MID",
+    "roleLane": "MID,GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_6df4352d8f0d6ce429ad308d323c6206.png"
   },
   {
-    "heroId": "42",
+    "heroId": "44",
     "name": "Harley",
-    "roleLane": "EXP",
+    "roleLane": "JUNGLE,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_a2f1d7806d874283c83913f14a533bb0.png"
   },
   {
@@ -330,25 +324,31 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/3de2f55e701a340a02f1828e79cdb9fa.png?w=150-150-1f1820"
   },
   {
-    "heroId": "51",
+    "heroId": "54",
     "name": "Helcurt",
-    "roleLane": "JUNGLE",
+    "roleLane": "ROAM,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_2baf1efb2d414acedf4a89b6fa330ad2.png"
   },
   {
     "heroId": "35",
     "name": "Hilda",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_fec6f3923209642a74789e42c41a2038.png"
   },
   {
-    "heroId": "49",
+    "heroId": "133",
+    "name": "Hirara",
+    "roleLane": "JUNGLE,EXP",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "52",
     "name": "Hylos",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_f3ddb1088279d711417234034024223d.png"
   },
   {
-    "heroId": "43",
+    "heroId": "45",
     "name": "Irithel",
     "roleLane": "GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_1a30fb8c6fc6086fc2b3c9795e7305e6.png"
@@ -360,33 +360,33 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/71151817eb86c12a1114508b5aaded13.jpg?w=128-128-fff3d3"
   },
   {
-    "heroId": "54",
+    "heroId": "57",
     "name": "Jawhead",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_9bddad128d45821b7fd6abb9773d7c53.png"
   },
   {
     "heroId": "32",
     "name": "Johnson",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_bb588518788b5eefec870813bfdb8944.png"
   },
   {
     "heroId": "118",
     "name": "Joy",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/41ea7c650a26473c193f21e20fd123d6.png?w=500-499-926a2d"
   },
   {
     "heroId": "116",
     "name": "Julian",
-    "roleLane": "MID",
+    "roleLane": "MID,JUNGLE,EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/7eb35b7780eaa94993aaada931b28adb.png?w=150-150-0d1318"
   },
   {
-    "heroId": "75",
+    "heroId": "76",
     "name": "Kadita",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_c8bec784a42a812db26ea3f34c029fdc.png"
   },
   {
@@ -396,10 +396,16 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/b7bedaacdacd3de349e538f72fe640c9.png?w=150-150-423c5f"
   },
   {
-    "heroId": "62",
+    "heroId": "64",
     "name": "Kaja",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,EXP,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_7fe2a243687bb024b5728ea4bbf422fe.png"
+  },
+  {
+    "heroId": "128",
+    "name": "Kalea",
+    "roleLane": "ROAM,EXP",
+    "avatarUrl": ""
   },
   {
     "heroId": "8",
@@ -408,7 +414,7 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/1691dbbde8237768590768a90510d5a6.jpg?w=100-100-f7fcc4"
   },
   {
-    "heroId": "40",
+    "heroId": "43",
     "name": "Karrie",
     "roleLane": "GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_2ae89c203ad1488fa1af6b7e51dae488.png"
@@ -416,23 +422,23 @@
   {
     "heroId": "98",
     "name": "Khaleed",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_ac05d090c11fe4aefa6a7d004493fb65.jpg"
   },
   {
-    "heroId": "78",
+    "heroId": "77",
     "name": "Khufra",
     "roleLane": "ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_398cd0a73db63a4b098ab28de5953a0d.png"
   },
   {
-    "heroId": "71",
+    "heroId": "72",
     "name": "Kimmy",
-    "roleLane": "GOLD",
+    "roleLane": "GOLD,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_c504661df2f22fd56f566402b00f91cd.png"
   },
   {
-    "heroId": "47",
+    "heroId": "48",
     "name": "Lancelot",
     "roleLane": "JUNGLE",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/e20549844522450e535e614538699eb9.png?w=150-150-ffe4db"
@@ -450,19 +456,19 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_a05a03db633cc03ef3f733d2786073c4.jpg"
   },
   {
-    "heroId": "67",
+    "heroId": "70",
     "name": "Leomord",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/5b4e0506472b28e1c6a02384c3054e68.png?w=150-150-797b82"
   },
   {
-    "heroId": "53",
+    "heroId": "56",
     "name": "Lesley",
     "roleLane": "GOLD",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/da570e4daad77939a40f93c3c1034b83.png?w=150-150-320f16"
   },
   {
-    "heroId": "84",
+    "heroId": "86",
     "name": "Ling",
     "roleLane": "JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_cdbe15a03ad4518f37d89c9e1cbf5c4e.png"
@@ -474,9 +480,15 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_007ce553513122fdab39684dbbe215e3.png"
   },
   {
-    "heroId": "68",
+    "heroId": "127",
+    "name": "Lukas",
+    "roleLane": "EXP,JUNGLE",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "71",
     "name": "Lunox",
-    "roleLane": "MID",
+    "roleLane": "MID,GOLD,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_823bd0fce2a95b8452d52750df8d35f5.png"
   },
   {
@@ -486,27 +498,33 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_c9f30c0ebde489a34b70ba1064c6fb02.jpg"
   },
   {
-    "heroId": "86",
+    "heroId": "85",
     "name": "Lylia",
     "roleLane": "MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_bd89e9f00f56e708f4c9adecf0c57c64.png"
   },
   {
-    "heroId": "58",
+    "heroId": "132",
+    "name": "Marcel",
+    "roleLane": "ROAM,MID",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "60",
     "name": "Martis",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_f6b745cc6347b4666c8ae31e5bb8edaa.png"
   },
   {
     "heroId": "88",
     "name": "Masha",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_9d0de850dd87bd7780be02ec20cad693.png"
   },
   {
     "heroId": "102",
     "name": "Mathilda",
-    "roleLane": "ROAM",
+    "roleLane": "ROAM,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_74d09f52db9256502ecf2c32211a8102.jpg"
   },
   {
@@ -522,9 +540,9 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/1ec5d92a9e0981838a6b362cd21cbdb0.jpg?w=100-100-3c0d15"
   },
   {
-    "heroId": "74",
+    "heroId": "75",
     "name": "Minsitthar",
-    "roleLane": "ROAM",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/4ca3844586ef2cce730279ba44b6313b.png?w=150-150-31231d"
   },
   {
@@ -542,19 +560,19 @@
   {
     "heroId": "5",
     "name": "Nana",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_08d0332be76ff7bdd894f7c7227be56c.png"
   },
   {
     "heroId": "24",
     "name": "Natalia",
-    "roleLane": "JUNGLE",
+    "roleLane": "ROAM,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_50b8723a3ca11dd18d34d26948aef12b.png"
   },
   {
     "heroId": "107",
     "name": "Natan",
-    "roleLane": "GOLD",
+    "roleLane": "GOLD,MID",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/d48d72c81c740e59b3a67ed83a74c128.png?w=150-150-6d5846"
   },
   {
@@ -566,11 +584,17 @@
   {
     "heroId": "119",
     "name": "Novaria",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/233e528d55a4c6083bd914c2768ac50d.png?w=150-150-704da9"
   },
   {
-    "heroId": "46",
+    "heroId": "130",
+    "name": "Obsidia",
+    "roleLane": "GOLD",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "49",
     "name": "Odette",
     "roleLane": "MID",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/071fd5539ac4ba53b1dc27195cd6d4bd.png?w=150-150-fff8da"
@@ -578,11 +602,11 @@
   {
     "heroId": "103",
     "name": "Paquito",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_f3695c153689c30f8ebfd334931e0525.jpg"
   },
   {
-    "heroId": "52",
+    "heroId": "55",
     "name": "Pharsa",
     "roleLane": "MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_212e59ee7c8490397278ba68c8063a19.png"
@@ -590,13 +614,13 @@
   {
     "heroId": "106",
     "name": "Phoveus",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/255c86f3a2ed403b6e889f5a9f43bae4.png?w=150-150-443f42"
   },
   {
     "heroId": "94",
     "name": "Popol and Kupa",
-    "roleLane": "GOLD",
+    "roleLane": "GOLD,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_ca29a7735b2c9ae8cd38d745d4d18bcd.jpg"
   },
   {
@@ -606,51 +630,63 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_549ab8159821398b48e7e79ceb298396.png"
   },
   {
-    "heroId": "39",
+    "heroId": "42",
     "name": "Roger",
-    "roleLane": "GOLD",
+    "roleLane": "GOLD,JUNGLE,EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_d2f1ce4289d7399177b7f8a25bdf593d.png"
   },
   {
     "heroId": "29",
     "name": "Ruby",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/c92a3a9d1e83af0503646a8ac26934eb.png?w=150-150-857a9b"
   },
   {
     "heroId": "3",
     "name": "Saber",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/35a5d68d1704e2c4c6323abd4859a622.jpg?w=100-100-4b3f67"
   },
   {
-    "heroId": "63",
+    "heroId": "66",
     "name": "Selena",
-    "roleLane": "EXP",
+    "roleLane": "ROAM,MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_0956f8d25d39312d0da5dca2cfca074c.png"
   },
   {
     "heroId": "90",
     "name": "Silvanna",
-    "roleLane": "EXP",
+    "roleLane": "EXP,ROAM,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_743db67971d02b6a9a8065d9cedade23.png"
+  },
+  {
+    "heroId": "131",
+    "name": "Sora",
+    "roleLane": "EXP,JUNGLE",
+    "avatarUrl": ""
   },
   {
     "heroId": "27",
     "name": "Sun",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_802a9c5f922e63054fcf11aa7d012482.png"
   },
   {
-    "heroId": "82",
+    "heroId": "126",
+    "name": "Suyou",
+    "roleLane": "EXP,JUNGLE",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "83",
     "name": "Terizla",
     "roleLane": "EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_45c908d0d59990c13d229ab22db05ebb.png"
   },
   {
-    "heroId": "72",
+    "heroId": "73",
     "name": "Thamuz",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_5348df62801bc2fe1c093f8607c2e4a2.png"
   },
   {
@@ -660,13 +696,13 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_23a7a603ff9d20074777d52e2eb202f3.jpg"
   },
   {
-    "heroId": "59",
+    "heroId": "63",
     "name": "Uranus",
-    "roleLane": "ROAM",
+    "roleLane": "EXP",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_03f3e7982542f805a4ec9e5659ed217e.png"
   },
   {
-    "heroId": "66",
+    "heroId": "68",
     "name": "Vale",
     "roleLane": "MID",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_de9363822c6d50d5dde8500a05b9657b.png"
@@ -674,13 +710,13 @@
   {
     "heroId": "110",
     "name": "Valentina",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/3fcfa9c74ac47800a3e13a5985d76e55.png?w=150-150-debef7"
   },
   {
-    "heroId": "57",
+    "heroId": "61",
     "name": "Valir",
-    "roleLane": "MID",
+    "roleLane": "MID,ROAM",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_11c3284b5ea83dfd377f4d1b9724c960.jpg"
   },
   {
@@ -696,9 +732,9 @@
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_d744e6f02ba1d9b5f246a5532cc2b201.png"
   },
   {
-    "heroId": "83",
+    "heroId": "82",
     "name": "X.Borg",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_1d4d7dfe38cb5e0fcfcf06b8af6b2103.png"
   },
   {
@@ -710,13 +746,13 @@
   {
     "heroId": "30",
     "name": "Yi Sun-shin",
-    "roleLane": "JUNGLE",
+    "roleLane": "JUNGLE,GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_1b5d6197b9e0e82e606b3cf962804fa5.jpg"
   },
   {
     "heroId": "113",
     "name": "Yin",
-    "roleLane": "EXP",
+    "roleLane": "EXP,JUNGLE",
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/64b128105615ba7902959147acfb803a.png?w=150-150-240603"
   },
   {
@@ -732,10 +768,22 @@
     "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/a5287c3bf2d77b64314528d437ec365b.png?w=150-150-3a2a57"
   },
   {
-    "heroId": "50",
-    "name": "Zhask",
+    "heroId": "129",
+    "name": "Zetian",
     "roleLane": "MID",
+    "avatarUrl": ""
+  },
+  {
+    "heroId": "53",
+    "name": "Zhask",
+    "roleLane": "MID,GOLD",
     "avatarUrl": "https://akmwebstatic.yuanzhanapp.com/web/madmin/image_ca13970038ce4d7590d2f271b6c6f7f5.png"
+  },
+  {
+    "heroId": "125",
+    "name": "Zhuxin",
+    "roleLane": "MID,ROAM",
+    "avatarUrl": "https://akmweb.youngjoygame.com/web/madmin/image/2daca928703774862b329074220fe7cd.png"
   },
   {
     "heroId": "16",
