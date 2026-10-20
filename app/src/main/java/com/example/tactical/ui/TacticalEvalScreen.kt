@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Description
@@ -429,10 +431,12 @@ fun TacticalEvalScreen(
         TacticalLogDialog(
             roles = roles,
             principles = principles,
+            heroes = heroes,
+            situations = situations,
             defaultRoleId = activeRole?.id ?: roles.firstOrNull()?.id ?: 0L,
             onDismiss = { showDialog = false },
-            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
-                onSaveEval(roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation ->
+                onSaveEval(roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation)
                 showDialog = false
             }
         )
@@ -442,11 +446,13 @@ fun TacticalEvalScreen(
         TacticalLogDialog(
             roles = roles,
             principles = principles,
+            heroes = heroes,
+            situations = situations,
             defaultRoleId = detail.eval.roleId,
             initialEvalDetail = detail,
             onDismiss = { editingEvalDetail = null },
-            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes ->
-                onUpdateEval(detail.eval.id, roleId, gameName, evalMap, matchResult, medal, deathCount, notes)
+            onSave = { roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation ->
+                onUpdateEval(detail.eval.id, roleId, gameName, evalMap, matchResult, medal, deathCount, notes, heroName, complexSituation)
                 editingEvalDetail = null
             }
         )
@@ -850,12 +856,16 @@ fun TacticalLogDialog(
     roles: List<TacticalRole>,
     principles: List<TacticalPrinciple>,
     defaultRoleId: Long,
+    heroes: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
+    situations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
     initialEvalDetail: TacticalEvalDetail? = null,
     onDismiss: () -> Unit,
-    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String) -> Unit
+    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit
 ) {
     val isEdit = initialEvalDetail != null
     var selectedRoleId by remember { mutableStateOf(initialEvalDetail?.eval?.roleId ?: defaultRoleId) }
+    var selectedHero by remember { mutableStateOf(initialEvalDetail?.eval?.heroName.orEmpty()) }
+    var selectedSituation by remember { mutableStateOf(initialEvalDetail?.eval?.complexSituation.orEmpty()) }
     var selectedResult by remember { mutableStateOf(initialEvalDetail?.eval?.matchResult ?: "MENANG") }
     var selectedMedal by remember { mutableStateOf(initialEvalDetail?.eval?.medal ?: "GOLD") }
     var selectedDeath by remember { mutableStateOf(initialEvalDetail?.eval?.deathCount ?: "≥ 2") }
@@ -943,6 +953,84 @@ fun TacticalLogDialog(
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
+                        }
+                    }
+                }
+
+                // Pilih Hero (Filter berdasarkan role bila ada)
+                val activeRoleObj = roles.find { it.id == selectedRoleId }
+                val heroesForRole = remember(heroes, activeRoleObj) {
+                    if (activeRoleObj == null) heroes
+                    else {
+                        val roleCode = when (activeRoleObj.name.uppercase()) {
+                            "GOLD LANE", "GOLDLANER", "MARKSMAN" -> "GOLD"
+                            "EXP LANE", "EXPLANER", "FIGHTER" -> "EXP"
+                            "MID LANE", "MIDLANER", "MAGE" -> "MID"
+                            "ROAMER", "ROAM", "TANK", "SUPPORT" -> "ROAM"
+                            "JUNGLER", "JUNGLE", "ASSASSIN" -> "JUNGLE"
+                            else -> ""
+                        }
+                        if (roleCode.isNotBlank()) {
+                            heroes.filter { it.roleLane.contains(roleCode, ignoreCase = true) }
+                        } else heroes
+                    }
+                }
+
+                if (heroesForRole.isNotEmpty()) {
+                    Text(text = "Pilih Hero Dimainkan (Opsional):", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(heroesForRole, key = { it.heroId }) { h ->
+                            val isHeroSelected = selectedHero.equals(h.heroName, ignoreCase = true)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isHeroSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.clickable {
+                                    selectedHero = if (isHeroSelected) "" else h.heroName
+                                }
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = h.heroName,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isHeroSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isHeroSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Pilih Situasi Rumit (Picker Singkat)
+                if (situations.isNotEmpty()) {
+                    Text(text = "Situasi Rumit (Opsional):", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(situations, key = { it.id }) { sit ->
+                            val isSitSelected = selectedSituation.equals(sit.title, ignoreCase = true)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSitSelected) Color(0xFFFF9100).copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.clickable {
+                                    selectedSituation = if (isSitSelected) "" else sit.title
+                                }
+                            ) {
+                                Text(
+                                    text = "⚡ ${sit.title}",
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isSitSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSitSelected) Color(0xFFFF9100) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
                         }
                     }
                 }
