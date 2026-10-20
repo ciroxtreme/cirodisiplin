@@ -5,15 +5,17 @@ import androidx.room.PrimaryKey
 
 /**
  * Entitas catatan strategi hero spesifik.
- * roleLane: GOLD, EXP, MID, ROAM, JUNGLE
+ * roleLane: comma-separated lanes misal: "GOLD,EXP"
+ * tags: comma-separated tags misal: "Tag S,Comfort,Late Game"
  */
 @Entity(tableName = "hero_playbooks")
 data class HeroPlaybook(
     @PrimaryKey
     val heroId: String,
     val heroName: String,
-    val roleLane: String, // "GOLD", "EXP", "MID", "ROAM", "JUNGLE"
-    val avatarUrl: String,
+    val roleLane: String = "EXP", // Multi-lane comma-separated (e.g. "EXP,ROAM")
+    val avatarUrl: String = "",
+    val tags: String = "",        // Multi-tag comma-separated (e.g. "Tag S,Comfort,Late Game")
     val dos: String = "",         // Catatan Wajib Dilakukan
     val donts: String = "",       // Catatan Dilarang / Blunder Keras
     val combos: String = "",      // Catatan Cara Combo Skill

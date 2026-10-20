@@ -185,6 +185,7 @@ object ExportImportHelper {
             obj.put("heroName", hp.heroName)
             obj.put("roleLane", hp.roleLane)
             obj.put("avatarUrl", hp.avatarUrl)
+            obj.put("tags", hp.tags)
             obj.put("dos", hp.dos)
             obj.put("donts", hp.donts)
             obj.put("combos", hp.combos)
@@ -440,6 +441,7 @@ object ExportImportHelper {
                     heroName = obj.optString("heroName", ""),
                     roleLane = obj.optString("roleLane", "EXP"),
                     avatarUrl = obj.optString("avatarUrl", ""),
+                    tags = obj.optString("tags", ""),
                     dos = obj.optString("dos", ""),
                     donts = obj.optString("donts", ""),
                     combos = obj.optString("combos", ""),

@@ -5,9 +5,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,20 +30,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -99,10 +104,10 @@ fun TacticalPlaybookScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            // Level 3: Detail Hero Playbook Screen (DO, DON'T, COMBO, ITEM)
+            // Level 3: Detail Hero Playbook Screen (Custom Role, Multi-Tags, DO, DON'T, COMBO, ITEM)
             selectedHero != null -> {
                 HeroDetailPlaybookScreen(
-                    hero = selectedHero!!,
+                    hero = selectedHero!,
                     onBack = { selectedHero = null },
                     onSave = { updated ->
                         onSaveHero(updated)
@@ -110,12 +115,14 @@ fun TacticalPlaybookScreen(
                     }
                 )
             }
-            // Level 2: Inside Folder Screen (Catatan Umum Lane + Grid Heroes)
+            // Level 2: Inside Folder Screen (Catatan Umum Lane + Tag Filter + Grid Heroes)
             selectedLane != null -> {
                 val currentLane = selectedLane!!
                 val currentNote = laneNotes.find { it.roleLane == currentLane.code }
                     ?: RoleLaneNote(roleLane = currentLane.code, title = currentLane.title, generalNotes = "")
-                val laneHeroes = heroes.filter { it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(currentLane.code.uppercase()) }
+                val laneHeroes = heroes.filter {
+                    it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(currentLane.code.uppercase())
+                }
 
                 LaneFolderDetailScreen(
                     lane = currentLane,
@@ -128,11 +135,12 @@ fun TacticalPlaybookScreen(
                     }
                 )
             }
-            // Level 1: Daftar 5 Folder Lane
+            // Level 1: Daftar 5 Folder Lane + Global Search Bar
             else -> {
                 LaneFoldersOverviewScreen(
                     heroes = heroes,
-                    onSelectFolder = { selectedLane = it }
+                    onSelectFolder = { selectedLane = it },
+                    onSelectHero = { selectedHero = it }
                 )
             }
         }
@@ -140,19 +148,32 @@ fun TacticalPlaybookScreen(
 }
 
 // -------------------------------------------------------------
-// LEVEL 1: FOLDER OVERVIEW
+// LEVEL 1: FOLDER OVERVIEW + GLOBAL SEARCH BAR
 // -------------------------------------------------------------
 @Composable
 private fun LaneFoldersOverviewScreen(
     heroes: List<HeroPlaybook>,
-    onSelectFolder: (LaneFolder) -> Unit
+    onSelectFolder: (LaneFolder) -> Unit,
+    onSelectHero: (HeroPlaybook) -> Unit
 ) {
+    var globalSearchQuery by remember { mutableStateOf("") }
+
+    val searchedHeroes = remember(heroes, globalSearchQuery) {
+        if (globalSearchQuery.isBlank()) emptyList()
+        else {
+            val q = globalSearchQuery.trim().lowercase()
+            heroes.filter {
+                it.heroName.lowercase().contains(q) || it.tags.lowercase().contains(q)
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
-            .verticalScroll(rememberScrollState())
     ) {
+        // Header
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 12.dp)
@@ -169,7 +190,7 @@ private fun LaneFoldersOverviewScreen(
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
-                    text = "${heroes.size} Hero Terdata",
+                    text = "${heroes.size} Hero",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -178,30 +199,114 @@ private fun LaneFoldersOverviewScreen(
             }
         }
 
-        Text(
-            text = "Pilih folder lane untuk melihat catatan umum dan taktik hero spesifik:",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 16.dp)
+        // Global Search Bar di Halaman Depan
+        OutlinedTextField(
+            value = globalSearchQuery,
+            onValueChange = { globalSearchQuery = it },
+            placeholder = { Text("Cari hero atau tag apa saja...", fontSize = 13.sp) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            trailingIcon = {
+                if (globalSearchQuery.isNotEmpty()) {
+                    IconButton(onClick = { globalSearchQuery = "" }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Hapus",
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            },
+            shape = RoundedCornerShape(14.dp),
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
+            )
         )
 
-        LaneFolder.entries.forEach { lane ->
-            val count = heroes.count { it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase()) }
-            val hasNotesCount = heroes.count { 
-                it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase()) && 
-                (it.dos.isNotBlank() || it.donts.isNotBlank() || it.combos.isNotBlank() || it.coreItems.isNotBlank())
-            }
-
-            FolderCard(
-                lane = lane,
-                heroCount = count,
-                notedCount = hasNotesCount,
-                onClick = { onSelectFolder(lane) }
+        // Jika user sedang mencari, tampilkan hasil pencarian hero secara instan
+        if (globalSearchQuery.isNotBlank()) {
+            Text(
+                text = "Hasil Pencarian (${searchedHeroes.size} Hero Ditemukan):",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 8.dp)
             )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
 
-        Spacer(modifier = Modifier.height(72.dp)) // padding for floating nav bar
+            if (searchedHeroes.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Hero atau tag '$globalSearchQuery' tidak ditemukan.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 76.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(searchedHeroes, key = { it.heroId }) { hero ->
+                        HeroGridItemCard(
+                            hero = hero,
+                            onClick = { onSelectHero(hero) }
+                        )
+                    }
+                }
+            }
+        } else {
+            // Tampilan normal: 5 Folder Lane
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = "Pilih folder lane untuk melihat catatan & hero spesifik:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 14.dp)
+                )
+
+                LaneFolder.entries.forEach { lane ->
+                    val count = heroes.count {
+                        it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase())
+                    }
+                    val hasNotesCount = heroes.count {
+                        it.roleLane.split(",").map { r -> r.trim().uppercase() }.contains(lane.code.uppercase()) &&
+                                (it.dos.isNotBlank() || it.donts.isNotBlank() || it.combos.isNotBlank() || it.coreItems.isNotBlank() || it.tags.isNotBlank())
+                    }
+
+                    FolderCard(
+                        lane = lane,
+                        heroCount = count,
+                        notedCount = hasNotesCount,
+                        onClick = { onSelectFolder(lane) }
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                Spacer(modifier = Modifier.height(76.dp))
+            }
+        }
     }
 }
 
@@ -288,7 +393,7 @@ private fun FolderCard(
 }
 
 // -------------------------------------------------------------
-// LEVEL 2: INSIDE FOLDER (CATATAN UMUM + HERO GRID)
+// LEVEL 2: INSIDE FOLDER (CATATAN UMUM + FILTER TAG FLEKSIBEL + GRID)
 // -------------------------------------------------------------
 @Composable
 private fun LaneFolderDetailScreen(
@@ -301,11 +406,28 @@ private fun LaneFolderDetailScreen(
 ) {
     var isEditingGeneralNotes by remember { mutableStateOf(false) }
     var notesText by remember(laneNote.generalNotes) { mutableStateOf(laneNote.generalNotes) }
-    var searchQuery by remember { mutableStateOf("") }
+    var selectedTagFilter by remember { mutableStateOf<String?>(null) } // null = Semua Tag
+    var localSearchQuery by remember { mutableStateOf("") }
 
-    val filteredHeroes = remember(heroes, searchQuery) {
-        if (searchQuery.isBlank()) heroes
-        else heroes.filter { it.heroName.contains(searchQuery, ignoreCase = true) }
+    // Ekstrak seluruh tag unik yang ada di hero-hero lane ini
+    val availableTags = remember(heroes) {
+        heroes.flatMap { hero ->
+            hero.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        }.distinct().sorted()
+    }
+
+    val filteredHeroes = remember(heroes, selectedTagFilter, localSearchQuery) {
+        var list = heroes
+        if (selectedTagFilter != null) {
+            list = list.filter { hero ->
+                hero.tags.split(",").map { it.trim().lowercase() }.contains(selectedTagFilter!!.lowercase())
+            }
+        }
+        if (localSearchQuery.isNotBlank()) {
+            val q = localSearchQuery.trim().lowercase()
+            list = list.filter { it.heroName.lowercase().contains(q) }
+        }
+        list
     }
 
     Column(
@@ -316,7 +438,9 @@ private fun LaneFolderDetailScreen(
         // Folder Header & Back Button
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp)
         ) {
             IconButton(onClick = onBack) {
                 Icon(
@@ -345,13 +469,13 @@ private fun LaneFolderDetailScreen(
             }
         }
 
-        // Catatan Umum Folder Lane
+        // 1. [CATATAN UMUM FOLDER]
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp)
+                .padding(bottom = 10.dp)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Row(
@@ -402,7 +526,7 @@ private fun LaneFolderDetailScreen(
                     )
                 } else {
                     Text(
-                        text = if (notesText.isNotBlank()) notesText else "Belum ada catatan umum. Tap tombol pensil di atas untuk menulis mindset lane ini.",
+                        text = if (notesText.isNotBlank()) notesText else "Belum ada catatan umum. Tap icon pensil di atas untuk menulis mindset lane ini.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (notesText.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = 4.dp)
@@ -411,58 +535,120 @@ private fun LaneFolderDetailScreen(
             }
         }
 
-        // Search Bar Hero
+        // 2. [FILTER TAG FLEKSIBEL]
+        if (availableTags.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "🏷️",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(end = 2.dp)
+                )
+                // Filter Semua
+                FilterChip(
+                    selected = selectedTagFilter == null,
+                    onClick = { selectedTagFilter = null },
+                    label = { Text("Semua (${heroes.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+
+                // Daftar Tag Unik
+                availableTags.forEach { tag ->
+                    val isSelected = selectedTagFilter.equals(tag, ignoreCase = true)
+                    val tagCount = heroes.count { it.tags.split(",").map { t -> t.trim().lowercase() }.contains(tag.lowercase()) }
+
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = {
+                            selectedTagFilter = if (isSelected) null else tag
+                        },
+                        label = { Text("$tag ($tagCount)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                        )
+                    )
+                }
+            }
+        }
+
+        // 3. [SEARCH BAR HERO DI DALAM FOLDER]
         OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Cari hero ${lane.title}...", fontSize = 13.sp) },
+            value = localSearchQuery,
+            onValueChange = { localSearchQuery = it },
+            placeholder = { Text("Cari hero ${lane.title}...", fontSize = 12.sp) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             },
             trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }) {
+                if (localSearchQuery.isNotEmpty()) {
+                    IconButton(onClick = { localSearchQuery = "" }) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Hapus",
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
             },
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(12.dp),
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .padding(bottom = 10.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface
             )
         )
 
-        // Grid Heroes
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 76.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items(filteredHeroes, key = { it.heroId }) { hero ->
-                HeroGridItemCard(
-                    hero = hero,
-                    onClick = { onSelectHero(hero) }
+        // 4. [GRID HEROES]
+        if (filteredHeroes.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 24.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Text(
+                    text = "Tidak ada hero yang sesuai filter tag / pencarian.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 76.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(filteredHeroes, key = { it.heroId }) { hero ->
+                    HeroGridItemCard(
+                        hero = hero,
+                        onClick = { onSelectHero(hero) }
+                    )
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroGridItemCard(
     hero: HeroPlaybook,
@@ -471,6 +657,9 @@ private fun HeroGridItemCard(
     val context = LocalContext.current
     val hasNotes = remember(hero) {
         hero.dos.isNotBlank() || hero.donts.isNotBlank() || hero.combos.isNotBlank() || hero.coreItems.isNotBlank()
+    }
+    val tagsList = remember(hero.tags) {
+        hero.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }
     }
 
     Card(
@@ -483,7 +672,7 @@ private fun HeroGridItemCard(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(8.dp)
+            modifier = Modifier.padding(6.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -518,7 +707,7 @@ private fun HeroGridItemCard(
                     }
                 )
 
-                // Indikator jika sudah ada catatan
+                // Indikator jika ada catatan taktis
                 if (hasNotes) {
                     Box(
                         modifier = Modifier
@@ -534,22 +723,53 @@ private fun HeroGridItemCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            // Nama Hero - wrap rapi, anti-terpotong jelek
             Text(
                 text = hero.heroName,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth()
             )
+
+            // Menampilkan badge Tag jika ada
+            if (tagsList.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.Center,
+                    maxItemsInEachRow = 2,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    tagsList.take(2).forEach { tag ->
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(1.dp)
+                        ) {
+                            Text(
+                                text = tag,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 // -------------------------------------------------------------
-// LEVEL 3: HERO DETAIL PLAYBOOK SCREEN (DO, DON'T, COMBO, ITEMS)
+// LEVEL 3: HERO DETAIL PLAYBOOK SCREEN (ROLE CUSTOM, MULTI-TAG, 4 CARDS)
 // -------------------------------------------------------------
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroDetailPlaybookScreen(
     hero: HeroPlaybook,
@@ -558,12 +778,40 @@ private fun HeroDetailPlaybookScreen(
 ) {
     val context = LocalContext.current
 
+    // State Input Taktis
     var dosText by remember(hero.dos) { mutableStateOf(hero.dos) }
     var dontsText by remember(hero.donts) { mutableStateOf(hero.donts) }
     var combosText by remember(hero.combos) { mutableStateOf(hero.combos) }
     var itemsText by remember(hero.coreItems) { mutableStateOf(hero.coreItems) }
 
-    val hasChanges = dosText != hero.dos || dontsText != hero.donts || combosText != hero.combos || itemsText != hero.coreItems
+    // State Multi-Role Lanes yang dipilih Tuan Ciro
+    var selectedLanes by remember(hero.roleLane) {
+        mutableStateOf(
+            hero.roleLane.split(",").map { it.trim().uppercase() }.filter { it.isNotBlank() }.toSet()
+        )
+    }
+
+    // State Multi-Tags fleksibel
+    var tagsList by remember(hero.tags) {
+        mutableStateOf(
+            hero.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }.toMutableList()
+        )
+    }
+    var newTagInput by remember { mutableStateOf("") }
+
+    val formattedLanes = remember(selectedLanes) {
+        if (selectedLanes.isEmpty()) "EXP" else selectedLanes.joinToString(",")
+    }
+    val formattedTags = remember(tagsList) {
+        tagsList.joinToString(",")
+    }
+
+    val hasChanges = dosText != hero.dos ||
+            dontsText != hero.donts ||
+            combosText != hero.combos ||
+            itemsText != hero.coreItems ||
+            formattedLanes != hero.roleLane ||
+            formattedTags != hero.tags
 
     Column(
         modifier = Modifier
@@ -571,10 +819,12 @@ private fun HeroDetailPlaybookScreen(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        // Header Bar
+        // Top Action Bar
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp)
         ) {
             IconButton(onClick = onBack) {
                 Icon(
@@ -592,6 +842,8 @@ private fun HeroDetailPlaybookScreen(
                 onClick = {
                     onSave(
                         hero.copy(
+                            roleLane = formattedLanes,
+                            tags = formattedTags,
                             dos = dosText,
                             donts = dontsText,
                             combos = combosText,
@@ -615,12 +867,14 @@ private fun HeroDetailPlaybookScreen(
             }
         }
 
-        // Hero Info Card
+        // Hero Header Profile Card
         Card(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
         ) {
             Row(
                 modifier = Modifier.padding(14.dp),
@@ -634,7 +888,7 @@ private fun HeroDetailPlaybookScreen(
                     contentDescription = hero.heroName,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(68.dp)
                         .clip(RoundedCornerShape(14.dp))
                 )
 
@@ -647,22 +901,219 @@ private fun HeroDetailPlaybookScreen(
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Text(
-                            text = "LANE: ${hero.roleLane}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "ID Hero: #${hero.heroId}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // BAGIAN A: PILIH ROLE/LANE MANDIRI (Multi-Select Chip)
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = "🎯 Folder Role Hero Ini (Bisa Pilih > 1)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Centang lane tempat hero ini boleh muncul di folder:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    LaneFolder.entries.forEach { lane ->
+                        val isChecked = selectedLanes.contains(lane.code)
+                        FilterChip(
+                            selected = isChecked,
+                            onClick = {
+                                val updated = selectedLanes.toMutableSet()
+                                if (isChecked) {
+                                    if (updated.size > 1) updated.remove(lane.code)
+                                } else {
+                                    updated.add(lane.code)
+                                }
+                                selectedLanes = updated
+                            },
+                            label = {
+                                Text(
+                                    text = "${lane.icon} ${lane.title}",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
                         )
                     }
                 }
             }
         }
+
+        // BAGIAN B: TAG FLEKSIBEL (Multi-Tag Bebas Diedit)
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Label,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "🏷️ Tag Hero Fleksibel",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = "Tambahkan label bebas (misal: Tag S, Comfort Pick, Late Game, Anti-CC, dll):",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+
+                // Daftar Tag Aktif
+                if (tagsList.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(bottom = 10.dp)
+                    ) {
+                        tagsList.forEachIndexed { index, tag ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                modifier = Modifier.padding(2.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Hapus Tag",
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clickable {
+                                                val updated = tagsList.toMutableList()
+                                                updated.removeAt(index)
+                                                tagsList = updated
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Input Tambah Tag Baru - Desain Rapih dan Anti-Nabrak
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = newTagInput,
+                        onValueChange = { newTagInput = it },
+                        placeholder = { Text("Tulis tag baru...", fontSize = 12.sp) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors()
+                    )
+
+                    Button(
+                        onClick = {
+                            val trimmed = newTagInput.trim()
+                            if (trimmed.isNotBlank() && !tagsList.contains(trimmed)) {
+                                val updated = tagsList.toMutableList()
+                                updated.add(trimmed)
+                                tagsList = updated
+                                newTagInput = ""
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Tambah", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                // Preset Tag Cepat (Tier S, A, B, C)
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Preset:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    listOf("Tag S", "Tag A", "Tag B", "Tag C").forEach { preset ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.clickable {
+                                if (!tagsList.contains(preset)) {
+                                    val updated = tagsList.toMutableList()
+                                    updated.add(preset)
+                                    tagsList = updated
+                                }
+                            }
+                        ) {
+                            Text(
+                                text = "+ $preset",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // BAGIAN C: 4 CARD CATATAN TAKTIS
 
         // 1. DO (Wajib Dilakukan)
         TacticInputCard(

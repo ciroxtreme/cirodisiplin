@@ -360,23 +360,24 @@ class TacticalRepository(private val dao: TacticalDao) {
 
                 val existingHero = existing[name.lowercase()]
                 if (existingHero != null) {
-                    // Perbarui roleLane & avatarUrl jika meta berubah, tapi pertahankan catatan user (dos, donts, combos, coreItems)
-                    if (existingHero.roleLane != lane || (existingHero.avatarUrl.isEmpty() && url.isNotEmpty())) {
+                    // Perbarui avatarUrl ke Fandom HD terbaru jika berbeda, pertahankan roleLane custom & catatan Tuan Ciro jika sudah pernah diatur
+                    val needAvatarUpdate = url.isNotEmpty() && existingHero.avatarUrl != url
+                    if (needAvatarUpdate) {
                         toInsertOrUpdate.add(
                             existingHero.copy(
-                                roleLane = lane,
-                                avatarUrl = if (url.isNotEmpty()) url else existingHero.avatarUrl
+                                avatarUrl = url
                             )
                         )
                     }
                 } else {
-                    // Hero baru (seperti Zhuxin, Suyou, Lukas, Zetian, Obsidia, Hirara, dll)
+                    // Hero baru
                     toInsertOrUpdate.add(
                         com.example.tactical.model.HeroPlaybook(
                             heroId = heroId,
                             heroName = name,
                             roleLane = lane,
                             avatarUrl = url,
+                            tags = "",
                             dos = "",
                             donts = "",
                             combos = "",
