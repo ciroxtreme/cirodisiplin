@@ -157,6 +157,8 @@ object ExportImportHelper {
             obj.put("id", e.id)
             obj.put("roleId", e.roleId)
             obj.put("matchNumber", e.matchNumber)
+            obj.put("heroName", e.heroName)
+            obj.put("complexSituation", e.complexSituation)
             obj.put("gameName", e.gameName)
             obj.put("timestamp", e.timestamp)
             obj.put("matchResult", e.matchResult)

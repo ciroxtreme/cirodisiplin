@@ -204,6 +204,9 @@ class GameRepository(
         val tacPrinciples = tacticalDao.getAllPrinciples()
         val tacEvals = tacticalDao.getAllMatchEvals()
         val tacEvalItems = tacticalDao.getAllEvalItems()
+        val heroPlaybooks = tacticalDao.getAllHeroPlaybooks()
+        val roleLaneNotes = tacticalDao.getAllRoleLaneNotes()
+        val situations = tacticalDao.getAllSituations()
         return ExportImportHelper.exportToJson(
             gameGroups = games,
             ruleItems = rules,
@@ -213,7 +216,10 @@ class GameRepository(
             tacticalRoles = tacRoles,
             tacticalPrinciples = tacPrinciples,
             tacticalMatchEvals = tacEvals,
-            tacticalEvalItems = tacEvalItems
+            tacticalEvalItems = tacEvalItems,
+            heroPlaybooks = heroPlaybooks,
+            roleLaneNotes = roleLaneNotes,
+            tacticalSituations = situations
         )
     }
 
