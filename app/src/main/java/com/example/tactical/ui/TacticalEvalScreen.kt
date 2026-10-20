@@ -34,7 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TrendingDown
@@ -823,7 +823,7 @@ fun TacticalLogDialog(
     var kdaInsight by remember { mutableStateOf<String?>(null) }
 
     // Set item yang sedang di-expand penjelasannya
-    val expandedPrincipleIds = remember { mutableStateSetOf<Long>() }
+    val expandedPrincipleMap = remember { mutableStateMapOf<Long, Boolean>() }
 
     val rolePrinciples = remember(principles, selectedRoleId) {
         principles.filter { it.roleId == selectedRoleId && !it.isDeleted }
@@ -1068,7 +1068,7 @@ fun TacticalLogDialog(
                         rolePrinciples.forEach { item ->
                             val isDone = checkStates[item.id] ?: true
                             val hasDesc = !item.description.isNullOrBlank()
-                            val isItemExpanded = expandedPrincipleIds.contains(item.id)
+                            val isItemExpanded = expandedPrincipleMap[item.id] == true
 
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
@@ -1100,8 +1100,7 @@ fun TacticalLogDialog(
                                             if (hasDesc) {
                                                 IconButton(
                                                     onClick = {
-                                                        if (isItemExpanded) expandedPrincipleIds.remove(item.id)
-                                                        else expandedPrincipleIds.add(item.id)
+                                                        expandedPrincipleMap[item.id] = !isItemExpanded
                                                     },
                                                     modifier = Modifier.size(24.dp)
                                                 ) {
@@ -1176,5 +1175,4 @@ fun TacticalLogDialog(
             }
         }
     )
-}
 }
