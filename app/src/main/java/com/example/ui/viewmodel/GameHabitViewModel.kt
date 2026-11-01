@@ -1071,6 +1071,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                         } catch (_: Exception) {}
                     }
                     val msg = if (overwrite) "Data & pengaturan berhasil digantikan dari backup!" else "Data backup berhasil digabungkan!"
+                    // Pastikan hero baru di assets (seperti Esmeralda) tetap di-seed jika backup lama belum memilikinya
+                    tacticalRepository.seedHeroPlaybooksIfEmpty(getApplication())
                     showToast(msg)
                     onResult(true, msg)
                 } else {
