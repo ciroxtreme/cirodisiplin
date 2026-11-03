@@ -423,7 +423,7 @@ private fun LaneFolderDetailScreen(
     onSaveLaneNote: (String) -> Unit
 ) {
     var isEditingGeneralNotes by remember { mutableStateOf(false) }
-    var isNotesVisible by remember { mutableStateOf(true) }
+    var isNotesVisible by remember { mutableStateOf(false) } // Default tersembunyi / collapse sesuai permintaan Tuan Ciro
     var notesText by remember(laneNote.generalNotes) { mutableStateOf(laneNote.generalNotes) }
     var selectedTagFilter by remember { mutableStateOf<String?>(null) } // null = Semua Tag
     var localSearchQuery by remember { mutableStateOf("") }
@@ -500,6 +500,11 @@ private fun LaneFolderDetailScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp)
+                .clickable {
+                    if (!isEditingGeneralNotes) {
+                        isNotesVisible = !isNotesVisible
+                    }
+                }
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Row(
