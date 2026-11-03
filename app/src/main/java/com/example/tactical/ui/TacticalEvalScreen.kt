@@ -785,7 +785,7 @@ fun TacticalLogDialog(
     situations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
     initialEvalDetail: TacticalEvalDetail? = null,
     onDismiss: () -> Unit,
-    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit
+    onSave: (roleId: Long, gameName: String, evalMap: Map<Long, Int>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit
 ) {
     val isEdit = initialEvalDetail != null
     var selectedRoleId by remember { mutableStateOf(initialEvalDetail?.eval?.roleId ?: defaultRoleId) }
