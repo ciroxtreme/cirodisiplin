@@ -1517,8 +1517,7 @@ private fun HeroDetailPlaybookScreen(
                         reflectedStrongHeroes.forEach { rHero ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFF00E676).copy(alpha = 0.10f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF00E676).copy(alpha = 0.5f))
+                                color = Color(0xFF00E676).copy(alpha = 0.15f)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1538,13 +1537,6 @@ private fun HeroDetailPlaybookScreen(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        "⚡auto",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF00B0FF)
                                     )
                                 }
                             }
@@ -1654,8 +1646,7 @@ private fun HeroDetailPlaybookScreen(
                         reflectedWeakHeroes.forEach { rHero ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFFFF5252).copy(alpha = 0.10f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF5252).copy(alpha = 0.5f))
+                                color = Color(0xFFFF5252).copy(alpha = 0.15f)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1675,13 +1666,6 @@ private fun HeroDetailPlaybookScreen(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        "⚡auto",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFFFFB300)
                                     )
                                 }
                             }
