@@ -93,7 +93,8 @@ data class TacticalEvalItem(
     val id: Long = 0,
     val evalId: Long,
     val principleId: Long,
-    val isDone: Boolean // true = ✅ Aman/Dilakukan, false = ❎ Gagal/Blunder
+    val isDone: Boolean = true, // Legacy compatibility: true jika status == 1
+    val status: Int = 1 // 1 = ✅ Aman/Dilakukan, 0 = ❎ Gagal/Blunder, 2 = ➖ N/A (Abaikan/Tidak Berlaku)
 )
 
 /**

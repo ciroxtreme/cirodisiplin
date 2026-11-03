@@ -896,12 +896,12 @@ private fun HeroDetailPlaybookScreen(
     val heroWins = heroMatches.count { it.eval.matchResult.equals("MENANG", ignoreCase = true) }
     val heroWinRate = if (totalHeroMatches > 0) (heroWins.toFloat() / totalHeroMatches) * 100f else 0f
 
-    // Hitung frekuensi blunder (prinsip gagal)
+    // Hitung frekuensi blunder (hanya status == 0 / blunder nyata)
     val blunderCounts = remember(heroMatches) {
         val map = mutableMapOf<String, Int>()
         heroMatches.forEach { detail ->
             detail.items.forEach { item ->
-                if (!item.item.isDone) {
+                if (item.item.status == 0) {
                     map[item.principleText] = (map[item.principleText] ?: 0) + 1
                 }
             }

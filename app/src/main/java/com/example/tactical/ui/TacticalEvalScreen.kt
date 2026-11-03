@@ -102,8 +102,8 @@ fun TacticalEvalScreen(
     onSelectRole: (Long?) -> Unit,
     heroes: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
     situations: List<com.example.tactical.model.TacticalSituation> = emptyList(),
-    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
-    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Boolean>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
+    onSaveEval: (roleId: Long, gameName: String, evalMap: Map<Long, Int>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
+    onUpdateEval: (evalId: Long, roleId: Long, gameName: String, evalMap: Map<Long, Int>, matchResult: String, medal: String, deathCount: String, notes: String, heroName: String, complexSituation: String) -> Unit,
     onDeleteEval: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -422,8 +422,9 @@ fun TacticalEvalCard(
         sdf.format(Date(detail.eval.timestamp))
     }
 
-    val failCount = detail.items.count { !it.item.isDone }
-    val passCount = detail.items.count { it.item.isDone }
+    val failCount = detail.items.count { it.item.status == 0 }
+    val passCount = detail.items.count { it.item.status == 1 }
+    val naCount = detail.items.count { it.item.status == 2 }
 
     Card(
         modifier = Modifier
@@ -653,17 +654,28 @@ fun TacticalEvalCard(
                                 verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val statusIcon = when (itemWithPrinciple.item.status) {
+                                    1 -> "✅"
+                                    0 -> "❎"
+                                    else -> "➖"
+                                }
+                                val statusColor = when (itemWithPrinciple.item.status) {
+                                    1 -> MaterialTheme.colorScheme.onSurface
+                                    0 -> SkippedRed
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                }
+                                val isBlunder = (itemWithPrinciple.item.status == 0)
+
                                 Text(
-                                    text = if (itemWithPrinciple.item.isDone) "✅" else "❎",
+                                    text = statusIcon,
                                     fontSize = 13.sp,
                                     modifier = Modifier.padding(top = 1.dp)
                                 )
                                 Text(
-                                    text = itemWithPrinciple.principleText,
+                                    text = if (itemWithPrinciple.item.status == 2) "${itemWithPrinciple.principleText} (N/A)" else itemWithPrinciple.principleText,
                                     fontSize = 12.sp,
-                                    color = if (itemWithPrinciple.item.isDone) MaterialTheme.colorScheme.onSurface
-                                    else SkippedRed,
-                                    fontWeight = if (!itemWithPrinciple.item.isDone) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = statusColor,
+                                    fontWeight = if (isBlunder) FontWeight.SemiBold else FontWeight.Normal,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -797,14 +809,14 @@ fun TacticalLogDialog(
         principles.filter { it.roleId == selectedRoleId && !it.isDeleted }
     }
 
-    // Map: PrincipleId -> Boolean (true = Aman ✅, false = Gagal ❎)
+    // Map: PrincipleId -> Status (1 = Aman ✅, 0 = Gagal/Blunder ❎, 2 = N/A Abaikan ➖)
     val checkStates = remember(rolePrinciples, initialEvalDetail) {
-        mutableStateMapOf<Long, Boolean>().apply {
+        mutableStateMapOf<Long, Int>().apply {
             if (initialEvalDetail != null) {
-                val existingMap = initialEvalDetail.items.associate { it.item.principleId to it.item.isDone }
-                rolePrinciples.forEach { put(it.id, existingMap[it.id] ?: true) }
+                val existingMap = initialEvalDetail.items.associate { it.item.principleId to it.item.status }
+                rolePrinciples.forEach { put(it.id, existingMap[it.id] ?: 1) }
             } else {
-                rolePrinciples.forEach { put(it.id, true) }
+                rolePrinciples.forEach { put(it.id, 1) }
             }
         }
     }
@@ -1116,7 +1128,7 @@ fun TacticalLogDialog(
                 Divider()
 
                 Text(
-                    text = "Ceklist Ingatan Singkat (Tap untuk ubah ✅ / ❎):",
+                    text = "Ceklist Ingatan Singkat (Tap untuk ubah ✅ Aman / ❎ Blunder / ➖ N/A):",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1131,16 +1143,41 @@ fun TacticalLogDialog(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         rolePrinciples.forEach { item ->
-                            val isDone = checkStates[item.id] ?: true
+                            val currentStatus = checkStates[item.id] ?: 1 // 1 = Done, 0 = Blunder, 2 = N/A
                             val hasDesc = !item.description.isNullOrBlank()
                             val isItemExpanded = expandedPrincipleMap[item.id] == true
 
+                            // Siklus 3 Status: 1 (Done) -> 0 (Blunder) -> 2 (N/A) -> 1 (Done)
+                            val nextStatus = when (currentStatus) {
+                                1 -> 0
+                                0 -> 2
+                                else -> 1
+                            }
+
+                            val cardBgColor = when (currentStatus) {
+                                1 -> DoneGreen.copy(alpha = 0.1f)
+                                0 -> SkippedRed.copy(alpha = 0.12f)
+                                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            }
+
+                            val statusLabel = when (currentStatus) {
+                                1 -> "✅ Aman"
+                                0 -> "❎ Gagal"
+                                else -> "➖ N/A (Abaikan)"
+                            }
+
+                            val statusColor = when (currentStatus) {
+                                1 -> DoneGreen
+                                0 -> SkippedRed
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            }
+
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = if (isDone) DoneGreen.copy(alpha = 0.1f) else SkippedRed.copy(alpha = 0.12f),
+                                color = cardBgColor,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { checkStates[item.id] = !isDone }
+                                    .clickable { checkStates[item.id] = nextStatus }
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Row(
@@ -1157,7 +1194,7 @@ fun TacticalLogDialog(
                                                 text = item.text,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Medium,
-                                                color = MaterialTheme.colorScheme.onSurface,
+                                                color = if (currentStatus == 2) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.weight(1f, fill = false)
                                             )
 
@@ -1181,10 +1218,10 @@ fun TacticalLogDialog(
 
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = if (isDone) "✅ Aman" else "❎ Gagal",
-                                            fontSize = 13.sp,
+                                            text = statusLabel,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isDone) DoneGreen else SkippedRed
+                                            color = statusColor
                                         )
                                     }
 

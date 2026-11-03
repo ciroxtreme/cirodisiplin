@@ -223,7 +223,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     fun logTacticalEvaluation(
         roleId: Long,
         gameName: String,
-        evalMap: Map<Long, Boolean>,
+        evalMap: Map<Long, Int>,
         matchResult: String = "MENANG",
         medal: String = "GOLD",
         deathCount: String = "≥ 2",
@@ -251,7 +251,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         evalId: Long,
         roleId: Long,
         gameName: String,
-        evalMap: Map<Long, Boolean>,
+        evalMap: Map<Long, Int>,
         matchResult: String,
         medal: String,
         deathCount: String,

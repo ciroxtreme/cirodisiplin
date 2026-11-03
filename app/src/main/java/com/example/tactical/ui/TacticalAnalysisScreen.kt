@@ -103,7 +103,7 @@ fun TacticalAnalysisScreen(
             var totalBlunders = 0
 
             evals.forEach { ev ->
-                val fails = ev.items.count { !it.item.isDone }
+                val fails = ev.items.count { it.item.status == 0 } // Hanya hitung status 0 (blunder), abaikan status 2 (N/A)
                 if (fails > 0) {
                     blunderMatches++
                     totalBlunders += fails

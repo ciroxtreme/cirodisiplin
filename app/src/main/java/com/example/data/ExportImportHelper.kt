@@ -176,6 +176,7 @@ object ExportImportHelper {
             obj.put("evalId", ei.evalId)
             obj.put("principleId", ei.principleId)
             obj.put("isDone", ei.isDone)
+            obj.put("status", ei.status)
             evalItemsArr.put(obj)
         }
         root.put("tacticalEvalItems", evalItemsArr)
@@ -450,7 +451,8 @@ object ExportImportHelper {
                     id = obj.optLong("id", 0L),
                     evalId = obj.getLong("evalId"),
                     principleId = obj.getLong("principleId"),
-                    isDone = obj.getBoolean("isDone")
+                    isDone = obj.optBoolean("isDone", true),
+                    status = obj.optInt("status", if (obj.optBoolean("isDone", true)) 1 else 0)
                 )
             )
         }

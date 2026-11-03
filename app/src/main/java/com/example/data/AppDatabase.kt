@@ -30,7 +30,7 @@ import com.example.tactical.model.TacticalRole
         com.example.tactical.model.RoleLaneNote::class,
         com.example.tactical.model.TacticalSituation::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -143,6 +143,17 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Tambah kolom status (1 = Done, 0 = Blunder, 2 = N/A) ke tactical_eval_items
+                try {
+                    db.execSQL("ALTER TABLE `tactical_eval_items` ADD COLUMN `status` INTEGER NOT NULL DEFAULT 1")
+                    // Sinkronisasi data lama: jika isDone == 0 maka status = 0
+                    db.execSQL("UPDATE `tactical_eval_items` SET `status` = 0 WHERE `isDone` = 0")
+                } catch (e: Exception) { e.printStackTrace() }
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -150,7 +161,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "game_check_db"
                 )
-                    .addMigrations(MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

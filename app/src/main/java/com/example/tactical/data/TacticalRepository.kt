@@ -56,7 +56,7 @@ class TacticalRepository(private val dao: TacticalDao) {
     suspend fun logMatchEvaluation(
         roleId: Long,
         gameName: String = "Mobile Legends",
-        evalMap: Map<Long, Boolean>, // principleId -> isDone (true = ✅, false = ❎)
+        evalMap: Map<Long, Int>, // principleId -> status (1 = ✅ Done, 0 = ❎ Blunder, 2 = ➖ N/A)
         matchResult: String = "MENANG",
         medal: String = "GOLD",
         deathCount: String = "≥ 2",
@@ -78,11 +78,12 @@ class TacticalRepository(private val dao: TacticalDao) {
             notes = notes
         )
         val evalId = dao.insertMatchEval(eval)
-        val items = evalMap.map { (principleId, isDone) ->
+        val items = evalMap.map { (principleId, statusVal) ->
             TacticalEvalItem(
                 evalId = evalId,
                 principleId = principleId,
-                isDone = isDone
+                isDone = (statusVal == 1),
+                status = statusVal
             )
         }
         dao.insertEvalItems(items)
@@ -93,7 +94,7 @@ class TacticalRepository(private val dao: TacticalDao) {
         evalId: Long,
         roleId: Long,
         gameName: String = "Mobile Legends",
-        evalMap: Map<Long, Boolean>,
+        evalMap: Map<Long, Int>,
         matchResult: String,
         medal: String,
         deathCount: String,
@@ -116,11 +117,12 @@ class TacticalRepository(private val dao: TacticalDao) {
 
         // Update checklist items: hapus item lama dari eval ini lalu insert ulang status yang baru
         dao.deleteEvalItemsForEval(evalId)
-        val items = evalMap.map { (principleId, isDone) ->
+        val items = evalMap.map { (principleId, statusVal) ->
             TacticalEvalItem(
                 evalId = evalId,
                 principleId = principleId,
-                isDone = isDone
+                isDone = (statusVal == 1),
+                status = statusVal
             )
         }
         dao.insertEvalItems(items)
@@ -171,9 +173,9 @@ class TacticalRepository(private val dao: TacticalDao) {
             val itemsByPrinciple = items.groupBy { it.principleId }
 
             principles.map { p ->
-                val testedItems = itemsByPrinciple[p.id] ?: emptyList()
-                val fails = testedItems.count { !it.isDone }
-                val passes = testedItems.count { it.isDone }
+                val testedItems = (itemsByPrinciple[p.id] ?: emptyList()).filter { it.status != 2 } // Abaikan item dengan status N/A (2)
+                val fails = testedItems.count { it.status == 0 }
+                val passes = testedItems.count { it.status == 1 }
                 val total = testedItems.size
                 val failRate = if (total > 0) (fails.toFloat() / total) * 100f else 0f
 
@@ -231,7 +233,7 @@ class TacticalRepository(private val dao: TacticalDao) {
 
             filteredEvals.forEach { eval ->
                 val evalItems = itemsByEvalId[eval.id] ?: emptyList()
-                val failCount = evalItems.count { !it.isDone }
+                val failCount = evalItems.count { it.status == 0 } // Hanya hitung blunder nyata (status == 0)
                 val isWin = eval.matchResult == "MENANG"
 
                 when (eval.medal) {
