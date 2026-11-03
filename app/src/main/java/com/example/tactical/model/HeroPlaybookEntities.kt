@@ -31,6 +31,7 @@ data class HeroPlaybook(
     val durability: Int = 5,      // Nilai Durability / Daya Tahan (1 - 10)
     val offense: Int = 5,         // Nilai Daya Serang / Offense (1 - 10)
     val crowdControl: Int = 5,    // Nilai Efek Crowd Control (1 - 10)
+    val isPinned: Boolean = false,// Disematkan di paling atas daftar hero (semua role)
     val updatedAt: Long = System.currentTimeMillis()
 )
 

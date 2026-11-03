@@ -446,7 +446,8 @@ private fun LaneFolderDetailScreen(
             val q = localSearchQuery.trim().lowercase()
             list = list.filter { it.heroName.lowercase().contains(q) }
         }
-        list
+        // Urutkan hero: yang disematkan (isPinned = true) SELALU tampil di posisi paling atas!
+        list.sortedWith(compareByDescending<HeroPlaybook> { it.isPinned }.thenBy { it.heroName.lowercase() })
     }
 
     Column(
@@ -765,6 +766,23 @@ private fun HeroGridItemCard(
                     }
                 )
 
+                // Badge Sematkan (Pin) di sudut kiri atas avatar
+                if (hero.isPinned) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(4.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f))
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "📌",
+                            fontSize = 9.sp
+                        )
+                    }
+                }
+
                 // Indikator jika ada catatan taktis
                 if (hasNotes) {
                     Box(
@@ -860,6 +878,9 @@ private fun HeroDetailPlaybookScreen(
     var offenseVal by remember(hero.offense) { mutableStateOf(hero.offense.coerceIn(1, 10)) }
     var ccVal by remember(hero.crowdControl) { mutableStateOf(hero.crowdControl.coerceIn(1, 10)) }
 
+    // Status Sematkan Hero di Paling Atas (Pin)
+    var isPinnedVal by remember(hero.isPinned) { mutableStateOf(hero.isPinned) }
+
     var showStrongHeroPicker by remember { mutableStateOf(false) }
     var showWeakHeroPicker by remember { mutableStateOf(false) }
 
@@ -946,7 +967,8 @@ private fun HeroDetailPlaybookScreen(
             weakNotesText != hero.weakAgainstNotes ||
             durabilityVal != hero.durability ||
             offenseVal != hero.offense ||
-            ccVal != hero.crowdControl
+            ccVal != hero.crowdControl ||
+            isPinnedVal != hero.isPinned
 
     Column(
         modifier = Modifier
@@ -989,7 +1011,8 @@ private fun HeroDetailPlaybookScreen(
                             coreItems = itemsText,
                             durability = durabilityVal,
                             offense = offenseVal,
-                            crowdControl = ccVal
+                            crowdControl = ccVal,
+                            isPinned = isPinnedVal
                         )
                     )
                 },
@@ -1037,12 +1060,38 @@ private fun HeroDetailPlaybookScreen(
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = hero.heroName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = hero.heroName,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        // Tombol Toggle Sematkan Hero (Pin)
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isPinnedVal) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.clickable { isPinnedVal = !isPinnedVal }
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = if (isPinnedVal) "📌 Disematkan" else "📌 Sematkan",
+                                    fontSize = 10.sp,
+                                    fontWeight = if (isPinnedVal) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isPinnedVal) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "ID Hero: #${hero.heroId}",

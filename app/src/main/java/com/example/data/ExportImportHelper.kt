@@ -200,6 +200,7 @@ object ExportImportHelper {
             obj.put("durability", hp.durability)
             obj.put("offense", hp.offense)
             obj.put("crowdControl", hp.crowdControl)
+            obj.put("isPinned", hp.isPinned)
             obj.put("updatedAt", hp.updatedAt)
             playbooksArr.put(obj)
         }
@@ -477,6 +478,7 @@ object ExportImportHelper {
                     durability = obj.optInt("durability", 5),
                     offense = obj.optInt("offense", 5),
                     crowdControl = obj.optInt("crowdControl", 5),
+                    isPinned = obj.optBoolean("isPinned", false),
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
