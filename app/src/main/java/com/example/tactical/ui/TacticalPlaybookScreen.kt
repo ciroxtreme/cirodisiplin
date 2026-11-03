@@ -873,6 +873,25 @@ private fun HeroDetailPlaybookScreen(
     }
     var weakNotesText by remember(hero.weakAgainstNotes) { mutableStateOf(hero.weakAgainstNotes) }
 
+    // Auto-Reflect (Opsi B): Mendeteksi hero lain yang mencatat hero ini
+    // 1. Hero lain yang menyatakan mereka LEMAH lawan hero ini -> otomatis jadi KUAT LAWAN bagi hero ini
+    val reflectedStrongHeroes = remember(allHeroes, hero.heroName, strongList) {
+        allHeroes.filter { other ->
+            !other.heroName.equals(hero.heroName, ignoreCase = true) &&
+            other.weakAgainst.split(",").any { it.trim().equals(hero.heroName, ignoreCase = true) } &&
+            !strongList.any { it.equals(other.heroName, ignoreCase = true) }
+        }
+    }
+
+    // 2. Hero lain yang menyatakan mereka KUAT lawan hero ini -> otomatis jadi LEMAH LAWAN bagi hero ini
+    val reflectedWeakHeroes = remember(allHeroes, hero.heroName, weakList) {
+        allHeroes.filter { other ->
+            !other.heroName.equals(hero.heroName, ignoreCase = true) &&
+            other.strongAgainst.split(",").any { it.trim().equals(hero.heroName, ignoreCase = true) } &&
+            !weakList.any { it.equals(other.heroName, ignoreCase = true) }
+        }
+    }
+
     // Atribut Bar Hero (Durability, Offense, CC) - Level 1 s.d. 10
     var durabilityVal by remember(hero.durability) { mutableStateOf(hero.durability.coerceIn(1, 10)) }
     var offenseVal by remember(hero.offense) { mutableStateOf(hero.offense.coerceIn(1, 10)) }
@@ -1450,12 +1469,14 @@ private fun HeroDetailPlaybookScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                if (strongList.isNotEmpty()) {
+                val hasAnyStrong = strongList.isNotEmpty() || reflectedStrongHeroes.isNotEmpty()
+                if (hasAnyStrong) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
+                        // Hero yang di-input manual di hero ini
                         strongList.forEachIndexed { idx, hName ->
                             val matchedHero = allHeroes.find { it.heroName.equals(hName, ignoreCase = true) }
                             Surface(
@@ -1487,6 +1508,43 @@ private fun HeroDetailPlaybookScreen(
                                                 updated.removeAt(idx)
                                                 strongList = updated
                                             }
+                                    )
+                                }
+                            }
+                        }
+
+                        // Hero yang otomatis terdeteksi (Reflected dari Lemah Lawan hero lain)
+                        reflectedStrongHeroes.forEach { rHero ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF00E676).copy(alpha = 0.10f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF00E676).copy(alpha = 0.5f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    if (rHero.avatarUrl.isNotBlank()) {
+                                        SubcomposeAsyncImage(
+                                            model = ImageRequest.Builder(context).data(rHero.avatarUrl).crossfade(true).build(),
+                                            contentDescription = rHero.heroName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(20.dp).clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        rHero.heroName,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        "⚡auto",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF00B0FF)
                                     )
                                 }
                             }
@@ -1548,12 +1606,14 @@ private fun HeroDetailPlaybookScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                if (weakList.isNotEmpty()) {
+                val hasAnyWeak = weakList.isNotEmpty() || reflectedWeakHeroes.isNotEmpty()
+                if (hasAnyWeak) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
+                        // Hero yang di-input manual di hero ini
                         weakList.forEachIndexed { idx, hName ->
                             val matchedHero = allHeroes.find { it.heroName.equals(hName, ignoreCase = true) }
                             Surface(
@@ -1585,6 +1645,43 @@ private fun HeroDetailPlaybookScreen(
                                                 updated.removeAt(idx)
                                                 weakList = updated
                                             }
+                                    )
+                                }
+                            }
+                        }
+
+                        // Hero yang otomatis terdeteksi (Reflected dari Kuat Lawan hero lain)
+                        reflectedWeakHeroes.forEach { rHero ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFFFF5252).copy(alpha = 0.10f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF5252).copy(alpha = 0.5f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    if (rHero.avatarUrl.isNotBlank()) {
+                                        SubcomposeAsyncImage(
+                                            model = ImageRequest.Builder(context).data(rHero.avatarUrl).crossfade(true).build(),
+                                            contentDescription = rHero.heroName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(20.dp).clip(CircleShape)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        rHero.heroName,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        "⚡auto",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFFFB300)
                                     )
                                 }
                             }
