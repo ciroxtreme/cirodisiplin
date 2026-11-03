@@ -117,6 +117,7 @@ fun MatchItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -135,7 +136,7 @@ fun MatchItemCard(
                         )
                     }
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -144,7 +145,10 @@ fun MatchItemCard(
                                 text = game?.name ?: "Game Dihapus",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurface
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Box(
                                 modifier = Modifier
@@ -167,6 +171,8 @@ fun MatchItemCard(
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(6.dp))
 
                 // Match Result Badge (Optional)
                 Row(verticalAlignment = Alignment.CenterVertically) {
