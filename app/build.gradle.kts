@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.gamecheck.qznvx"
     minSdk = 24
     targetSdk = 36
-    versionCode = 20
-    versionName = "2.5.4"
+    versionCode = 21
+    versionName = "2.5.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

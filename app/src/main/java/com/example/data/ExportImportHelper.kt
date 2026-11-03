@@ -197,6 +197,9 @@ object ExportImportHelper {
             obj.put("donts", hp.donts)
             obj.put("combos", hp.combos)
             obj.put("coreItems", hp.coreItems)
+            obj.put("durability", hp.durability)
+            obj.put("offense", hp.offense)
+            obj.put("crowdControl", hp.crowdControl)
             obj.put("updatedAt", hp.updatedAt)
             playbooksArr.put(obj)
         }
@@ -471,6 +474,9 @@ object ExportImportHelper {
                     donts = obj.optString("donts", ""),
                     combos = obj.optString("combos", ""),
                     coreItems = obj.optString("coreItems", ""),
+                    durability = obj.optInt("durability", 5),
+                    offense = obj.optInt("offense", 5),
+                    crowdControl = obj.optInt("crowdControl", 5),
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )

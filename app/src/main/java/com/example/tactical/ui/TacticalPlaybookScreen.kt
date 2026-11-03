@@ -849,6 +849,11 @@ private fun HeroDetailPlaybookScreen(
     }
     var weakNotesText by remember(hero.weakAgainstNotes) { mutableStateOf(hero.weakAgainstNotes) }
 
+    // Atribut Bar Hero (Durability, Offense, CC) - Level 1 s.d. 10
+    var durabilityVal by remember(hero.durability) { mutableStateOf(hero.durability.coerceIn(1, 10)) }
+    var offenseVal by remember(hero.offense) { mutableStateOf(hero.offense.coerceIn(1, 10)) }
+    var ccVal by remember(hero.crowdControl) { mutableStateOf(hero.crowdControl.coerceIn(1, 10)) }
+
     var showStrongHeroPicker by remember { mutableStateOf(false) }
     var showWeakHeroPicker by remember { mutableStateOf(false) }
 
@@ -932,7 +937,10 @@ private fun HeroDetailPlaybookScreen(
             formattedStrong != hero.strongAgainst ||
             strongNotesText != hero.strongAgainstNotes ||
             formattedWeak != hero.weakAgainst ||
-            weakNotesText != hero.weakAgainstNotes
+            weakNotesText != hero.weakAgainstNotes ||
+            durabilityVal != hero.durability ||
+            offenseVal != hero.offense ||
+            ccVal != hero.crowdControl
 
     Column(
         modifier = Modifier
@@ -972,7 +980,10 @@ private fun HeroDetailPlaybookScreen(
                             dos = dosText,
                             donts = dontsText,
                             combos = combosText,
-                            coreItems = itemsText
+                            coreItems = itemsText,
+                            durability = durabilityVal,
+                            offense = offenseVal,
+                            crowdControl = ccVal
                         )
                     )
                 },
@@ -1019,18 +1030,42 @@ private fun HeroDetailPlaybookScreen(
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = hero.heroName,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "ID Hero: #${hero.heroId}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // MLBB Style Attribute Bars (Durability, Daya Serang, Crowd Control)
+                    MlbbAttributeBarRow(
+                        label = "Durability",
+                        value = durabilityVal,
+                        onDecrement = { if (durabilityVal > 1) durabilityVal-- },
+                        onIncrement = { if (durabilityVal < 10) durabilityVal++ }
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    MlbbAttributeBarRow(
+                        label = "Daya Serang",
+                        value = offenseVal,
+                        onDecrement = { if (offenseVal > 1) offenseVal-- },
+                        onIncrement = { if (offenseVal < 10) offenseVal++ }
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    MlbbAttributeBarRow(
+                        label = "Efek Crowd Control",
+                        value = ccVal,
+                        onDecrement = { if (ccVal > 1) ccVal-- },
+                        onIncrement = { if (ccVal < 10) ccVal++ }
                     )
                 }
             }
@@ -1859,6 +1894,95 @@ private fun TacticInputCard(
                     focusedBorderColor = accentColor,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 )
+            )
+        }
+    }
+}
+
+/**
+ * Bar Atribut MLBB Interaktif (Durability, Daya Serang, Efek Crowd Control)
+ * Sesuai foto referensi Tuan Ciro (Cyan-Blue Bar dengan tombol - dan +)
+ */
+@Composable
+private fun MlbbAttributeBarRow(
+    label: String,
+    value: Int, // 1 s.d. 10
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val progress = (value.toFloat() / 10f).coerceIn(0.1f, 1.0f)
+    val barColor = Color(0xFF00B0FF) // Cyan-Blue khas bar MLBB
+    val trackColor = Color(0xFF37474F).copy(alpha = 0.5f) // Gelap transparan
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Kontrol level angka dan tombol plus/minus
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clickable(enabled = value > 1, onClick = onDecrement)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("-", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(5.dp))
+
+                Text(
+                    text = "$value/10",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = barColor
+                )
+
+                Spacer(modifier = Modifier.width(5.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clickable(enabled = value < 10, onClick = onIncrement)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("+", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        // Progress Bar Horizontal Khas MLBB
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(trackColor)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = progress)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(barColor)
             )
         }
     }

@@ -28,6 +28,9 @@ data class HeroPlaybook(
     val donts: String = "",       // Catatan Dilarang / Blunder Keras
     val combos: String = "",      // Catatan Cara Combo Skill
     val coreItems: String = "",   // Catatan Item Wajib & Counter
+    val durability: Int = 5,      // Nilai Durability / Daya Tahan (1 - 10)
+    val offense: Int = 5,         // Nilai Daya Serang / Offense (1 - 10)
+    val crowdControl: Int = 5,    // Nilai Efek Crowd Control (1 - 10)
     val updatedAt: Long = System.currentTimeMillis()
 )
 
