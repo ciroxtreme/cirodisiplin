@@ -3,11 +3,8 @@
     android:height="24dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
-    <group
-        android:translateX="-39.578"
-        android:translateY="-1264.5">
-        <path
-            android:fillColor="#C08A3E"
-            android:pathData="M113.575,1329.5a9,9,0,0,1-9,9H99.849c2.492-1.62,5.82-4.58,6.227-9v-8.99H92.138l21.437-21v29.99Zm-7.615-38.85-8.881,8.86h-19.5s-1.357-3.7,7.741-9h19.254A9.014,9.014,0,0,1,105.96,1290.65ZM72,1338.08l8.577-8.58h21s1.358,3.7-7.74,9H74.582A8.806,8.806,0,0,1,72,1338.08Zm1.079-38.57v9H85.412L65.585,1328v-28.49a9,9,0,0,1,9-9H79.31C76.819,1292.13,73.491,1295.09,73.083,1299.51Z" />
-    </group>
+    <!-- MLBB Roaming Icon: Stylized Geometric Z -->
+    <path
+        android:fillColor="#E5A93C"
+        android:pathData="M12,12 L88,12 L88,28 L38,28 L88,72 L88,88 L12,88 L12,72 L62,72 L12,28 Z" />
 </vector>
