@@ -70,6 +70,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.example.gamecheck.R
 import com.example.tactical.model.PrincipleFailureStat
 import com.example.tactical.model.TacticalEvalDetail
 import com.example.tactical.model.TacticalPrinciple
@@ -365,6 +372,7 @@ fun TacticalEvalScreen(
                 items(displayedEvals, key = { it.eval.id }) { item ->
                     TacticalEvalCard(
                         detail = item,
+                        heroes = heroes,
                         onEdit = { editingEvalDetail = item },
                         onDelete = { onDeleteEval(item.eval.id) }
                     )
@@ -408,9 +416,11 @@ fun TacticalEvalScreen(
 @Composable
 fun TacticalEvalCard(
     detail: TacticalEvalDetail,
+    heroes: List<com.example.tactical.model.HeroPlaybook> = emptyList(),
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     var isExpanded by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -428,6 +438,29 @@ fun TacticalEvalCard(
     val passCount = detail.items.count { it.item.status == 1 }
     val naCount = detail.items.count { it.item.status == 2 }
 
+    val isWin = detail.eval.matchResult == "MENANG"
+    val accentColor = if (isWin) Color(0xFF10B981) else Color(0xFFEF4444)
+
+    // Deteksi Ikon Lane Berdasarkan Nama Role
+    val laneIconRes = remember(detail.roleName) {
+        val r = detail.roleName.lowercase()
+        when {
+            r.contains("roam") -> R.drawable.ic_lane_roam
+            r.contains("jung") -> R.drawable.ic_lane_jungle
+            r.contains("mid") -> R.drawable.ic_lane_mid
+            r.contains("exp") -> R.drawable.ic_lane_exp
+            r.contains("gold") -> R.drawable.ic_lane_gold
+            else -> null
+        }
+    }
+
+    // Cari avatar hero yang cocok jika ada nama hero
+    val playedHeroName = detail.eval.heroName.trim()
+    val matchedHero = remember(playedHeroName, heroes) {
+        if (playedHeroName.isBlank()) null
+        else heroes.firstOrNull { it.heroName.equals(playedHeroName, ignoreCase = true) }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -438,220 +471,257 @@ fun TacticalEvalCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth()
         ) {
-            // Header Row: Judul Match & Checklist Counter
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "MATCH #${detail.eval.matchNumber}",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp,
-                        color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
-                    )
-                    Text(
-                        text = "•  $dateStr",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            // Model 2: Bilah Aksen Kiri (Left Accent Strip 4dp)
+            Box(
+                modifier = Modifier
+                    .width(4.5.dp)
+                    .matchParentSize()
+                    .background(accentColor)
+            )
 
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Baris 1: Ikon Lane + MATCH #X + Tanggal & Checklist Counter
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = DoneGreen.copy(alpha = 0.12f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, DoneGreen.copy(alpha = 0.25f))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        // Ikon Lane Geometris MLBB
+                        if (laneIconRes != null) {
+                            Image(
+                                painter = painterResource(id = laneIconRes),
+                                contentDescription = detail.roleName,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+
                         Text(
-                            text = "✓ $passCount",
-                            fontSize = 11.sp,
+                            text = "MATCH #${detail.eval.matchNumber}",
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = DoneGreen,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            letterSpacing = 1.2.sp,
+                            color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
+                        )
+                        Text(
+                            text = "•  $dateStr",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    if (failCount > 0) {
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = SkippedRed.copy(alpha = 0.12f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, SkippedRed.copy(alpha = 0.25f))
+                            color = DoneGreen.copy(alpha = 0.12f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, DoneGreen.copy(alpha = 0.25f))
                         ) {
                             Text(
-                                text = "✕ $failCount",
+                                text = "✓ $passCount",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = SkippedRed,
+                                color = DoneGreen,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
+                        if (failCount > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = SkippedRed.copy(alpha = 0.12f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, SkippedRed.copy(alpha = 0.25f))
+                            ) {
+                                Text(
+                                    text = "✕ $failCount",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SkippedRed,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = { isExpanded = !isExpanded },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = if (isExpanded) "Sembunyikan detail" else "Tampilkan detail",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .rotate(rotationState)
+                                    .size(22.dp)
+                            )
+                        }
                     }
-                    IconButton(
-                        onClick = { isExpanded = !isExpanded },
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (isExpanded) "Sembunyikan detail" else "Tampilkan detail",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .rotate(rotationState)
-                                .size(22.dp)
-                        )
-                    }
-                }
-            }
-
-            // Badges Baris Kedua ala Micro-Pills MLBBHub (Ramping & Bernapas)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // Role Badge
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Text(
-                        text = detail.roleName.uppercase(),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
                 }
 
-                // Badge Menang / Kalah (Neon Mint vs Coral)
-                val isWin = detail.eval.matchResult == "MENANG"
-                val badgeColor = if (isWin) Color(0xFF10B981) else Color(0xFFEF4444)
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = badgeColor.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, badgeColor.copy(alpha = 0.3f))
-                ) {
-                    Text(
-                        text = if (isWin) "✓ MENANG" else "✕ KALAH",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        color = badgeColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-
-                // Badge Medali
-                val medalColor = when (detail.eval.medal) {
-                    "MVP" -> Color(0xFFF59E0B)
-                    "GOLD" -> Color(0xFFD97706)
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                val medalLabel = when (detail.eval.medal) {
-                    "MVP" -> "🏆 MVP"
-                    "GOLD" -> "🥇 GOLD"
-                    "SILVER" -> "🥈 SILVER"
-                    else -> "🥉 BRONZE"
-                }
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = medalColor.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, medalColor.copy(alpha = 0.3f))
-                ) {
-                    Text(
-                        text = medalLabel,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        color = medalColor,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
-                }
-
-                // Badge KDA
-                val kdaText = detail.eval.deathCount.let {
-                    if (it.contains("kda", ignoreCase = true)) it.uppercase()
-                    else "$it KDA"
-                }
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Text(
-                        text = "⚔️ $kdaText",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
-                }
-            }
-
-            // Baris Ketiga: Hero yang Dimainkan & Situasi
-            val playedHero = detail.eval.heroName
-            val complexSit = detail.eval.complexSituation
-            if (playedHero.isNotBlank() || complexSit.isNotBlank()) {
+                // Baris 2: Micro-Pills Status (Menang/Kalah + Medali 6 Kasta + KDA)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    if (playedHero.isNotBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                    // Badge Menang / Kalah
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = accentColor.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.3f))
+                    ) {
+                        Text(
+                            text = if (isWin) "✓ MENANG" else "✕ KALAH",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp,
+                            color = accentColor,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+
+                    // Badge Medali Patch Baru dengan Ikon Asli
+                    val medalInfo = when (detail.eval.medal) {
+                        "SUPREME_MVP" -> Triple("S-MVP", R.drawable.medal_supreme_mvp, Color(0xFF8B5CF6))
+                        "MVP" -> Triple("MVP", R.drawable.medal_mvp, Color(0xFFF59E0B))
+                        "SUPREME" -> Triple("SUPREME", R.drawable.medal_supreme, Color(0xFF8B5CF6))
+                        "GOLD" -> Triple("GOLD", R.drawable.medal_gold, Color(0xFFD97706))
+                        "SILVER" -> Triple("SILVER", R.drawable.medal_silver, Color(0xFF94A3B8))
+                        else -> Triple("BRONZE", R.drawable.medal_bronze, Color(0xFFB45309))
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = medalInfo.third.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, medalInfo.third.copy(alpha = 0.3f))
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                         ) {
+                            Image(
+                                painter = painterResource(id = medalInfo.second),
+                                contentDescription = medalInfo.first,
+                                modifier = Modifier.size(15.dp)
+                            )
                             Text(
-                                text = "🎭 $playedHero",
+                                text = medalInfo.first,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                letterSpacing = 0.5.sp,
+                                color = medalInfo.third
                             )
                         }
                     }
 
-                    if (complexSit.isNotBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Text(
-                                text = "⚡ $complexSit",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
+                    // Badge KDA
+                    val kdaText = detail.eval.deathCount.let {
+                        if (it.contains("kda", ignoreCase = true)) it.uppercase()
+                        else "$it KDA"
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Text(
+                            text = "⚔️ $kdaText",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                // Baris 3: Hero yang Dimainkan (Avatar Bulat 22dp + Nama) & Situasi Rumit
+                val playedHero = detail.eval.heroName
+                val complexSit = detail.eval.complexSituation
+                if (playedHero.isNotBlank() || complexSit.isNotBlank()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (playedHero.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 2.dp, bottom = 2.dp)
+                                ) {
+                                    val avatarUrl = matchedHero?.avatarUrl.orEmpty()
+                                    if (avatarUrl.isNotBlank()) {
+                                        SubcomposeAsyncImage(
+                                            model = ImageRequest.Builder(context)
+                                                .data(avatarUrl)
+                                                .crossfade(true)
+                                                .build(),
+                                            contentDescription = playedHero,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(22.dp)
+                                                .clip(CircleShape)
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "🎭",
+                                            fontSize = 11.sp
+                                        )
+                                    }
+
+                                    Text(
+                                        text = playedHero,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+
+                        if (complexSit.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Text(
+                                    text = "⚡ $complexSit",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            // Bagian Detail Informasi yang Disembunyikan (Collapsible)
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
+                // Bagian Detail Informasi yang Disembunyikan (Collapsible)
+                AnimatedVisibility(
+                    visible = isExpanded,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1031,28 +1101,54 @@ fun TacticalLogDialog(
                     }
                 }
 
-                // Pilihan Medali
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf("MVP" to "🏆 MVP", "GOLD" to "🥇 Gold", "SILVER" to "🥈 Silver", "BRONZE" to "🥉 Bronze").forEach { (medKey, medLabel) ->
-                        val isSelected = selectedMedal == medKey
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { selectedMedal = medKey }
+                // Pilihan Medali (6 Kasta Patch Baru Moonton)
+                Text(text = "Raihan Medali:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val medalOptions = listOf(
+                    Triple("SUPREME_MVP", "S-MVP", R.drawable.medal_supreme_mvp),
+                    Triple("MVP", "MVP", R.drawable.medal_mvp),
+                    Triple("SUPREME", "SUPREME", R.drawable.medal_supreme),
+                    Triple("GOLD", "GOLD", R.drawable.medal_gold),
+                    Triple("SILVER", "SILVER", R.drawable.medal_silver),
+                    Triple("BRONZE", "BRONZE", R.drawable.medal_bronze)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    medalOptions.chunked(3).forEach { rowMedals ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = medLabel,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 6.dp),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
+                            rowMedals.forEach { (medKey, medLabel, iconRes) ->
+                                val isSelected = selectedMedal == medKey
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable { selectedMedal = medKey }
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center,
+                                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = iconRes),
+                                            contentDescription = medLabel,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = medLabel,
+                                            fontSize = 10.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

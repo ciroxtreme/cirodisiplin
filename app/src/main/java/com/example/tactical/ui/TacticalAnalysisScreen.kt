@@ -41,6 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import com.example.gamecheck.R
 import com.example.tactical.model.PrincipleFailureStat
 import com.example.tactical.model.TacticalCorrelationStat
 import com.example.tactical.model.TacticalRole
@@ -583,31 +586,45 @@ fun TacticalAnalysisScreen(
 
                                     Divider(color = DoneGreen.copy(alpha = 0.15f))
 
-                                    // Medali Breakdown
-                                    Text("Raihan Medali:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        listOf(
-                                            Triple("🏆 MVP", correlationStat.perfectMvpCount, perfTotal),
-                                            Triple("🥇 Gold", correlationStat.perfectGoldCount, perfTotal),
-                                            Triple("🥈 Silver", correlationStat.perfectSilverCount, perfTotal),
-                                            Triple("🥉 Bronze", correlationStat.perfectBronzeCount, perfTotal)
-                                        ).forEach { (label, count, total) ->
-                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.surface,
-                                                modifier = Modifier.weight(1f)
+                                    // Medali Breakdown (6 Kasta Patch Baru)
+                                    Text("Raihan Medali (Patch Baru):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    val perfMedalList = listOf(
+                                        Triple("S-MVP", R.drawable.medal_supreme_mvp, correlationStat.perfectSupremeMvpCount),
+                                        Triple("MVP", R.drawable.medal_mvp, correlationStat.perfectMvpCount),
+                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.perfectSupremeCount),
+                                        Triple("GOLD", R.drawable.medal_gold, correlationStat.perfectGoldCount),
+                                        Triple("SILVER", R.drawable.medal_silver, correlationStat.perfectSilverCount),
+                                        Triple("BRONZE", R.drawable.medal_bronze, correlationStat.perfectBronzeCount)
+                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        perfMedalList.chunked(3).forEach { rowItems ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Column(
-                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Text(label, fontSize = 9.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DoneGreen)
-                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                rowItems.forEach { (label, iconRes, count) ->
+                                                    val pct = if (perfTotal > 0) (count.toFloat() / perfTotal * 100f).toInt() else 0
+                                                    Surface(
+                                                        shape = RoundedCornerShape(8.dp),
+                                                        color = MaterialTheme.colorScheme.surface,
+                                                        modifier = Modifier.weight(1f)
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                        ) {
+                                                            Image(
+                                                                painter = painterResource(id = iconRes),
+                                                                contentDescription = label,
+                                                                modifier = Modifier.size(20.dp)
+                                                            )
+                                                            Column {
+                                                                Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                                Text("$pct% (${count}x)", fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = DoneGreen)
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -693,31 +710,45 @@ fun TacticalAnalysisScreen(
 
                                     Divider(color = SkippedRed.copy(alpha = 0.15f))
 
-                                    // Medali Breakdown
-                                    Text("Raihan Medali:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        listOf(
-                                            Triple("🏆 MVP", correlationStat.flawedMvpCount, flawTotal),
-                                            Triple("🥇 Gold", correlationStat.flawedGoldCount, flawTotal),
-                                            Triple("🥈 Silver", correlationStat.flawedSilverCount, flawTotal),
-                                            Triple("🥉 Bronze", correlationStat.flawedBronzeCount, flawTotal)
-                                        ).forEach { (label, count, total) ->
-                                            val pct = if (total > 0) (count.toFloat() / total * 100f).toInt() else 0
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.surface,
-                                                modifier = Modifier.weight(1f)
+                                    // Medali Breakdown (6 Kasta Patch Baru)
+                                    Text("Raihan Medali (Patch Baru):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    val flawMedalList = listOf(
+                                        Triple("S-MVP", R.drawable.medal_supreme_mvp, correlationStat.flawedSupremeMvpCount),
+                                        Triple("MVP", R.drawable.medal_mvp, correlationStat.flawedMvpCount),
+                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.flawedSupremeCount),
+                                        Triple("GOLD", R.drawable.medal_gold, correlationStat.flawedGoldCount),
+                                        Triple("SILVER", R.drawable.medal_silver, correlationStat.flawedSilverCount),
+                                        Triple("BRONZE", R.drawable.medal_bronze, correlationStat.flawedBronzeCount)
+                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        flawMedalList.chunked(3).forEach { rowItems ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Column(
-                                                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Text(label, fontSize = 9.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                                                    Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SkippedRed)
-                                                    Text("(${count}x)", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                rowItems.forEach { (label, iconRes, count) ->
+                                                    val pct = if (flawTotal > 0) (count.toFloat() / flawTotal * 100f).toInt() else 0
+                                                    Surface(
+                                                        shape = RoundedCornerShape(8.dp),
+                                                        color = MaterialTheme.colorScheme.surface,
+                                                        modifier = Modifier.weight(1f)
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                        ) {
+                                                            Image(
+                                                                painter = painterResource(id = iconRes),
+                                                                contentDescription = label,
+                                                                modifier = Modifier.size(20.dp)
+                                                            )
+                                                            Column {
+                                                                Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                                Text("$pct% (${count}x)", fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = SkippedRed)
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

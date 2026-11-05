@@ -204,7 +204,9 @@ class TacticalRepository(private val dao: TacticalDao) {
 
             var perfectMatches = 0
             var perfectWins = 0
+            var perfectSupremeMvp = 0
             var perfectMvp = 0
+            var perfectSupreme = 0
             var perfectGold = 0
             var perfectSilver = 0
             var perfectBronze = 0
@@ -214,7 +216,9 @@ class TacticalRepository(private val dao: TacticalDao) {
 
             var flawedMatches = 0
             var flawedWins = 0
+            var flawedSupremeMvp = 0
             var flawedMvp = 0
+            var flawedSupreme = 0
             var flawedGold = 0
             var flawedSilver = 0
             var flawedBronze = 0
@@ -222,7 +226,9 @@ class TacticalRepository(private val dao: TacticalDao) {
             var flawedKda2 = 0
             var flawedKdaLte1 = 0
 
+            var totalSupremeMvp = 0
             var totalMvp = 0
+            var totalSupreme = 0
             var totalGold = 0
             var totalSilver = 0
             var totalBronze = 0
@@ -237,7 +243,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                 val isWin = eval.matchResult == "MENANG"
 
                 when (eval.medal) {
+                    "SUPREME_MVP" -> totalSupremeMvp++
                     "MVP" -> totalMvp++
+                    "SUPREME" -> totalSupreme++
                     "GOLD" -> totalGold++
                     "SILVER" -> totalSilver++
                     "BRONZE" -> totalBronze++
@@ -260,7 +268,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                     perfectMatches++
                     if (isWin) perfectWins++
                     when (eval.medal) {
+                        "SUPREME_MVP" -> perfectSupremeMvp++
                         "MVP" -> perfectMvp++
+                        "SUPREME" -> perfectSupreme++
                         "GOLD" -> perfectGold++
                         "SILVER" -> perfectSilver++
                         "BRONZE" -> perfectBronze++
@@ -272,7 +282,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                     flawedMatches++
                     if (isWin) flawedWins++
                     when (eval.medal) {
+                        "SUPREME_MVP" -> flawedSupremeMvp++
                         "MVP" -> flawedMvp++
+                        "SUPREME" -> flawedSupreme++
                         "GOLD" -> flawedGold++
                         "SILVER" -> flawedSilver++
                         "BRONZE" -> flawedBronze++
@@ -287,7 +299,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                 perfectMatchesCount = perfectMatches,
                 perfectWinsCount = perfectWins,
                 perfectWinRate = if (perfectMatches > 0) (perfectWins.toFloat() / perfectMatches) * 100f else 0f,
+                perfectSupremeMvpCount = perfectSupremeMvp,
                 perfectMvpCount = perfectMvp,
+                perfectSupremeCount = perfectSupreme,
                 perfectGoldCount = perfectGold,
                 perfectSilverCount = perfectSilver,
                 perfectBronzeCount = perfectBronze,
@@ -298,7 +312,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                 flawedMatchesCount = flawedMatches,
                 flawedWinsCount = flawedWins,
                 flawedWinRate = if (flawedMatches > 0) (flawedWins.toFloat() / flawedMatches) * 100f else 0f,
+                flawedSupremeMvpCount = flawedSupremeMvp,
                 flawedMvpCount = flawedMvp,
+                flawedSupremeCount = flawedSupreme,
                 flawedGoldCount = flawedGold,
                 flawedSilverCount = flawedSilver,
                 flawedBronzeCount = flawedBronze,
@@ -306,7 +322,9 @@ class TacticalRepository(private val dao: TacticalDao) {
                 flawedKda2Count = flawedKda2,
                 flawedKdaLte1Count = flawedKdaLte1,
 
+                totalSupremeMvpCount = totalSupremeMvp,
                 totalMvpCount = totalMvp,
+                totalSupremeCount = totalSupreme,
                 totalGoldCount = totalGold,
                 totalSilverCount = totalSilver,
                 totalBronzeCount = totalBronze,
