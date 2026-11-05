@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +78,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import com.example.gamecheck.R
+import com.example.R
 import com.example.tactical.model.PrincipleFailureStat
 import com.example.tactical.model.TacticalEvalDetail
 import com.example.tactical.model.TacticalPrinciple
@@ -472,13 +474,15 @@ fun TacticalEvalCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
         ) {
-            // Model 2: Bilah Aksen Kiri (Left Accent Strip 4dp)
+            // Model 2: Bilah Aksen Kiri (Left Accent Strip 4.5dp)
             Box(
                 modifier = Modifier
                     .width(4.5.dp)
-                    .matchParentSize()
+                    .fillMaxHeight()
                     .background(accentColor)
             )
 

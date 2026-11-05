@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
-import com.example.gamecheck.R
+import com.example.R
 import com.example.tactical.model.PrincipleFailureStat
 import com.example.tactical.model.TacticalCorrelationStat
 import com.example.tactical.model.TacticalRole
