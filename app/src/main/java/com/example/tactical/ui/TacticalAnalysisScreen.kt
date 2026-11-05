@@ -588,21 +588,26 @@ fun TacticalAnalysisScreen(
 
                                     // Medali Breakdown (6 Kasta Patch Baru)
                                     Text("Raihan Medali (Patch Baru):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    val perfMedalList = listOf(
+                                    val perfRow1 = listOf(
                                         Triple("S-MVP", R.drawable.medal_supreme_mvp, correlationStat.perfectSupremeMvpCount),
                                         Triple("MVP", R.drawable.medal_mvp, correlationStat.perfectMvpCount),
-                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.perfectSupremeCount),
+                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.perfectSupremeCount)
+                                    )
+                                    val perfRow2 = listOf(
                                         Triple("GOLD", R.drawable.medal_gold, correlationStat.perfectGoldCount),
                                         Triple("SILVER", R.drawable.medal_silver, correlationStat.perfectSilverCount),
                                         Triple("BRONZE", R.drawable.medal_bronze, correlationStat.perfectBronzeCount)
                                     )
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        perfMedalList.chunked(3).forEach { rowItems ->
+                                        listOf(perfRow1, perfRow2).forEach { rowItems ->
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                rowItems.forEach { (label, iconRes, count) ->
+                                                for (item in rowItems) {
+                                                    val label = item.first
+                                                    val iconRes = item.second
+                                                    val count = item.third
                                                     val pct = if (perfTotal > 0) (count.toFloat() / perfTotal * 100f).toInt() else 0
                                                     Surface(
                                                         shape = RoundedCornerShape(8.dp),
@@ -712,21 +717,26 @@ fun TacticalAnalysisScreen(
 
                                     // Medali Breakdown (6 Kasta Patch Baru)
                                     Text("Raihan Medali (Patch Baru):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    val flawMedalList = listOf(
+                                    val flawRow1 = listOf(
                                         Triple("S-MVP", R.drawable.medal_supreme_mvp, correlationStat.flawedSupremeMvpCount),
                                         Triple("MVP", R.drawable.medal_mvp, correlationStat.flawedMvpCount),
-                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.flawedSupremeCount),
+                                        Triple("SUPREME", R.drawable.medal_supreme, correlationStat.flawedSupremeCount)
+                                    )
+                                    val flawRow2 = listOf(
                                         Triple("GOLD", R.drawable.medal_gold, correlationStat.flawedGoldCount),
                                         Triple("SILVER", R.drawable.medal_silver, correlationStat.flawedSilverCount),
                                         Triple("BRONZE", R.drawable.medal_bronze, correlationStat.flawedBronzeCount)
                                     )
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        flawMedalList.chunked(3).forEach { rowItems ->
+                                        listOf(flawRow1, flawRow2).forEach { rowItems ->
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                rowItems.forEach { (label, iconRes, count) ->
+                                                for (item in rowItems) {
+                                                    val label = item.first
+                                                    val iconRes = item.second
+                                                    val count = item.third
                                                     val pct = if (flawTotal > 0) (count.toFloat() / flawTotal * 100f).toInt() else 0
                                                     Surface(
                                                         shape = RoundedCornerShape(8.dp),

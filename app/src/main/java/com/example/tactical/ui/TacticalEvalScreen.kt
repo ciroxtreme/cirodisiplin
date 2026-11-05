@@ -722,124 +722,125 @@ fun TacticalEvalCard(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                    Text(
-                        text = "DETAIL EVALUASI ATURAN TAKTIS",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
+                        Text(
+                            text = "DETAIL EVALUASI ATURAN TAKTIS",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        detail.items.forEach { itemWithPrinciple ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            detail.items.forEach { itemWithPrinciple ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val statusIcon = when (itemWithPrinciple.item.status) {
+                                        1 -> "✅"
+                                        0 -> "❎"
+                                        else -> "➖"
+                                    }
+                                    val statusColor = when (itemWithPrinciple.item.status) {
+                                        1 -> MaterialTheme.colorScheme.onSurface
+                                        0 -> SkippedRed
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                    }
+                                    val isBlunder = (itemWithPrinciple.item.status == 0)
+
+                                    Text(
+                                        text = statusIcon,
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.padding(top = 1.dp)
+                                    )
+                                    Text(
+                                        text = if (itemWithPrinciple.item.status == 2) "${itemWithPrinciple.principleText} (N/A)" else itemWithPrinciple.principleText,
+                                        fontSize = 12.sp,
+                                        color = statusColor,
+                                        fontWeight = if (isBlunder) FontWeight.SemiBold else FontWeight.Normal,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (detail.eval.notes.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                val statusIcon = when (itemWithPrinciple.item.status) {
-                                    1 -> "✅"
-                                    0 -> "❎"
-                                    else -> "➖"
-                                }
-                                val statusColor = when (itemWithPrinciple.item.status) {
-                                    1 -> MaterialTheme.colorScheme.onSurface
-                                    0 -> SkippedRed
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                }
-                                val isBlunder = (itemWithPrinciple.item.status == 0)
-
                                 Text(
-                                    text = statusIcon,
-                                    fontSize = 13.sp,
-                                    modifier = Modifier.padding(top = 1.dp)
-                                )
-                                Text(
-                                    text = if (itemWithPrinciple.item.status == 2) "${itemWithPrinciple.principleText} (N/A)" else itemWithPrinciple.principleText,
-                                    fontSize = 12.sp,
-                                    color = statusColor,
-                                    fontWeight = if (isBlunder) FontWeight.SemiBold else FontWeight.Normal,
-                                    modifier = Modifier.weight(1f)
+                                    text = "Catatan: ${detail.eval.notes}",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(8.dp)
                                 )
                             }
                         }
-                    }
 
-                    if (detail.eval.notes.isNotBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                            modifier = Modifier.fillMaxWidth()
+                        // Baris Aksi Edit & Hapus
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Catatan: ${detail.eval.notes}",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
-                    }
+                            OutlinedButton(
+                                onClick = onEdit,
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier.height(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Edit",
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Edit Match",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
 
-                    // Baris Aksi Edit & Hapus
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedButton(
-                            onClick = onEdit,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.primary
-                            ),
-                            modifier = Modifier.height(34.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit",
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Edit Match",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                            Spacer(modifier = Modifier.width(8.dp))
 
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        OutlinedButton(
-                            onClick = { showDeleteConfirm = true },
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            ),
-                            modifier = Modifier.height(34.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus",
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Hapus Match",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            OutlinedButton(
+                                onClick = { showDeleteConfirm = true },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                ),
+                                modifier = Modifier.height(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Hapus",
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Hapus Match",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }
@@ -1103,21 +1104,26 @@ fun TacticalLogDialog(
 
                 // Pilihan Medali (6 Kasta Patch Baru Moonton)
                 Text(text = "Raihan Medali:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val medalOptions = listOf(
+                val medalRow1 = listOf(
                     Triple("SUPREME_MVP", "S-MVP", R.drawable.medal_supreme_mvp),
                     Triple("MVP", "MVP", R.drawable.medal_mvp),
-                    Triple("SUPREME", "SUPREME", R.drawable.medal_supreme),
+                    Triple("SUPREME", "SUPREME", R.drawable.medal_supreme)
+                )
+                val medalRow2 = listOf(
                     Triple("GOLD", "GOLD", R.drawable.medal_gold),
                     Triple("SILVER", "SILVER", R.drawable.medal_silver),
                     Triple("BRONZE", "BRONZE", R.drawable.medal_bronze)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    medalOptions.chunked(3).forEach { rowMedals ->
+                    listOf(medalRow1, medalRow2).forEach { rowMedals ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            rowMedals.forEach { (medKey, medLabel, iconRes) ->
+                            for (item in rowMedals) {
+                                val medKey = item.first
+                                val medLabel = item.second
+                                val iconRes = item.third
                                 val isSelected = selectedMedal == medKey
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
