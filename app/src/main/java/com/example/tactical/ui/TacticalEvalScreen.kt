@@ -573,28 +573,12 @@ fun TacticalEvalCard(
                     }
                 }
 
-                // Baris 2: Micro-Pills Status (Menang/Kalah + Medali 6 Kasta + KDA)
+                // Baris 2: Micro-Pills Status (Medali 6 Kasta + KDA)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // Badge Menang / Kalah
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = accentColor.copy(alpha = 0.12f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.3f))
-                    ) {
-                        Text(
-                            text = if (isWin) "✓ MENANG" else "✕ KALAH",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp,
-                            color = accentColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-
                     // Badge Medali Patch Baru dengan Ikon Asli
                     val medalInfo = when (detail.eval.medal) {
                         "SUPREME_MVP" -> Triple("S-MVP", R.drawable.medal_supreme_mvp, Color(0xFF8B5CF6))
