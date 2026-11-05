@@ -78,6 +78,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -942,6 +946,31 @@ private fun HeroDetailPlaybookScreen(
     }
     val totalSituations = situationCounts.sumOf { it.second }
 
+    // Hitung perolehan medali patch baru untuk hero ini
+    val supremeMvpCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("SUPREME_MVP", ignoreCase = true) } }
+    val mvpCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("MVP", ignoreCase = true) } }
+    val supremeCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("SUPREME", ignoreCase = true) } }
+    val goldCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("GOLD", ignoreCase = true) } }
+    val silverCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("SILVER", ignoreCase = true) } }
+    val bronzeCount = remember(heroMatches) { heroMatches.count { it.eval.medal.equals("BRONZE", ignoreCase = true) } }
+
+    var showHeroHistoryScreen by remember { mutableStateOf(false) }
+
+    // BackHandler khusus jika sedang membuka Riwayat Match Hero
+    BackHandler(enabled = showHeroHistoryScreen) {
+        showHeroHistoryScreen = false
+    }
+
+    if (showHeroHistoryScreen) {
+        HeroMatchHistoryScreen(
+            hero = hero,
+            matches = heroMatches,
+            allHeroes = allHeroes,
+            onBack = { showHeroHistoryScreen = false }
+        )
+        return
+    }
+
     // Dynamic Tags Presets yang pernah dibuat Tuan Ciro di seluruh hero
     val dynamicTagPresets = remember(allHeroes) {
         allHeroes.flatMap { h ->
@@ -1213,6 +1242,112 @@ private fun HeroDetailPlaybookScreen(
                             Text("⚡ RUMIT", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = if (totalSituations > 0) Color(0xFFFF9100) else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text("$totalSituations kali ℹ️", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (totalSituations > 0) Color(0xFFFF9100) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            // Garis Pemisah & Deretan Distribusi Medali Hero
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "DISTRIBUSI MEDALI PATCH BARU",
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = Color(0xFFC08A3E)
+                )
+
+                val medalList = listOf(
+                    Triple("S-MVP", R.drawable.medal_supreme_mvp, supremeMvpCount),
+                    Triple("MVP", R.drawable.medal_mvp, mvpCount),
+                    Triple("SUPREME", R.drawable.medal_supreme, supremeCount),
+                    Triple("GOLD", R.drawable.medal_gold, goldCount),
+                    Triple("SILVER", R.drawable.medal_silver, silverCount),
+                    Triple("BRONZE", R.drawable.medal_bronze, bronzeCount)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    medalList.forEach { item ->
+                        val label = item.first
+                        val iconRes = item.second
+                        val count = item.third
+                        val hasEarned = count > 0
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (hasEarned) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (hasEarned) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 4.dp, horizontal = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = iconRes),
+                                    contentDescription = label,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "$count",
+                                    fontSize = 11.sp,
+                                    fontWeight = if (hasEarned) FontWeight.ExtraBold else FontWeight.Normal,
+                                    color = if (hasEarned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Tombol Buka Halaman Riwayat Match Khusus Hero
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showHeroHistoryScreen = true }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text("📜", fontSize = 13.sp)
+                            Text(
+                                text = "Riwayat Match ${hero.heroName} ($totalHeroMatches Match)",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Buka Riwayat",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }
@@ -2120,6 +2255,115 @@ private fun MlbbAttributeBarRow(
                     .clip(RoundedCornerShape(2.dp))
                     .background(barColor)
             )
+        }
+    }
+}
+
+// -------------------------------------------------------------
+// LEVEL 4: HALAMAN RIWAYAT MATCH KHUSUS HERO (HERO MATCH HISTORY)
+// -------------------------------------------------------------
+@Composable
+private fun HeroMatchHistoryScreen(
+    hero: HeroPlaybook,
+    matches: List<com.example.tactical.model.TacticalEvalDetail>,
+    allHeroes: List<HeroPlaybook>,
+    onBack: () -> Unit
+) {
+    val totalMatches = matches.size
+    val totalWins = matches.count { it.eval.matchResult.equals("MENANG", ignoreCase = true) }
+    val winRate = if (totalMatches > 0) (totalWins.toFloat() / totalMatches) * 100f else 0f
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        // Top Bar: Tombol Kembali + Info Hero & Win Rate
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Kembali ke Taktik Hero"
+                )
+            }
+
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(hero.avatarUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = hero.heroName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Riwayat Match: ${hero.heroName}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "$totalMatches Match • ${String.format(java.util.Locale.US, "%.0f%%", winRate)} WR ($totalWins W - ${totalMatches - totalWins} L)",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (matches.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 60.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "🎭",
+                        fontSize = 40.sp
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Belum Ada Riwayat Match ${hero.heroName}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Mainkan hero ini dan input evaluasi taktisnya untuk melihat jejak performa di sini.",
+                        fontSize = 11.5.sp,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 80.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(matches, key = { it.eval.id }) { item ->
+                    TacticalEvalCard(
+                        detail = item,
+                        heroes = allHeroes,
+                        onEdit = { /* View only from hero playbook */ },
+                        onDelete = { /* Protected from hero playbook */ }
+                    )
+                }
+            }
         }
     }
 }
