@@ -155,25 +155,6 @@ fun TacticalEvalScreen(
         roles.find { it.id == selectedRoleId } ?: roles.firstOrNull()
     }
 
-    // Perhitungan Statistik Cepat untuk Bento Status RPG Card
-    val totalMatches = roleFilteredEvals.size
-    val winMatches = remember(roleFilteredEvals) {
-        roleFilteredEvals.count { it.eval.matchResult == "MENANG" }
-    }
-    val winRatePct = remember(totalMatches, winMatches) {
-        if (totalMatches > 0) (winMatches * 100 / totalMatches) else 0
-    }
-    val mvpCount = remember(roleFilteredEvals) {
-        roleFilteredEvals.count { it.eval.medal.equals("MVP", ignoreCase = true) }
-    }
-    val topHeroName = remember(roleFilteredEvals) {
-        roleFilteredEvals.map { it.eval.heroName.trim() }
-            .filter { it.isNotBlank() }
-            .groupingBy { it }
-            .eachCount()
-            .maxByOrNull { it.value }?.key ?: "Belum ada"
-    }
-
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -215,10 +196,11 @@ fun TacticalEvalScreen(
                         )
                     )
                     Text(
-                        text = "Pilih Role Analisa:",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "PILIH ROLE ANALISA",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp,
+                        color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
                     )
 
                     LazyRow(
@@ -262,170 +244,6 @@ fun TacticalEvalScreen(
                 }
             }
 
-            // Bento Grid Status RPG Header (Light Cream Style Elegan)
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Baris Atas: Profil Hero Andalan & Role Aktif
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(44.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(text = "🛡️", fontSize = 22.sp)
-                                    }
-                                }
-                                Column {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = topHeroName,
-                                            fontSize = 17.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = MaterialTheme.colorScheme.secondaryContainer
-                                        ) {
-                                            Text(
-                                                text = activeRole?.name ?: "All-Rounder",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = "Hero Andalan Musim Ini",
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            // Badge Tingkat Kemenangan
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (winRatePct >= 50) DoneGreen.copy(alpha = 0.12f) else SkippedRed.copy(alpha = 0.12f),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp,
-                                    if (winRatePct >= 50) DoneGreen.copy(alpha = 0.3f) else SkippedRed.copy(alpha = 0.3f)
-                                )
-                            ) {
-                                Text(
-                                    text = "$winRatePct% WR",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (winRatePct >= 50) DoneGreen else SkippedRed,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                )
-                            }
-                        }
-
-                        // Baris Bawah: 3 Kotak Statistik Bento Mini
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            // Bento Box 1: Total Match
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "$totalMatches",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = "Total Match",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            // Bento Box 2: Menang
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "$winMatches",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = DoneGreen
-                                    )
-                                    Text(
-                                        text = "Menang",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            // Bento Box 3: MVP Badge
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "$mvpCount",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = "MVP Diraih",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             // Button Evaluasi Match Baru
             item {
                 Button(
@@ -459,10 +277,11 @@ fun TacticalEvalScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Riwayat Match (${displayedEvals.size})",
-                            fontSize = 15.sp,
+                            text = if (filterMode == TacticalFilterMode.TODAY) "RIWAYAT HARI INI (${displayedEvals.size})" else "SEMUA RIWAYAT MATCH (${displayedEvals.size})",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            letterSpacing = 1.2.sp,
+                            color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
                         )
                     }
 
@@ -612,18 +431,18 @@ fun TacticalEvalCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable { isExpanded = !isExpanded },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Header Row: Judul Match & Action Tombol Buka/Tutup
+            // Header Row: Judul Match & Checklist Counter
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -634,13 +453,14 @@ fun TacticalEvalCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Match #${detail.eval.matchNumber}",
-                        fontSize = 15.sp,
+                        text = "MATCH #${detail.eval.matchNumber}",
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        letterSpacing = 1.2.sp,
+                        color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
                     )
                     Text(
-                        text = dateStr,
+                        text = "•  $dateStr",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -650,24 +470,34 @@ fun TacticalEvalCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = "✅ $passCount",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DoneGreen
-                    )
-                    Text(
-                        text = "•",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "❎ $failCount",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SkippedRed
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = DoneGreen.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DoneGreen.copy(alpha = 0.25f))
+                    ) {
+                        Text(
+                            text = "✓ $passCount",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DoneGreen,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                    if (failCount > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = SkippedRed.copy(alpha = 0.12f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, SkippedRed.copy(alpha = 0.25f))
+                        ) {
+                            Text(
+                                text = "✕ $failCount",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = SkippedRed,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = { isExpanded = !isExpanded },
                         modifier = Modifier.size(28.dp)
@@ -684,85 +514,94 @@ fun TacticalEvalCard(
                 }
             }
 
-            // Badges Baris Kedua: Role, Result, Medali, Death Counter (Rapi & Tidak Bertumpuk)
+            // Badges Baris Kedua ala Micro-Pills MLBBHub (Ramping & Bernapas)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Role Badge
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
-                        text = detail.roleName,
+                        text = detail.roleName.uppercase(),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        letterSpacing = 0.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
 
-                // Badge Menang / Kalah
+                // Badge Menang / Kalah (Neon Mint vs Coral)
                 val isWin = detail.eval.matchResult == "MENANG"
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (isWin) DoneGreen.copy(alpha = 0.15f) else SkippedRed.copy(alpha = 0.15f))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                val badgeColor = if (isWin) Color(0xFF10B981) else Color(0xFFEF4444)
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = badgeColor.copy(alpha = 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, badgeColor.copy(alpha = 0.3f))
                 ) {
                     Text(
-                        text = if (isWin) "MENANG" else "KALAH",
+                        text = if (isWin) "✓ MENANG" else "✕ KALAH",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isWin) DoneGreen else SkippedRed
+                        letterSpacing = 0.5.sp,
+                        color = badgeColor,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
 
                 // Badge Medali
-                val medalEmoji = when (detail.eval.medal) {
-                    "MVP" -> "🏆 MVP"
-                    "GOLD" -> "🥇 Gold"
-                    "SILVER" -> "🥈 Silver"
-                    else -> "🥉 Bronze"
+                val medalColor = when (detail.eval.medal) {
+                    "MVP" -> Color(0xFFF59E0B)
+                    "GOLD" -> Color(0xFFD97706)
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                val medalLabel = when (detail.eval.medal) {
+                    "MVP" -> "🏆 MVP"
+                    "GOLD" -> "🥇 GOLD"
+                    "SILVER" -> "🥈 SILVER"
+                    else -> "🥉 BRONZE"
+                }
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = medalColor.copy(alpha = 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, medalColor.copy(alpha = 0.3f))
                 ) {
                     Text(
-                        text = medalEmoji,
+                        text = medalLabel,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                        letterSpacing = 0.5.sp,
+                        color = medalColor,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
 
                 // Badge KDA
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                val kdaText = detail.eval.deathCount.let {
+                    if (it.contains("kda", ignoreCase = true)) it.uppercase()
+                    else "$it KDA"
+                }
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    val kdaText = detail.eval.deathCount.let {
-                        if (it.contains("kda", ignoreCase = true)) it
-                        else "$it KDA"
-                    }
                     Text(
                         text = "⚔️ $kdaText",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
             }
 
-            // Baris Ketiga (Di Bawah): Info Hero yang Dimainkan & Situasi Rumit (Agar Lega & Anti-Desak)
+            // Baris Ketiga: Hero yang Dimainkan & Situasi
             val playedHero = detail.eval.heroName
             val complexSit = detail.eval.complexSituation
             if (playedHero.isNotBlank() || complexSit.isNotBlank()) {
@@ -772,23 +611,40 @@ fun TacticalEvalCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (playedHero.isNotBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f))
-                                .padding(horizontal = 7.dp, vertical = 2.5.dp)
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                         ) {
                             Text(
                                 text = "🎭 $playedHero",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                     }
 
                     if (complexSit.isNotBlank()) {
-                        Box(
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = "⚡ $complexSit",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+            }
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
