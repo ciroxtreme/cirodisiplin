@@ -697,7 +697,9 @@ fun TacticalEvalCard(
                         )
 
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            detail.items.forEach { itemWithPrinciple ->
+                            // Filter tampilan: hanya tampilkan status Berhasil (1) atau Gagal/Blunder (0). Abaikan status N/A (2)
+                            val activeEvalItems = detail.items.filter { it.item.status == 1 || it.item.status == 0 }
+                            activeEvalItems.forEach { itemWithPrinciple ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -707,16 +709,8 @@ fun TacticalEvalCard(
                                     verticalAlignment = Alignment.Top,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    val statusIcon = when (itemWithPrinciple.item.status) {
-                                        1 -> "✅"
-                                        0 -> "❎"
-                                        else -> "➖"
-                                    }
-                                    val statusColor = when (itemWithPrinciple.item.status) {
-                                        1 -> MaterialTheme.colorScheme.onSurface
-                                        0 -> SkippedRed
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                    }
+                                    val statusIcon = if (itemWithPrinciple.item.status == 1) "✅" else "❎"
+                                    val statusColor = if (itemWithPrinciple.item.status == 1) MaterialTheme.colorScheme.onSurface else SkippedRed
                                     val isBlunder = (itemWithPrinciple.item.status == 0)
 
                                     Text(
@@ -725,7 +719,7 @@ fun TacticalEvalCard(
                                         modifier = Modifier.padding(top = 1.dp)
                                     )
                                     Text(
-                                        text = if (itemWithPrinciple.item.status == 2) "${itemWithPrinciple.principleText} (N/A)" else itemWithPrinciple.principleText,
+                                        text = itemWithPrinciple.principleText,
                                         fontSize = 12.sp,
                                         color = statusColor,
                                         fontWeight = if (isBlunder) FontWeight.SemiBold else FontWeight.Normal,
