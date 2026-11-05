@@ -645,21 +645,6 @@ fun TacticalEvalCard(
                     }
                 }
             }
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
-                                .padding(horizontal = 7.dp, vertical = 2.5.dp)
-                        ) {
-                            Text(
-                                text = "⚡ $complexSit",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    }
-                }
-            }
 
             // Bagian Detail Informasi yang Disembunyikan (Collapsible)
             AnimatedVisibility(
