@@ -167,8 +167,8 @@ fun TacticalEvalScreen(
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Header Section: Search Bar & Role Selector Chips
             item {
@@ -489,8 +489,8 @@ fun TacticalEvalCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Baris 1: Ikon Lane + MATCH #X + Tanggal & Checklist Counter
                 Row(
@@ -507,15 +507,15 @@ fun TacticalEvalCard(
                             Image(
                                 painter = painterResource(id = laneIconRes),
                                 contentDescription = detail.roleName,
-                                modifier = Modifier.size(19.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
 
                         Text(
                             text = "MATCH #${detail.eval.matchNumber}",
-                            fontSize = 13.sp,
+                            fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp,
+                            letterSpacing = 1.1.sp,
                             color = Color(0xFFC08A3E) // Champagne Gold MLBBHub
                         )
                         Text(
@@ -559,7 +559,7 @@ fun TacticalEvalCard(
                         }
                         IconButton(
                             onClick = { isExpanded = !isExpanded },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(24.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
@@ -567,19 +567,61 @@ fun TacticalEvalCard(
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .rotate(rotationState)
-                                    .size(22.dp)
+                                    .size(20.dp)
                             )
                         }
                     }
                 }
 
-                // Baris 2: Micro-Pills Status (Medali 6 Kasta + KDA)
+                // Baris 2: Micro-Pills Terpadu (Hero Avatar + Medali 6 Kasta + KDA + Situasi)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // Badge Medali Patch Baru dengan Ikon Asli
+                    val playedHero = detail.eval.heroName
+                    if (playedHero.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(start = 3.dp, end = 7.dp, top = 2.dp, bottom = 2.dp)
+                            ) {
+                                val avatarUrl = matchedHero?.avatarUrl.orEmpty()
+                                if (avatarUrl.isNotBlank()) {
+                                    SubcomposeAsyncImage(
+                                        model = ImageRequest.Builder(context)
+                                            .data(avatarUrl)
+                                            .crossfade(true)
+                                            .build(),
+                                        contentDescription = playedHero,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                    )
+                                } else {
+                                    Text(
+                                        text = "🎭",
+                                        fontSize = 10.sp
+                                    )
+                                }
+
+                                Text(
+                                    text = playedHero,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+
+                    // Badge Medali Patch Baru dengan Ikon Asli HD
                     val medalInfo = when (detail.eval.medal) {
                         "SUPREME_MVP" -> Triple("S-MVP", R.drawable.medal_supreme_mvp, Color(0xFF8B5CF6))
                         "MVP" -> Triple("MVP", R.drawable.medal_mvp, Color(0xFFF59E0B))
@@ -597,7 +639,7 @@ fun TacticalEvalCard(
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Image(
                                 painter = painterResource(id = medalInfo.second),
@@ -629,77 +671,26 @@ fun TacticalEvalCard(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
-                }
 
-                // Baris 3: Hero yang Dimainkan (Avatar Bulat 22dp + Nama) & Situasi Rumit
-                val playedHero = detail.eval.heroName
-                val complexSit = detail.eval.complexSituation
-                if (playedHero.isNotBlank() || complexSit.isNotBlank()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (playedHero.isNotBlank()) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 2.dp, bottom = 2.dp)
-                                ) {
-                                    val avatarUrl = matchedHero?.avatarUrl.orEmpty()
-                                    if (avatarUrl.isNotBlank()) {
-                                        SubcomposeAsyncImage(
-                                            model = ImageRequest.Builder(context)
-                                                .data(avatarUrl)
-                                                .crossfade(true)
-                                                .build(),
-                                            contentDescription = playedHero,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .size(22.dp)
-                                                .clip(CircleShape)
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "🎭",
-                                            fontSize = 11.sp
-                                        )
-                                    }
-
-                                    Text(
-                                        text = playedHero,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
-                        }
-
-                        if (complexSit.isNotBlank()) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                            ) {
-                                Text(
-                                    text = "⚡ $complexSit",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
+                    val complexSit = detail.eval.complexSituation
+                    if (complexSit.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = "⚡ $complexSit",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
                         }
                     }
                 }
