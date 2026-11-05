@@ -525,55 +525,23 @@ fun TacticalEvalCard(
                         )
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    // Ujung Kanan Baris 1: Hanya Tombol Buka/Tutup Detail (Bersih & Lega)
+                    IconButton(
+                        onClick = { isExpanded = !isExpanded },
+                        modifier = Modifier.size(24.dp)
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = DoneGreen.copy(alpha = 0.12f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, DoneGreen.copy(alpha = 0.25f))
-                        ) {
-                            Text(
-                                text = "✓ $passCount",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DoneGreen,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                        if (failCount > 0) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = SkippedRed.copy(alpha = 0.12f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, SkippedRed.copy(alpha = 0.25f))
-                            ) {
-                                Text(
-                                    text = "✕ $failCount",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SkippedRed,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = { isExpanded = !isExpanded },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = if (isExpanded) "Sembunyikan detail" else "Tampilkan detail",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .rotate(rotationState)
-                                    .size(20.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (isExpanded) "Sembunyikan detail" else "Tampilkan detail",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .rotate(rotationState)
+                                .size(20.dp)
+                        )
                     }
                 }
 
-                // Baris 2: Micro-Pills Terpadu (Hero Avatar + Medali 6 Kasta + KDA + Situasi)
+                // Baris 2: Micro-Pills Terpadu (Hero + Medali HD + KDA + Counter Centang/Silang)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -675,20 +643,31 @@ fun TacticalEvalCard(
                         )
                     }
 
-                    val complexSit = detail.eval.complexSituation
-                    if (complexSit.isNotBlank()) {
+                    // Counter Checklist Taktis: Diturunkan ke Baris 2
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = DoneGreen.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DoneGreen.copy(alpha = 0.25f))
+                    ) {
+                        Text(
+                            text = "✓ $passCount",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DoneGreen,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                    if (failCount > 0) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            color = SkippedRed.copy(alpha = 0.12f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, SkippedRed.copy(alpha = 0.25f))
                         ) {
                             Text(
-                                text = "⚡ $complexSit",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                text = "✕ $failCount",
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = SkippedRed,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -752,6 +731,41 @@ fun TacticalEvalCard(
                                         fontWeight = if (isBlunder) FontWeight.SemiBold else FontWeight.Normal,
                                         modifier = Modifier.weight(1f)
                                     )
+                                }
+                            }
+                        }
+
+                        // Situasi Rumit Gameplay (Dipindahkan ke Dalam Detail Evaluasi)
+                        if (detail.eval.complexSituation.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "⚡",
+                                        fontSize = 13.sp
+                                    )
+                                    Column {
+                                        Text(
+                                            text = "SITUASI RUMIT GAMEPLAY",
+                                            fontSize = 9.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.5.sp,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = detail.eval.complexSituation,
+                                            fontSize = 11.5.sp,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                 }
                             }
                         }
