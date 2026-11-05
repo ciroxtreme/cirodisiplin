@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.draw.rotate
@@ -426,9 +427,40 @@ private fun LaneFolderDetailScreen(
     onSelectHero: (HeroPlaybook) -> Unit,
     onSaveLaneNote: (String) -> Unit
 ) {
+    // Parser pemisah catatan umum dan penjelasan hero
+    val delimiter = "\n---PENJELASAN_HERO---\n"
+    val initialGeneral = remember(laneNote.generalNotes) {
+        if (laneNote.generalNotes.contains(delimiter)) {
+            laneNote.generalNotes.substringBefore(delimiter).trim()
+        } else {
+            laneNote.generalNotes.trim()
+        }
+    }
+    val initialHeroExplanation = remember(laneNote.generalNotes) {
+        if (laneNote.generalNotes.contains(delimiter)) {
+            laneNote.generalNotes.substringAfter(delimiter).trim()
+        } else {
+            ""
+        }
+    }
+
     var isEditingGeneralNotes by remember { mutableStateOf(false) }
     var isNotesVisible by remember { mutableStateOf(false) } // Default tersembunyi / collapse sesuai permintaan Tuan Ciro
-    var notesText by remember(laneNote.generalNotes) { mutableStateOf(laneNote.generalNotes) }
+    var notesText by remember(initialGeneral) { mutableStateOf(initialGeneral) }
+
+    var isEditingHeroExplanation by remember { mutableStateOf(false) }
+    var isHeroExplanationVisible by remember { mutableStateOf(false) }
+    var heroExplanationText by remember(initialHeroExplanation) { mutableStateOf(initialHeroExplanation) }
+
+    fun saveCombinedNotes(updatedGeneral: String, updatedHeroExp: String) {
+        val combined = if (updatedHeroExp.isNotBlank()) {
+            "${updatedGeneral.trim()}$delimiter${updatedHeroExp.trim()}"
+        } else {
+            updatedGeneral.trim()
+        }
+        onSaveLaneNote(combined)
+    }
+
     var selectedTagFilter by remember { mutableStateOf<String?>(null) } // null = Semua Tag
     var localSearchQuery by remember { mutableStateOf("") }
 
@@ -538,7 +570,7 @@ private fun LaneFolderDetailScreen(
                                 isNotesVisible = true
                             }
                             if (isEditingGeneralNotes) {
-                                onSaveLaneNote(notesText)
+                                saveCombinedNotes(notesText, heroExplanationText)
                             }
                             isEditingGeneralNotes = !isEditingGeneralNotes
                         },
@@ -591,6 +623,111 @@ private fun LaneFolderDetailScreen(
                                 text = if (notesText.isNotBlank()) notesText else "Belum ada catatan umum. Tap icon pensil di atas untuk menulis mindset lane ini.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (notesText.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 1b. [PENJELASAN HERO FOLDER]
+        val heroExpChevronRotation by animateFloatAsState(
+            targetValue = if (isHeroExplanationVisible) 180f else 0f,
+            label = "lane_hero_exp_chevron"
+        )
+
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp)
+                .clickable {
+                    if (!isEditingHeroExplanation) {
+                        isHeroExplanationVisible = !isHeroExplanationVisible
+                    }
+                }
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Penjelasan Hero",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    // Tombol Edit
+                    IconButton(
+                        onClick = {
+                            if (!isHeroExplanationVisible) {
+                                isHeroExplanationVisible = true
+                            }
+                            if (isEditingHeroExplanation) {
+                                saveCombinedNotes(notesText, heroExplanationText)
+                            }
+                            isEditingHeroExplanation = !isEditingHeroExplanation
+                        },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isEditingHeroExplanation) Icons.Default.Check else Icons.Default.Edit,
+                            contentDescription = if (isEditingHeroExplanation) "Selesai" else "Edit",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Tombol Toggle Hide / Show Penjelasan Hero
+                    IconButton(
+                        onClick = { isHeroExplanationVisible = !isHeroExplanationVisible },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (isHeroExplanationVisible) "Sembunyikan Penjelasan" else "Tampilkan Penjelasan",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .rotate(heroExpChevronRotation)
+                        )
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = isHeroExplanationVisible,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column(modifier = Modifier.padding(top = 8.dp)) {
+                        if (isEditingHeroExplanation) {
+                            OutlinedTextField(
+                                value = heroExplanationText,
+                                onValueChange = { heroExplanationText = it },
+                                label = { Text("Tulis penjelasan & klasifikasi hero di sini") },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 3,
+                                maxLines = 10,
+                                colors = OutlinedTextFieldDefaults.colors()
+                            )
+                        } else {
+                            Text(
+                                text = if (heroExplanationText.isNotBlank()) heroExplanationText else "Belum ada penjelasan hero. Tap icon pensil di atas untuk menulis penjelasan hero ${lane.title}.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (heroExplanationText.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                         }
                     }
