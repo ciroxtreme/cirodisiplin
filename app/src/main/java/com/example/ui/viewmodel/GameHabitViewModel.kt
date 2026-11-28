@@ -1,5 +1,7 @@
 package com.example.ui.viewmodel
 
+import com.example.sync.AutoBackupManager
+
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -248,6 +250,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 complexSituation = complexSituation
             )
             showToast("✅ Evaluasi Match disimpan!")
+            val tTitle = if (heroName.isNotBlank()) "Evaluasi Taktikal: $heroName ($gameName)" else "Evaluasi Taktikal ($gameName)"
+            triggerCloudBackup(title = tTitle, action = "match")
         }
     }
 
@@ -277,6 +281,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 complexSituation = complexSituation
             )
             showToast("✅ Evaluasi diperbarui!")
+            val tTitle = if (heroName.isNotBlank()) "Update Evaluasi: $heroName" else "Update Evaluasi Taktikal"
+            triggerCloudBackup(title = tTitle, action = "match")
         }
     }
 
@@ -284,6 +290,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _tacticalRepo.deleteMatchEval(evalId)
             showToast("Evaluasi Match dihapus!")
+            triggerCloudBackup(title = "Hapus Evaluasi #$evalId", action = "delete")
         }
     }
 
@@ -943,6 +950,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 _editingMatchDetail.value = null
                 _isLoggingOpen.value = false
                 showToast("Match #${editTarget.matchLog.matchNumber} berhasil diperbarui!")
+                triggerCloudBackup(title = "Match #${editTarget.matchLog.matchNumber} diperbarui", action = "match")
             } else {
                 repository.logMatch(
                     gameGroupId = gameId,
@@ -954,6 +962,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 prefs.edit().putLong("last_used_game_id", gameId).apply()
                 _isLoggingOpen.value = false
                 showToast("Match berhasil dicatat!")
+                triggerCloudBackup(title = "Catat Match Baru", action = "match")
 
                 // Hitung tier profil terbaru secara deterministik
                 val latestMatches = repository.matchDetails.first()
@@ -972,6 +981,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             repository.deleteMatch(matchLogId)
             showToast("Catatan match dihapus")
+            triggerCloudBackup(title = "Hapus Match #$matchLogId", action = "delete")
         }
     }
 
@@ -1041,6 +1051,25 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun showToast(msg: String) {
         _userMessage.value = msg
+    }
+
+
+    fun triggerCloudBackup(title: String = "Data Disiplin", action: String = "save", isManual: Boolean = false) {
+        viewModelScope.launch {
+            val settings = ExportImportHelper.AppSettingsBackup(
+                customOutcomes = _customMatchOutcomes.value,
+                rankSettings = _rankSettings.value,
+                matchFilterMode = _matchFilterMode.value.name
+            )
+            val json = repository.exportDataJson(settings)
+            AutoBackupManager.triggerAutoBackup(
+                context = getApplication(),
+                jsonBackup = json,
+                itemTitle = title,
+                action = action,
+                isManual = isManual
+            )
+        }
     }
 
     fun exportData(onReady: (String) -> Unit) {
