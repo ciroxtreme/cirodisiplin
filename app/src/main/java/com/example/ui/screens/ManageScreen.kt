@@ -80,6 +80,7 @@ import com.example.ui.theme.DoneGreen
 import com.example.ui.theme.DoneGreenContainer
 import com.example.util.ApkExtractorHelper
 import com.example.util.ExtractedApkResult
+import com.example.sync.AutoBackupManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -744,7 +745,15 @@ fun ManageScreen(
                         // Tombol 0: Backup Online Instan ke Telegram & Google Drive (Fitur Unggulan)
                         Button(
                             onClick = {
-                                viewModel.triggerCloudBackup(title = "Cadangan Manual (Tombol Online)", action = "manual", isManual = true)
+                                onExportData { json ->
+                                    AutoBackupManager.triggerAutoBackup(
+                                        context = context,
+                                        jsonBackup = json,
+                                        itemTitle = "Cadangan Manual (Tombol Online)",
+                                        action = "manual",
+                                        isManual = true
+                                    )
+                                }
                             },
                             shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(
