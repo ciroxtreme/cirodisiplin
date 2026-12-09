@@ -2065,7 +2065,8 @@ private fun HeroDetailPlaybookScreen(
             placeholder = "Contoh: Skill 2 (dash) -> Skill 1 (slow) -> Ultimate -> Basic Attack spam...",
             value = combosText,
             onValueChange = { combosText = it },
-            accentColor = Color(0xFFFFD600)
+            accentColor = Color(0xFFFFD600),
+            allowMaximize = true
         )
 
         Spacer(modifier = Modifier.height(14.dp))
