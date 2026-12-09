@@ -136,10 +136,12 @@ fun MatchItemCard(
                         )
                     }
 
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        // Baris 1: Nama Game penuh + ResultBadge di kanan
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
                                 text = game?.name ?: "Game Dihapus",
@@ -150,45 +152,39 @@ fun MatchItemCard(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(5.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp)
-                            ) {
-                                Text(
-                                    text = "Match #${matchDetail.matchLog.matchNumber}",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            matchDetail.matchLog.matchResult?.let { result ->
+                                Spacer(modifier = Modifier.width(6.dp))
+                                ResultBadge(result = result)
                             }
                         }
-                        Text(
-                            text = formattedDate,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        // Baris 2: Match #N • Tanggal + Panah Expand di kanan
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Match #${matchDetail.matchLog.matchNumber} • $formattedDate",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = "Expand details",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .rotate(rotationState)
+                                    .size(18.dp)
+                            )
+                        }
                     }
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                // Match Result Badge (Optional)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    matchDetail.matchLog.matchResult?.let { result ->
-                        ResultBadge(result = result)
-                        Spacer(modifier = Modifier.width(4.dp))
-                    }
-
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Expand details",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .rotate(rotationState)
-                            .size(20.dp)
-                    )
                 }
             }
 
