@@ -1155,6 +1155,39 @@ private fun HeroDetailPlaybookScreen(
             ccVal != hero.crowdControl ||
             isPinnedVal != hero.isPinned
 
+    fun buildUpdatedHero() = hero.copy(
+        roleLane = formattedLanes,
+        tags = formattedTags,
+        strongAgainst = formattedStrong,
+        strongAgainstNotes = strongNotesText,
+        weakAgainst = formattedWeak,
+        weakAgainstNotes = weakNotesText,
+        dos = dosText,
+        donts = dontsText,
+        combos = combosText,
+        coreItems = itemsText,
+        durability = durabilityVal,
+        offense = offenseVal,
+        crowdControl = ccVal,
+        isPinned = isPinnedVal,
+        updatedAt = System.currentTimeMillis()
+    )
+
+    // Auto-save debounce setiap kali ada perubahan agar tidak hilang saat keluar/backup
+    LaunchedEffect(
+        hasChanges,
+        dosText, dontsText, combosText, itemsText,
+        formattedLanes, formattedTags,
+        formattedStrong, strongNotesText,
+        formattedWeak, weakNotesText,
+        durabilityVal, offenseVal, ccVal, isPinnedVal
+    ) {
+        if (hasChanges) {
+            kotlinx.coroutines.delay(800)
+            onSave(buildUpdatedHero())
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1168,7 +1201,10 @@ private fun HeroDetailPlaybookScreen(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = {
+                if (hasChanges) onSave(buildUpdatedHero())
+                onBack()
+            }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Kembali"
@@ -1182,24 +1218,7 @@ private fun HeroDetailPlaybookScreen(
             Spacer(modifier = Modifier.weight(1f))
             Button(
                 onClick = {
-                    onSave(
-                        hero.copy(
-                            roleLane = formattedLanes,
-                            tags = formattedTags,
-                            strongAgainst = formattedStrong,
-                            strongAgainstNotes = strongNotesText,
-                            weakAgainst = formattedWeak,
-                            weakAgainstNotes = weakNotesText,
-                            dos = dosText,
-                            donts = dontsText,
-                            combos = combosText,
-                            coreItems = itemsText,
-                            durability = durabilityVal,
-                            offense = offenseVal,
-                            crowdControl = ccVal,
-                            isPinned = isPinnedVal
-                        )
-                    )
+                    onSave(buildUpdatedHero())
                 },
                 enabled = hasChanges,
                 shape = RoundedCornerShape(12.dp),
