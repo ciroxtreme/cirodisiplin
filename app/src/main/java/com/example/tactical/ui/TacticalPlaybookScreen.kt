@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -50,6 +51,10 @@ import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -526,7 +531,16 @@ private fun LaneFolderDetailScreen(
             }
         }
 
-        // 1. [CATATAN UMUM FOLDER]
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(bottom = 76.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    // 1. [CATATAN UMUM FOLDER]
         val chevronRotation by animateFloatAsState(
             targetValue = if (isNotesVisible) 180f else 0f,
             label = "lane_notes_chevron"
@@ -816,40 +830,37 @@ private fun LaneFolderDetailScreen(
             )
         )
 
+        }
+        }
+
         // 4. [GRID HEROES]
         if (filteredHeroes.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 24.dp),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                Text(
-                    text = "Tidak ada hero yang sesuai filter tag / pencarian.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 76.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(filteredHeroes, key = { it.heroId }) { hero ->
-                    HeroGridItemCard(
-                        hero = hero,
-                        onClick = { onSelectHero(hero) }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 24.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Text(
+                        text = "Tidak ada hero yang sesuai filter tag / pencarian.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
+        } else {
+            items(filteredHeroes, key = { it.heroId }) { hero ->
+                HeroGridItemCard(
+                    hero = hero,
+                    onClick = { onSelectHero(hero) }
+                )
+            }
+        }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroGridItemCard(
     hero: HeroPlaybook,
@@ -865,123 +876,165 @@ private fun HeroGridItemCard(
 
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         modifier = Modifier
             .fillMaxWidth()
+            .aspectRatio(0.78f)
             .clickable(onClick = onClick)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(6.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                SubcomposeAsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(hero.avatarUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = hero.heroName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    loading = {
-                        Box(contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                        }
-                    },
-                    error = {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = hero.heroName.take(1),
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(hero.avatarUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = hero.heroName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                loading = {
+                    Box(contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                     }
-                )
-
-                // Badge Sematkan (Pin) di sudut kiri atas avatar
-                if (hero.isPinned) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(4.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f))
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-                    ) {
+                },
+                error = {
+                    Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = "📌",
-                            fontSize = 9.sp
+                            text = hero.heroName.take(1),
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
+            )
 
-                // Indikator jika ada catatan taktis
-                if (hasNotes) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp)
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF00E676))
-                            .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            // Gradient gelap halus di bagian bawah untuk teks nama & tag
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.55f)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.88f)
+                            )
+                        )
+                    )
+            )
+
+            // Badge Sematkan (Pin) di sudut kiri atas
+            if (hero.isPinned) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f))
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "📌",
+                        fontSize = 9.sp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            // Indikator jika ada catatan taktis
+            if (hasNotes) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF00E676))
+                        .border(1.5.dp, Color.Black.copy(alpha = 0.5f), CircleShape)
+                )
+            }
 
-            // Nama Hero - wrap rapi, anti-terpotong jelek
-            Text(
-                text = hero.heroName,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Menampilkan badge Tag jika ada
-            if (tagsList.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.Center,
-                    maxItemsInEachRow = 2,
+            // Nama Hero + 1 baris Tag Pill berwarna di bagian bawah
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = hero.heroName,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    tagsList.take(2).forEach { tag ->
+                )
+
+                if (tagsList.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        val firstTag = tagsList.first()
+                        val tagColor = remember(firstTag) { getTagPillColor(firstTag) }
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
-                            modifier = Modifier.padding(1.dp)
+                            shape = RoundedCornerShape(6.dp),
+                            color = tagColor.copy(alpha = 0.9f),
+                            modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Text(
-                                text = tag,
+                                text = firstTag,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.5.dp)
                             )
+                        }
+
+                        if (tagsList.size > 1) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = Color.White.copy(alpha = 0.22f)
+                            ) {
+                                Text(
+                                    text = "+${tagsList.size - 1}",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.5.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+private fun getTagPillColor(tag: String): Color {
+    val palette = listOf(
+        Color(0xFF00897B), // Teal
+        Color(0xFF1E88E5), // Blue
+        Color(0xFFE53935), // Red
+        Color(0xFF8E24AA), // Purple
+        Color(0xFFD81B60), // Pink
+        Color(0xFFFB8C00), // Orange
+        Color(0xFF43A047), // Green
+        Color(0xFF3949AB)  // Indigo
+    )
+    val idx = (tag.lowercase().hashCode() and 0x7FFFFFFF) % palette.size
+    return palette[idx]
 }
 
 // -------------------------------------------------------------
@@ -1986,7 +2039,8 @@ private fun HeroDetailPlaybookScreen(
             placeholder = "Contoh: Jaga jarak di belakang tank, poke musuh dengan skill 1, perhatikan minimap...",
             value = dosText,
             onValueChange = { dosText = it },
-            accentColor = Color(0xFF00E676)
+            accentColor = Color(0xFF00E676),
+            allowMaximize = true
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -1998,7 +2052,8 @@ private fun HeroDetailPlaybookScreen(
             placeholder = "Contoh: Jangan face-check semak tanpa skill, jangan buang spell kabur untuk ofensif konyol...",
             value = dontsText,
             onValueChange = { dontsText = it },
-            accentColor = Color(0xFFFF5252)
+            accentColor = Color(0xFFFF5252),
+            allowMaximize = true
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -2022,7 +2077,8 @@ private fun HeroDetailPlaybookScreen(
             placeholder = "Contoh: Core: Demon Hunter Sword + Golden Staff. Counter: Beli Wind of Nature jika musuh assassin physical...",
             value = itemsText,
             onValueChange = { itemsText = it },
-            accentColor = Color(0xFF00B0FF)
+            accentColor = Color(0xFF00B0FF),
+            allowMaximize = true
         )
 
         Spacer(modifier = Modifier.height(80.dp))
@@ -2287,8 +2343,11 @@ private fun TacticInputCard(
     placeholder: String,
     value: String,
     onValueChange: (String) -> Unit,
-    accentColor: Color
+    accentColor: Color,
+    allowMaximize: Boolean = false
 ) {
+    var isMaximized by remember { mutableStateOf(false) }
+
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -2298,7 +2357,9 @@ private fun TacticInputCard(
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
             ) {
                 Text(text = iconText, fontSize = 16.sp)
                 Spacer(modifier = Modifier.width(6.dp))
@@ -2306,8 +2367,22 @@ private fun TacticInputCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
+                if (allowMaximize) {
+                    IconButton(
+                        onClick = { isMaximized = true },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.OpenInFull,
+                            contentDescription = "Perbesar",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
             }
 
             OutlinedTextField(
@@ -2323,6 +2398,70 @@ private fun TacticInputCard(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 )
             )
+        }
+    }
+
+    if (isMaximized) {
+        Dialog(
+            onDismissRequest = { isMaximized = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                modifier = Modifier
+                    .fillMaxWidth(0.95f)
+                    .fillMaxHeight(0.82f)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                    ) {
+                        Text(text = iconText, fontSize = 18.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = { isMaximized = false }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Tutup"
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        placeholder = { Text(placeholder, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = accentColor,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { isMaximized = false },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("Selesai")
+                    }
+                }
+            }
         }
     }
 }
