@@ -814,6 +814,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     private val _loggingNotes = MutableStateFlow("")
     val loggingNotes: StateFlow<String> = _loggingNotes.asStateFlow()
 
+    private val _loggingEmotion = MutableStateFlow<String?>(null) // "TANPA_RASA", "MEDIUM", "HYPER"
+    val loggingEmotion: StateFlow<String?> = _loggingEmotion.asStateFlow()
+
     fun openLogMatchDialog() {
         _editingMatchDetail.value = null
         val lastUsed = prefs.getLong("last_used_game_id", -1L)
@@ -828,6 +831,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingTimestamp.value = System.currentTimeMillis()
         _loggingResult.value = null
         _loggingNotes.value = ""
+        _loggingEmotion.value = null
 
         initRuleSelectionsForGame(defaultGameId)
         _isLoggingOpen.value = true
@@ -839,6 +843,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingTimestamp.value = matchDetail.matchLog.timestamp
         _loggingResult.value = matchDetail.matchLog.matchResult
         _loggingNotes.value = matchDetail.matchLog.notes ?: ""
+        _loggingEmotion.value = matchDetail.matchLog.emotionLevel
 
         val map = matchDetail.ruleStatuses.associate { it.ruleItem.id to it.isDone }.toMutableMap()
         // Also ensure any newly added rules for this game are present (defaulting to false if unrecorded)
@@ -922,6 +927,10 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _tierUpEvent.value = null
     }
 
+    fun setLoggingEmotion(emotion: String?) {
+        _loggingEmotion.value = if (_loggingEmotion.value == emotion) null else emotion
+    }
+
     fun setLoggingNotes(notes: String) {
         _loggingNotes.value = notes
     }
@@ -931,6 +940,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         val timestamp = _loggingTimestamp.value
         val result = _loggingResult.value
         val notes = _loggingNotes.value.trim().ifEmpty { null }
+        val emotion = _loggingEmotion.value
         val selections = _loggingRuleSelections.value
         val editTarget = _editingMatchDetail.value
 
@@ -945,6 +955,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                     timestamp = timestamp,
                     matchResult = result,
                     notes = notes,
+                    emotionLevel = emotion,
                     ruleSelections = selections
                 )
                 _editingMatchDetail.value = null
@@ -957,6 +968,7 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                     timestamp = timestamp,
                     matchResult = result,
                     notes = notes,
+                    emotionLevel = emotion,
                     ruleSelections = selections
                 )
                 prefs.edit().putLong("last_used_game_id", gameId).apply()

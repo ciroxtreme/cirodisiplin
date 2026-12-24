@@ -15,5 +15,6 @@ data class MatchLog(
     val gameGroupId: Long,
     val timestamp: Long = System.currentTimeMillis(),
     val matchResult: String? = null, // "WIN", "LOSE", "DRAW", or null
-    val notes: String? = null
+    val notes: String? = null,
+    val emotionLevel: String? = null // "TANPA_RASA", "MEDIUM", "HYPER", or null
 )

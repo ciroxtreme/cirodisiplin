@@ -104,6 +104,8 @@ fun LogMatchSheet(
     onSetTimestamp: (Long) -> Unit,
     notes: String,
     onSetNotes: (String) -> Unit,
+    emotionLevel: String? = null,
+    onSelectEmotion: (String?) -> Unit = {},
     isEditing: Boolean = false,
     editingMatchNumber: Int? = null,
     customOutcomes: List<String> = emptyList(),
@@ -607,6 +609,54 @@ fun LogMatchSheet(
                                 Spacer(modifier = Modifier.weight(1f))
                             }
                         }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Level Emosi: Tanpa Rasa - Medium - Hyper
+            Text(
+                text = "LEVEL EMOSI",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "TANPA_RASA" to "Tanpa Rasa",
+                    "MEDIUM" to "Medium",
+                    "HYPER" to "Hyper"
+                ).forEach { (value, label) ->
+                    val isSelected = emotionLevel == value
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            )
+                            .border(
+                                width = if (isSelected) 1.2.dp else 0.5.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable { onSelectEmotion(value) }
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }

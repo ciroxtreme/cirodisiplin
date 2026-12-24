@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                 val loggingGameId by viewModel.loggingGameId.collectAsStateWithLifecycle()
                 val ruleSelections by viewModel.loggingRuleSelections.collectAsStateWithLifecycle()
                 val matchResult by viewModel.loggingResult.collectAsStateWithLifecycle()
+                val loggingEmotion by viewModel.loggingEmotion.collectAsStateWithLifecycle()
                 val loggingTimestamp by viewModel.loggingTimestamp.collectAsStateWithLifecycle()
                 val loggingNotes by viewModel.loggingNotes.collectAsStateWithLifecycle()
 
@@ -280,6 +281,8 @@ class MainActivity : ComponentActivity() {
                             onSetTimestamp = { viewModel.setLoggingTimestamp(it) },
                             notes = loggingNotes,
                             onSetNotes = { viewModel.setLoggingNotes(it) },
+                            emotionLevel = loggingEmotion,
+                            onSelectEmotion = { viewModel.setLoggingEmotion(it) },
                             isEditing = editingMatchDetail != null,
                             editingMatchNumber = editingMatchDetail?.matchLog?.matchNumber,
                             customOutcomes = customOutcomes,
