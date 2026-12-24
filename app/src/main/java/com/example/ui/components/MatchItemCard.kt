@@ -266,6 +266,20 @@ fun MatchItemCard(
                         modifier = Modifier.padding(vertical = 2.dp)
                     )
 
+                    matchDetail.matchLog.emotionLevel?.let { emotion ->
+                        Text(
+                            text = "Level Emosi: " + when (emotion) {
+                                "TANPA_RASA" -> "Tanpa Rasa"
+                                "MEDIUM" -> "Medium"
+                                "HYPER" -> "Hyper"
+                                else -> emotion
+                            },
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
                     matchDetail.ruleStatuses.forEach { item ->
                         val ruleColor = IconHelper.parseColor(item.ruleItem.colorHex)
                         val ruleIcon = IconHelper.getIconVector(item.ruleItem.iconName)
