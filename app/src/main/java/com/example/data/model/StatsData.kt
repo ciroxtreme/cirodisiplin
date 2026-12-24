@@ -72,6 +72,15 @@ data class WinLossStats(
     val unrecordedResultCount: Int
 )
 
+data class EmotionStat(
+    val emotionLevel: String,
+    val label: String,
+    val matchCount: Int,
+    val compliancePercentage: Int,
+    val winCount: Int,
+    val loseCount: Int
+)
+
 data class OverallStats(
     val totalMatches: Int,
     val totalRulesChecked: Int,
@@ -82,5 +91,6 @@ data class OverallStats(
     val mostSkippedRule: RuleStat?,
     val winLossStats: WinLossStats,
     val comparisons: Map<ComparisonPeriod, TrendComparison> = emptyMap(),
-    val outcomeStats: List<OutcomeComplianceStat> = emptyList()
+    val outcomeStats: List<OutcomeComplianceStat> = emptyList(),
+    val emotionStats: List<EmotionStat> = emptyList()
 )

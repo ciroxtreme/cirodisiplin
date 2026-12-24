@@ -13,6 +13,7 @@ import com.example.data.model.ComparisonPeriod
 import com.example.data.model.GameGroup
 import com.example.data.model.MatchDetail
 import com.example.data.model.OutcomeComplianceStat
+import com.example.data.model.EmotionStat
 import com.example.data.model.OverallStats
 import com.example.data.model.PeriodMetric
 import com.example.data.model.RankProfile
@@ -619,7 +620,24 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 unrecordedResultCount = unrecordedCount
             ),
             comparisons = comparisons,
-            outcomeStats = outcomeStats
+            outcomeStats = outcomeStats,
+            emotionStats = listOf(
+                "TANPA_RASA" to "Tanpa Rasa",
+                "MEDIUM" to "Medium",
+                "HYPER" to "Hyper"
+            ).map { (level, label) ->
+                val ms = filtered.filter { it.matchLog.emotionLevel == level }
+                val totalR = ms.sumOf { it.ruleStatuses.size }
+                val doneR = ms.sumOf { m -> m.ruleStatuses.count { it.isDone } }
+                EmotionStat(
+                    emotionLevel = level,
+                    label = label,
+                    matchCount = ms.size,
+                    compliancePercentage = if (totalR > 0) ((doneR.toFloat() / totalR) * 100).toInt() else 0,
+                    winCount = ms.count { it.matchLog.matchResult == "WIN" },
+                    loseCount = ms.count { it.matchLog.matchResult == "LOSE" }
+                )
+            }
         )
     }
 

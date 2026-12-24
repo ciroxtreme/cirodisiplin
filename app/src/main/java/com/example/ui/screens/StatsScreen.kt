@@ -83,6 +83,7 @@ fun StatsScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedComparisonPeriod by remember { mutableStateOf(ComparisonPeriod.WEEK) }
+    var showEmotion by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -150,8 +151,65 @@ fun StatsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(2.dp))
+        // Dua kotak: Kepatuhan / Emosi
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(false to "Kepatuhan", true to "Emosi").forEach { (value, label) ->
+                val isSelected = showEmotion == value
+                Box(
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                        .clickable { showEmotion = value }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
 
+        if (showEmotion) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 90.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(stats.emotionStats) { e ->
+                    Card(shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(e.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${e.compliancePercentage}%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Text("${e.matchCount} match · menang ${e.winCount} kalah ${e.loseCount}",
+                                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                item {
+                    val tanpa = stats.emotionStats.firstOrNull { it.emotionLevel == "TANPA_RASA" }
+                    val hyper = stats.emotionStats.firstOrNull { it.emotionLevel == "HYPER" }
+                    if (tanpa != null && hyper != null && tanpa.matchCount > 0 && hyper.matchCount > 0) {
+                        val diff = tanpa.compliancePercentage - hyper.compliancePercentage
+                        Text(
+                            if (diff > 0) "Pas Hyper kepatuhanmu turun $diff% dibanding Tanpa Rasa."
+                            else if (diff < 0) "Pas Hyper kepatuhanmu malah naik ${-diff}% dibanding Tanpa Rasa."
+                            else "Kepatuhanmu sama aja pas Hyper dan Tanpa Rasa.",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        Text("Catat match dengan level emosi dulu biar kelihatan pengaruhnya.",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        } else {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -316,6 +374,7 @@ fun StatsScreen(
                     RuleStatRowCard(ruleStat = ruleStat)
                 }
             }
+        }
         }
     }
 }
@@ -955,3 +1014,4 @@ private fun RuleStatRowCard(ruleStat: RuleStat) {
         }
     }
 }
+
