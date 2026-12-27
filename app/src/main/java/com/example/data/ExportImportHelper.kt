@@ -78,6 +78,7 @@ object ExportImportHelper {
             obj.put("timestamp", m.timestamp)
             if (m.matchResult != null) obj.put("matchResult", m.matchResult)
             if (m.notes != null) obj.put("notes", m.notes)
+            if (m.emotionLevel != null) obj.put("emotionLevel", m.emotionLevel)
             matchesArr.put(obj)
         }
         root.put("matchLogs", matchesArr)
@@ -317,7 +318,8 @@ object ExportImportHelper {
                     gameGroupId = obj.getLong("gameGroupId"),
                     timestamp = obj.optLong("timestamp", System.currentTimeMillis()),
                     matchResult = if (obj.has("matchResult") && !obj.isNull("matchResult")) obj.getString("matchResult") else null,
-                    notes = if (obj.has("notes") && !obj.isNull("notes")) obj.getString("notes") else null
+                    notes = if (obj.has("notes") && !obj.isNull("notes")) obj.getString("notes") else null,
+                    emotionLevel = if (obj.has("emotionLevel") && !obj.isNull("emotionLevel")) obj.getString("emotionLevel") else null
                 )
             )
         }
