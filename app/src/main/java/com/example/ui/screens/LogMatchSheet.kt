@@ -177,6 +177,7 @@ fun LogMatchSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = false, // geser ke bawah tidak menutup sheet
         containerColor = MaterialTheme.colorScheme.surface,
         dragHandle = {
             Box(
