@@ -16,5 +16,7 @@ data class MatchLog(
     val timestamp: Long = System.currentTimeMillis(),
     val matchResult: String? = null, // "WIN", "LOSE", "DRAW", or null
     val notes: String? = null,
-    val emotionLevel: String? = null // "TANPA_RASA", "MEDIUM", "HYPER", or null
+    val emotionLevel: String? = null, // "TANPA_RASA", "MEDIUM", "HYPER", or null
+    val matchMode: String? = null, // "BIASA", "KONSTAN", or null
+    val constantCount: Int? = null
 )

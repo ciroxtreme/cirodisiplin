@@ -854,6 +854,11 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     private val _loggingEmotion = MutableStateFlow<String?>(null) // "TANPA_RASA", "MEDIUM", "HYPER"
     val loggingEmotion: StateFlow<String?> = _loggingEmotion.asStateFlow()
 
+    private val _loggingMode = MutableStateFlow("BIASA") // "BIASA", "KONSTAN"
+    val loggingMode: StateFlow<String> = _loggingMode.asStateFlow()
+    private val _loggingConstantCount = MutableStateFlow("")
+    val loggingConstantCount: StateFlow<String> = _loggingConstantCount.asStateFlow()
+
     fun openLogMatchDialog() {
         _editingMatchDetail.value = null
         val lastUsed = prefs.getLong("last_used_game_id", -1L)
@@ -869,6 +874,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingResult.value = null
         _loggingNotes.value = ""
         _loggingEmotion.value = null
+        _loggingMode.value = "BIASA"
+        _loggingConstantCount.value = ""
 
         initRuleSelectionsForGame(defaultGameId)
         _isLoggingOpen.value = true
@@ -881,6 +888,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingResult.value = matchDetail.matchLog.matchResult
         _loggingNotes.value = matchDetail.matchLog.notes ?: ""
         _loggingEmotion.value = matchDetail.matchLog.emotionLevel
+        _loggingMode.value = matchDetail.matchLog.matchMode ?: "BIASA"
+        _loggingConstantCount.value = matchDetail.matchLog.constantCount?.toString() ?: ""
 
         val map = matchDetail.ruleStatuses.associate { it.ruleItem.id to it.isDone }.toMutableMap()
         // Also ensure any newly added rules for this game are present (defaulting to false if unrecorded)
@@ -968,6 +977,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         _loggingEmotion.value = if (_loggingEmotion.value == emotion) null else emotion
     }
 
+    fun setLoggingMode(mode: String) { _loggingMode.value = mode }
+    fun setLoggingConstantCount(v: String) { _loggingConstantCount.value = v.filter { it.isDigit() } }
+
     fun setLoggingNotes(notes: String) {
         _loggingNotes.value = notes
     }
@@ -978,6 +990,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
         val result = _loggingResult.value
         val notes = _loggingNotes.value.trim().ifEmpty { null }
         val emotion = _loggingEmotion.value
+        val mode = _loggingMode.value
+        val constantCount = if (mode == "KONSTAN") _loggingConstantCount.value.toIntOrNull() else null
         val selections = _loggingRuleSelections.value
         val editTarget = _editingMatchDetail.value
 
@@ -993,6 +1007,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                     matchResult = result,
                     notes = notes,
                     emotionLevel = emotion,
+                    matchMode = mode,
+                    constantCount = constantCount,
                     ruleSelections = selections
                 )
                 _editingMatchDetail.value = null
@@ -1006,6 +1022,8 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                     matchResult = result,
                     notes = notes,
                     emotionLevel = emotion,
+                    matchMode = mode,
+                    constantCount = constantCount,
                     ruleSelections = selections
                 )
                 prefs.edit().putLong("last_used_game_id", gameId).apply()

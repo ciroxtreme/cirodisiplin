@@ -280,6 +280,14 @@ fun MatchItemCard(
                         )
                     }
 
+                    if (matchDetail.matchLog.matchMode == "KONSTAN") {
+                        Text(
+                            text = "Mode Konstan: ${matchDetail.matchLog.constantCount ?: 0}x tanpa berhenti",
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
                     matchDetail.ruleStatuses.forEach { item ->
                         val ruleColor = IconHelper.parseColor(item.ruleItem.colorHex)
                         val ruleIcon = IconHelper.getIconVector(item.ruleItem.iconName)

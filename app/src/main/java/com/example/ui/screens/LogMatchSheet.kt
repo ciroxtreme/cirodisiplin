@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +108,10 @@ fun LogMatchSheet(
     onSetNotes: (String) -> Unit,
     emotionLevel: String? = null,
     onSelectEmotion: (String?) -> Unit = {},
+    matchMode: String = "BIASA",
+    onSelectMode: (String) -> Unit = {},
+    constantCount: String = "",
+    onSetConstantCount: (String) -> Unit = {},
     isEditing: Boolean = false,
     editingMatchNumber: Int? = null,
     customOutcomes: List<String> = emptyList(),
@@ -659,6 +665,40 @@ fun LogMatchSheet(
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(text = "MODE MATCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("BIASA" to "Biasa", "KONSTAN" to "Konstan").forEach { (value, label) ->
+                    val isSelected = matchMode == value
+                    Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        .border(width = if (isSelected) 1.2.dp else 0.5.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                            shape = RoundedCornerShape(10.dp))
+                        .clickable { onSelectMode(value) }
+                        .padding(horizontal = 6.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(text = label, fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+            if (matchMode == "KONSTAN") {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = constantCount,
+                    onValueChange = onSetConstantCount,
+                    label = { Text("Jumlah match tanpa berhenti") },
+                    placeholder = { Text("Contoh: 5") },
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -79,6 +79,8 @@ object ExportImportHelper {
             if (m.matchResult != null) obj.put("matchResult", m.matchResult)
             if (m.notes != null) obj.put("notes", m.notes)
             if (m.emotionLevel != null) obj.put("emotionLevel", m.emotionLevel)
+            if (m.matchMode != null) obj.put("matchMode", m.matchMode)
+            if (m.constantCount != null) obj.put("constantCount", m.constantCount)
             matchesArr.put(obj)
         }
         root.put("matchLogs", matchesArr)
@@ -319,7 +321,9 @@ object ExportImportHelper {
                     timestamp = obj.optLong("timestamp", System.currentTimeMillis()),
                     matchResult = if (obj.has("matchResult") && !obj.isNull("matchResult")) obj.getString("matchResult") else null,
                     notes = if (obj.has("notes") && !obj.isNull("notes")) obj.getString("notes") else null,
-                    emotionLevel = if (obj.has("emotionLevel") && !obj.isNull("emotionLevel")) obj.getString("emotionLevel") else null
+                    emotionLevel = if (obj.has("emotionLevel") && !obj.isNull("emotionLevel")) obj.getString("emotionLevel") else null,
+                    matchMode = if (obj.has("matchMode") && !obj.isNull("matchMode")) obj.getString("matchMode") else null,
+                    constantCount = if (obj.has("constantCount") && !obj.isNull("constantCount")) obj.getInt("constantCount") else null
                 )
             )
         }

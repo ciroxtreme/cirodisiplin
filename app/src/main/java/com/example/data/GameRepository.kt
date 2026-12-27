@@ -60,6 +60,8 @@ class GameRepository(
         matchResult: String?,
         notes: String?,
         emotionLevel: String? = null,
+        matchMode: String? = null,
+        constantCount: Int? = null,
         ruleSelections: Map<Long, Boolean> // ruleId to isDone
     ): Long = db.withTransaction {
         val currentMax = dao.getMaxMatchNumberForGame(gameGroupId) ?: 0
@@ -71,7 +73,9 @@ class GameRepository(
             timestamp = timestamp,
             matchResult = matchResult,
             notes = notes,
-            emotionLevel = emotionLevel
+            emotionLevel = emotionLevel,
+            matchMode = matchMode,
+            constantCount = constantCount
         )
         val matchId = dao.insertMatchLog(matchLog)
 
@@ -95,6 +99,8 @@ class GameRepository(
         matchResult: String?,
         notes: String?,
         emotionLevel: String? = null,
+        matchMode: String? = null,
+        constantCount: Int? = null,
         ruleSelections: Map<Long, Boolean>
     ) = db.withTransaction {
         val existing = dao.getAllMatchLogs().find { it.id == matchLogId }
@@ -106,7 +112,9 @@ class GameRepository(
             timestamp = timestamp,
             matchResult = matchResult,
             notes = notes,
-            emotionLevel = emotionLevel
+            emotionLevel = emotionLevel,
+            matchMode = matchMode,
+            constantCount = constantCount
         )
         dao.updateMatchLog(updatedLog)
         dao.deleteMatchRuleStatusesForMatch(matchLogId)

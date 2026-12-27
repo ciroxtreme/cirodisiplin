@@ -81,6 +81,8 @@ class MainActivity : ComponentActivity() {
                 val ruleSelections by viewModel.loggingRuleSelections.collectAsStateWithLifecycle()
                 val matchResult by viewModel.loggingResult.collectAsStateWithLifecycle()
                 val loggingEmotion by viewModel.loggingEmotion.collectAsStateWithLifecycle()
+                val loggingMode by viewModel.loggingMode.collectAsStateWithLifecycle()
+                val loggingConstantCount by viewModel.loggingConstantCount.collectAsStateWithLifecycle()
                 val loggingTimestamp by viewModel.loggingTimestamp.collectAsStateWithLifecycle()
                 val loggingNotes by viewModel.loggingNotes.collectAsStateWithLifecycle()
 
@@ -283,6 +285,10 @@ class MainActivity : ComponentActivity() {
                             onSetNotes = { viewModel.setLoggingNotes(it) },
                             emotionLevel = loggingEmotion,
                             onSelectEmotion = { viewModel.setLoggingEmotion(it) },
+                            matchMode = loggingMode,
+                            onSelectMode = { viewModel.setLoggingMode(it) },
+                            constantCount = loggingConstantCount,
+                            onSetConstantCount = { viewModel.setLoggingConstantCount(it) },
                             isEditing = editingMatchDetail != null,
                             editingMatchNumber = editingMatchDetail?.matchLog?.matchNumber,
                             customOutcomes = customOutcomes,
