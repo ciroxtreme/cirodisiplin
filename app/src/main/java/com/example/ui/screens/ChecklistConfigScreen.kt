@@ -665,7 +665,7 @@ fun ChecklistConfigScreen(
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("+ Tambah", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Tambah", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
 

@@ -92,5 +92,8 @@ data class OverallStats(
     val winLossStats: WinLossStats,
     val comparisons: Map<ComparisonPeriod, TrendComparison> = emptyMap(),
     val outcomeStats: List<OutcomeComplianceStat> = emptyList(),
-    val emotionStats: List<EmotionStat> = emptyList()
+    val emotionStats: List<EmotionStat> = emptyList(),
+    val emotionSequence: List<Int> = emptyList(),
+    val emotionDaily: List<Float> = emptyList(),
+    val complianceDaily: List<Float> = emptyList()
 )

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,7 +66,6 @@ import com.example.data.model.TimeRange
 import com.example.data.model.TrendComparison
 import com.example.data.model.TrendDirection
 import com.example.data.model.WinLossStats
-import com.example.ui.components.GameFilterRow
 import com.example.ui.components.IconHelper
 import com.example.ui.theme.DoneGreen
 import com.example.ui.theme.DoneGreenContainer
@@ -84,6 +89,8 @@ fun StatsScreen(
 ) {
     var selectedComparisonPeriod by remember { mutableStateOf(ComparisonPeriod.WEEK) }
     var showEmotion by remember { mutableStateOf(false) }
+    var showPeriodDialog by remember { mutableStateOf(false) }
+    var showGameDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -109,48 +116,6 @@ fun StatsScreen(
             )
         }
 
-        // Horizontal Game Filter Chips
-        GameFilterRow(
-            games = games,
-            selectedGameId = selectedGameId,
-            onGameSelected = onGameSelected,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Time Range Filter Row (Compact)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            TimeRange.values().forEach { range ->
-                val isSelected = range == timeRange
-                val bg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-                val fg = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                val border = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-
-                Box(
-                    modifier = Modifier
-                        .testTag("time_range_${range.name.lowercase()}")
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bg)
-                        .border(1.dp, border, RoundedCornerShape(12.dp))
-                        .clickable { onTimeRangeSelected(range) }
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = range.displayName,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = fg
-                    )
-                }
-            }
-        }
-
         // Dua kotak: Kepatuhan / Emosi
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -172,12 +137,132 @@ fun StatsScreen(
             }
         }
 
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(timeRange.displayName + " \u25be" to { showPeriodDialog = true },
+                   (games.firstOrNull { it.id == selectedGameId }?.name ?: "Semua grup") + " \u25be" to { showGameDialog = true }
+            ).forEach { (label, action) ->
+                Box(
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                        .clickable { action() }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+
+        if (showPeriodDialog) {
+            AlertDialog(
+                onDismissRequest = { showPeriodDialog = false },
+                title = { Text("Periode") },
+                text = {
+                    Column {
+                        TimeRange.values().forEach { range ->
+                            TextButton(onClick = { onTimeRangeSelected(range); showPeriodDialog = false }) {
+                                Text(range.displayName)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {}
+            )
+        }
+        if (showGameDialog) {
+            AlertDialog(
+                onDismissRequest = { showGameDialog = false },
+                title = { Text("Grup") },
+                text = {
+                    Column {
+                        TextButton(onClick = { onGameSelected(null); showGameDialog = false }) { Text("Semua grup") }
+                        games.forEach { game ->
+                            TextButton(onClick = { onGameSelected(game.id); showGameDialog = false }) { Text(game.name) }
+                        }
+                    }
+                },
+                confirmButton = {}
+            )
+        }
+
         if (showEmotion) {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 90.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                item {
+                    Card(shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("Naik Turun Emosi", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Hyper di atas · Medium tengah · Tanpa Rasa bawah", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val seq = stats.emotionSequence
+                            val lineColor = MaterialTheme.colorScheme.primary
+                            val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            Canvas(modifier = Modifier.fillMaxWidth().height(140.dp)) {
+                                val padX = 12f; val padY = 12f
+                                val w = size.width - padX * 2; val h = size.height - padY * 2
+                                for (i in 0..2) {
+                                    val y = padY + h * i / 2f
+                                    drawLine(gridColor, Offset(padX, y), Offset(padX + w, y), strokeWidth = 1f)
+                                }
+                                if (seq.isNotEmpty()) {
+                                    val pts = seq.mapIndexed { idx, v ->
+                                        val x = if (seq.size == 1) padX + w / 2f else padX + w * idx / (seq.size - 1)
+                                        val y = padY + h * (2 - v) / 2f
+                                        Offset(x, y)
+                                    }
+                                    if (pts.size > 1) {
+                                        val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
+                                        drawPath(path, lineColor, style = Stroke(width = 3f))
+                                    }
+                                    pts.forEach { drawCircle(lineColor, radius = 5f, center = it) }
+                                }
+                            }
+                            if (seq.isEmpty()) Text("Belum ada match dengan level emosi.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                item {
+                    Card(shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            val emosi = stats.emotionDaily
+                            val patuh = stats.complianceDaily
+                            val orange = Color(0xFFD96B43); val green = Color(0xFF2E9E5B)
+                            val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            Canvas(modifier = Modifier.fillMaxWidth().height(140.dp)) {
+                                val padX = 12f; val padY = 12f
+                                val w = size.width - padX * 2; val h = size.height - padY * 2
+                                for (i in 0..2) { val y = padY + h * i / 2f; drawLine(gridColor, Offset(padX,y), Offset(padX+w,y), 1f) }
+                                fun drawSeries(vals: List<Float>, color: Color) {
+                                    if (vals.isEmpty()) return
+                                    val pts = vals.mapIndexed { idx, v ->
+                                        Offset(if (vals.size==1) padX+w/2f else padX + w*idx/(vals.size-1), padY + h*(1f-v.coerceIn(0f,1f)))
+                                    }
+                                    if (pts.size>1) drawPath(Path().apply{moveTo(pts[0].x,pts[0].y); pts.drop(1).forEach{lineTo(it.x,it.y)}}, color, style=Stroke(width=3f))
+                                    drawCircle(color, radius=6f, center=pts.last())
+                                }
+                                drawSeries(patuh, green); drawSeries(emosi, orange)
+                            }
+                            Text("per hari", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text("\u25cf Emosi (turun = bagus)", fontSize = 12.sp, color = Color(0xFFD96B43))
+                            Text("\u25cf Kepatuhan (naik = bagus)", fontSize = 12.sp, color = Color(0xFF2E9E5B))
+                        }
+                    }
+                }
                 items(stats.emotionStats) { e ->
                     Card(shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -188,8 +273,15 @@ fun StatsScreen(
                                 Text(e.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 Text("${e.compliancePercentage}%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text("${e.matchCount} match · menang ${e.winCount} kalah ${e.loseCount}",
+                            Text("${e.matchCount} match",
                                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LinearProgressIndicator(
+                                progress = { e.compliancePercentage / 100f },
+                                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
                         }
                     }
                 }

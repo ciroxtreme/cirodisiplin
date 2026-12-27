@@ -637,7 +637,26 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                     winCount = ms.count { it.matchLog.matchResult == "WIN" },
                     loseCount = ms.count { it.matchLog.matchResult == "LOSE" }
                 )
-            }
+            },
+            emotionSequence = filtered.sortedBy { it.matchLog.timestamp }.mapNotNull {
+                when (it.matchLog.emotionLevel) {
+                    "TANPA_RASA" -> 0
+                    "MEDIUM" -> 1
+                    "HYPER" -> 2
+                    else -> null
+                }
+            },
+            emotionDaily = filtered.sortedBy { it.matchLog.timestamp }
+                .groupBy { it.matchLog.timestamp / 86400000L }.values.mapNotNull { day ->
+                    val vals = day.mapNotNull { when(it.matchLog.emotionLevel){"TANPA_RASA"->0f;"MEDIUM"->0.5f;"HYPER"->1f;else->null} }
+                    if (vals.isEmpty()) null else vals.average().toFloat()
+                },
+            complianceDaily = filtered.sortedBy { it.matchLog.timestamp }
+                .groupBy { it.matchLog.timestamp / 86400000L }.values.map { day ->
+                    val total = day.sumOf { it.ruleStatuses.size }
+                    val done = day.sumOf { m -> m.ruleStatuses.count { it.isDone } }
+                    if (total > 0) done.toFloat() / total else 0f
+                }
         )
     }
 
