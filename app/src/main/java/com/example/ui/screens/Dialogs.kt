@@ -101,15 +101,6 @@ fun GameGroupDialog(
                         .testTag("input_game_name")
                 )
 
-                OutlinedTextField(
-                    value = groupName,
-                    onValueChange = { groupName = it },
-                    label = { Text("Grup Aturan (Opsional)") },
-                    placeholder = { Text("Contoh: In Game, Out Game") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
                 // Icon Picker
                 Text(
                     text = "PILIH IKON",
@@ -268,6 +259,15 @@ fun RuleItemDialog(
                         .testTag("input_rule_description"),
                     minLines = 2,
                     maxLines = 4
+                )
+
+                OutlinedTextField(
+                    value = groupName,
+                    onValueChange = { groupName = it },
+                    label = { Text("Grup Aturan (Opsional)") },
+                    placeholder = { Text("Contoh: In Game, Out Game") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 OutlinedTextField(
