@@ -326,7 +326,6 @@ fun LogMatchSheet(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
             }
 
             if (currentRules.isEmpty()) {
@@ -808,7 +807,7 @@ fun LogMatchSheet(
                     }
 
                     Text(
-                        text = "Apakah Tuan Ciro benar-benar sudah menjalankan aturan ini secara nyata saat match? Jangan sampai Anda mencentangnya hijau padahal tidak dijalani! Ambil jeda 10 detik sejenak untuk sadar dan jujur pada diri sendiri.",
+                        text = targetRule.description?.takeIf { it.isNotBlank() } ?: "Belum ada catatan untuk aturan ini.",
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp,
