@@ -312,28 +312,6 @@ fun LogMatchSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onSetAllDone()
-                        },
-                        modifier = Modifier.testTag("btn_check_all_rules")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.DoneAll,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = DoneGreen
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Semua Dilakukan",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DoneGreen
-                        )
-                    }
 
                     TextButton(
                         onClick = {
