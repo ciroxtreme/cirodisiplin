@@ -158,8 +158,8 @@ class MainActivity : ComponentActivity() {
                                                         onToggleDefaultDone = { ruleId, isDefaultDone ->
                                                             viewModel.toggleRuleDefaultDone(ruleId, isDefaultDone)
                                                         },
-                                                        onAddRule = { gameId, title, icon, color, description ->
-                                                            viewModel.addRuleItem(gameId, title, icon, color, description)
+                                                        onAddRule = { gameId, title, icon, color, description, groupName ->
+                                                            viewModel.addRuleItem(gameId, title, icon, color, description, groupName)
                                                         },
                                                         onUpdateRule = { viewModel.updateRuleItem(it) },
                                                         onDeleteRule = { viewModel.deleteRuleItem(it) },

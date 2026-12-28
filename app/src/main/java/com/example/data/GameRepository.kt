@@ -170,7 +170,8 @@ class GameRepository(
         title: String,
         iconName: String,
         colorHex: String,
-        description: String? = null
+        description: String? = null,
+        groupName: String? = null
     ): Long {
         val rules = dao.getActiveRulesForGame(gameGroupId)
         val nextOrder = rules.size
@@ -180,7 +181,8 @@ class GameRepository(
             iconName = iconName,
             colorHex = colorHex,
             sortOrder = nextOrder,
-            description = description?.trim()?.ifEmpty { null }
+            description = description?.trim()?.ifEmpty { null },
+            groupName = groupName?.trim()?.ifEmpty { null }
         )
         return dao.insertRuleItem(rule)
     }

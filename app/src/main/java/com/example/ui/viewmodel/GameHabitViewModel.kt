@@ -1087,9 +1087,9 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // --- RULE MANAGEMENT ---
-    fun addRuleItem(gameGroupId: Long, title: String, iconName: String, colorHex: String, description: String? = null) {
+    fun addRuleItem(gameGroupId: Long, title: String, iconName: String, colorHex: String, description: String? = null, groupName: String? = null) {
         viewModelScope.launch {
-            repository.addRuleItem(gameGroupId, title, iconName, colorHex, description)
+            repository.addRuleItem(gameGroupId, title, iconName, colorHex, description, groupName)
             showToast("Aturan baru ditambahkan")
         }
     }

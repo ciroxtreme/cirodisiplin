@@ -373,7 +373,14 @@ fun LogMatchSheet(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    currentRules.forEach { rule ->
+                    var lastGroup: String? = null
+                    currentRules.sortedWith(compareBy({ it.groupName ?: "" }, { it.sortOrder })).forEach { rule ->
+                        val grp = rule.groupName?.takeIf { it.isNotBlank() }
+                        if (grp != null && grp != lastGroup) {
+                            Text(text = grp.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp, color = MaterialTheme.colorScheme.primary)
+                        }
+                        lastGroup = grp
                         val isDone = ruleSelections[rule.id] == true
                         val ruleColor = IconHelper.parseColor(rule.colorHex)
                         val ruleIcon = IconHelper.getIconVector(rule.iconName)

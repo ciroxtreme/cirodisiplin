@@ -64,6 +64,7 @@ object ExportImportHelper {
             obj.put("sortOrder", r.sortOrder)
             obj.put("isDefaultDone", r.isDefaultDone)
             if (r.description != null) obj.put("description", r.description)
+            if (r.groupName != null) obj.put("groupName", r.groupName)
             obj.put("createdAt", r.createdAt)
             rulesArr.put(obj)
         }
@@ -304,6 +305,7 @@ object ExportImportHelper {
                     sortOrder = obj.optInt("sortOrder", 0),
                     isDefaultDone = obj.optBoolean("isDefaultDone", false),
                     description = if (obj.has("description") && !obj.isNull("description")) obj.getString("description") else null,
+                    groupName = if (obj.has("groupName") && !obj.isNull("groupName")) obj.getString("groupName") else null,
                     createdAt = obj.optLong("createdAt", System.currentTimeMillis())
                 )
             )

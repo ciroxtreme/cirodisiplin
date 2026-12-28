@@ -84,7 +84,7 @@ fun ChecklistConfigScreen(
     games: List<GameGroup>,
     allRules: List<RuleItem>,
     onToggleDefaultDone: (ruleId: Long, isDefaultDone: Boolean) -> Unit,
-    onAddRule: (gameId: Long, title: String, icon: String, color: String, description: String?) -> Unit,
+    onAddRule: (gameId: Long, title: String, icon: String, color: String, description: String?, groupName: String?) -> Unit,
     onUpdateRule: (RuleItem) -> Unit,
     onDeleteRule: (Long) -> Unit,
     onAddGame: (name: String, icon: String, color: String) -> Unit,
@@ -369,7 +369,15 @@ fun ChecklistConfigScreen(
                         }
                     }
                 } else {
-                    items(currentRules, key = { "rule_${it.id}" }) { rule ->
+                    currentRules.groupBy { it.groupName?.takeIf { g -> g.isNotBlank() } }.entries
+                        .sortedBy { it.key ?: "" }.forEach { (grp, grpRules) ->
+                        if (grp != null) {
+                            item(key = "grp_$grp") {
+                                Text(text = grp.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    items(grpRules, key = { "rule_${it.id}" }) { rule ->
                         val ruleColor = IconHelper.parseColor(rule.colorHex)
                         val ruleIcon = IconHelper.getIconVector(rule.iconName)
 
@@ -561,6 +569,7 @@ fun ChecklistConfigScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
@@ -810,12 +819,12 @@ fun ChecklistConfigScreen(
             initialRule = editingRule,
             gameName = selectedGame.name,
             onDismiss = { showRuleDialog = false },
-            onSave = { title, icon, color, description ->
+            onSave = { title, icon, color, description, groupName ->
                 showRuleDialog = false
                 if (editingRule == null) {
-                    onAddRule(selectedGame.id, title, icon, color, description)
+                    onAddRule(selectedGame.id, title, icon, color, description, groupName)
                 } else {
-                    onUpdateRule(editingRule!!.copy(title = title, iconName = icon, colorHex = color, description = description))
+                    onUpdateRule(editingRule!!.copy(title = title, iconName = icon, colorHex = color, description = description, groupName = groupName))
                 }
             }
         )

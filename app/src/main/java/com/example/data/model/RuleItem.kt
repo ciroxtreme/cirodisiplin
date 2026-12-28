@@ -19,5 +19,6 @@ data class RuleItem(
     val sortOrder: Int = 0,
     val isDefaultDone: Boolean = false, // Apakah aturan ini otomatis dicentang saat catat match
     val description: String? = null, // Catatan / panduan opsional untuk aturan ini
+    val groupName: String? = null, // Grup aturan, misal In Game / Out Game
     val createdAt: Long = System.currentTimeMillis()
 )

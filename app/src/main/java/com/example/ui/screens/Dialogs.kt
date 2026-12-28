@@ -101,6 +101,15 @@ fun GameGroupDialog(
                         .testTag("input_game_name")
                 )
 
+                OutlinedTextField(
+                    value = groupName,
+                    onValueChange = { groupName = it },
+                    label = { Text("Grup Aturan (Opsional)") },
+                    placeholder = { Text("Contoh: In Game, Out Game") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
                 // Icon Picker
                 Text(
                     text = "PILIH IKON",
@@ -201,10 +210,11 @@ fun RuleItemDialog(
     initialRule: RuleItem?,
     gameName: String,
     onDismiss: () -> Unit,
-    onSave: (title: String, iconName: String, colorHex: String, description: String?) -> Unit
+    onSave: (title: String, iconName: String, colorHex: String, description: String?, groupName: String?) -> Unit
 ) {
     var title by remember { mutableStateOf(initialRule?.title ?: "") }
     var description by remember { mutableStateOf(initialRule?.description ?: "") }
+    var groupName by remember { mutableStateOf(initialRule?.groupName ?: "") }
     var selectedIcon by remember { mutableStateOf(initialRule?.iconName ?: "check_circle") }
     var selectedColor by remember { mutableStateOf(initialRule?.colorHex ?: "#709775") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -258,6 +268,15 @@ fun RuleItemDialog(
                         .testTag("input_rule_description"),
                     minLines = 2,
                     maxLines = 4
+                )
+
+                OutlinedTextField(
+                    value = groupName,
+                    onValueChange = { groupName = it },
+                    label = { Text("Grup Aturan (Opsional)") },
+                    placeholder = { Text("Contoh: In Game, Out Game") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 // Icon Picker
@@ -344,7 +363,8 @@ fun RuleItemDialog(
                         title.trim(),
                         selectedIcon,
                         selectedColor,
-                        description.trim().ifEmpty { null }
+                        description.trim().ifEmpty { null },
+                        groupName.trim().ifEmpty { null }
                     )
                 },
                 modifier = Modifier.testTag("btn_save_rule")
