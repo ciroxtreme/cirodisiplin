@@ -261,23 +261,22 @@ fun RuleItemDialog(
                     maxLines = 4
                 )
 
-                OutlinedTextField(
-                    value = groupName,
-                    onValueChange = { groupName = it },
-                    label = { Text("Grup Aturan (Opsional)") },
-                    placeholder = { Text("Contoh: In Game, Out Game") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                OutlinedTextField(
-                    value = groupName,
-                    onValueChange = { groupName = it },
-                    label = { Text("Grup Aturan (Opsional)") },
-                    placeholder = { Text("Contoh: In Game, Out Game") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Text(text = "GRUP ATURAN", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf<Pair<String?, String>>(null to "Tanpa Grup", "In Game" to "In Game", "Out Game" to "Out Game").forEach { (value, label) ->
+                        val selected = groupName == (value ?: "")
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(50))
+                                .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                                .clickable { groupName = value ?: "" }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
 
                 // Icon Picker
                 Text(
