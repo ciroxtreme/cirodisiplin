@@ -81,6 +81,13 @@ data class EmotionStat(
     val loseCount: Int
 )
 
+data class RuleGroupStat(
+    val label: String,
+    val totalRules: Int,
+    val doneRules: Int,
+    val compliancePercentage: Int
+)
+
 data class OverallStats(
     val totalMatches: Int,
     val totalRulesChecked: Int,
@@ -95,5 +102,6 @@ data class OverallStats(
     val emotionStats: List<EmotionStat> = emptyList(),
     val emotionSequence: List<Int> = emptyList(),
     val emotionDaily: List<Float> = emptyList(),
-    val complianceDaily: List<Float> = emptyList()
+    val complianceDaily: List<Float> = emptyList(),
+    val ruleGroupStats: List<RuleGroupStat> = emptyList()
 )

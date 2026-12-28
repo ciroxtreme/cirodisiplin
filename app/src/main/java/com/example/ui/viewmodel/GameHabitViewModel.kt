@@ -620,6 +620,12 @@ class GameHabitViewModel(application: Application) : AndroidViewModel(applicatio
                 unrecordedResultCount = unrecordedCount
             ),
             comparisons = comparisons,
+            ruleGroupStats = listOf("In Game", "Out Game").map { label ->
+                val statuses = filtered.flatMap { it.ruleStatuses }.filter { it.ruleItem.groupName == label }
+                val done = statuses.count { it.isDone }
+                RuleGroupStat(label, statuses.size, done,
+                    if (statuses.isNotEmpty()) ((done.toFloat() / statuses.size) * 100).toInt() else 0)
+            },
             outcomeStats = outcomeStats,
             emotionStats = listOf(
                 "TANPA_RASA" to "Tanpa Rasa",

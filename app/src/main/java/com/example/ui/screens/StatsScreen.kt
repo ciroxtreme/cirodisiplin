@@ -380,6 +380,36 @@ fun StatsScreen(
                 }
             }
 
+            item {
+                Card(shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(text = "KEPATUHAN IN GAME / OUT GAME", fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        stats.ruleGroupStats.forEach { g ->
+                            Row(modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column {
+                                    Text(text = g.label, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text(text = "${g.doneRules}/${g.totalRules} aturan dilakukan",
+                                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(text = if (g.totalRules > 0) "${g.compliancePercentage}%" else "-",
+                                    fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                                    color = if (g.compliancePercentage >= 75) DoneGreen else if (g.compliancePercentage >= 50) MaterialTheme.colorScheme.primary else SkippedRed)
+                            }
+                            LinearProgressIndicator(
+                                progress = { if (g.totalRules > 0) g.compliancePercentage / 100f else 0f },
+                                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                                color = if (g.compliancePercentage >= 75) DoneGreen else MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+
             // --- SECTION: ANALISA TREN & PERBANDINGAN PERIODE ---
             item {
                 val trendComparison = stats.comparisons[selectedComparisonPeriod]
