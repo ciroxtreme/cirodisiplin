@@ -94,6 +94,9 @@ object RankCalculator {
                 " • $resultStr ($sign RP)"
             } else ""
 
+            val konstanDeduction = if (match.matchLog.matchMode == "KONSTAN") -10 else 0
+            val konstanReason = if (konstanDeduction != 0) " • Mode Konstan (-10 RP)" else ""
+
             val rpDelta: Int
             val reason: String
             val isGain: Boolean
@@ -105,7 +108,7 @@ object RankCalculator {
                     if (currentStreak > highestStreak) highestStreak = currentStreak
 
                     val streakBonus = (currentStreak * rankSettings.streakBonus).coerceAtMost(15)
-                    val rawGain = rankSettings.base100 + streakBonus + outcomeBonus
+                    val rawGain = rankSettings.base100 + streakBonus + outcomeBonus + konstanDeduction
                     val finalGain = if (rawGain > 0) {
                         kotlin.math.round(rawGain * mult).toInt()
                     } else rawGain
@@ -114,6 +117,7 @@ object RankCalculator {
                     reason = "100% Checklist (+${rankSettings.base100})" +
                         (if (streakBonus > 0) " • Streak x$currentStreak (+$streakBonus)" else "") +
                         outcomeReason +
+                        konstanReason +
                         multDetail
                     isGain = finalGain >= 0
                     currentRp = (currentRp + finalGain).coerceAtLeast(0)
@@ -124,7 +128,7 @@ object RankCalculator {
                     if (currentStreak > highestStreak) highestStreak = currentStreak
 
                     val streakBonus = (currentStreak * (rankSettings.streakBonus - 1).coerceAtLeast(1)).coerceAtMost(12)
-                    val rawGain = rankSettings.base80 + streakBonus + outcomeBonus
+                    val rawGain = rankSettings.base80 + streakBonus + outcomeBonus + konstanDeduction
                     val finalGain = if (rawGain > 0) {
                         kotlin.math.round(rawGain * mult).toInt()
                     } else rawGain
@@ -133,28 +137,29 @@ object RankCalculator {
                     reason = "$compliancePercent% Checklist (+${rankSettings.base80})" +
                         (if (streakBonus > 0) " • Streak x$currentStreak (+$streakBonus)" else "") +
                         outcomeReason +
+                        konstanReason +
                         multDetail
                     isGain = finalGain >= 0
                     currentRp = (currentRp + finalGain).coerceAtLeast(0)
                 }
                 compliancePercent >= 50 -> {
                     currentStreak = 0
-                    val rawGain = rankSettings.base50 + outcomeBonus
+                    val rawGain = rankSettings.base50 + outcomeBonus + konstanDeduction
                     val finalGain = if (rawGain > 0) {
                         kotlin.math.round(rawGain * mult).toInt()
                     } else rawGain
                     rpDelta = finalGain
                     val multDetail = if (mult < 1.0 && rawGain > 0) " • Multiplier ${tierBefore.title} (${mult}x = +$finalGain RP)" else ""
-                    reason = "$compliancePercent% Checklist (+${rankSettings.base50})" + outcomeReason + multDetail
+                    reason = "$compliancePercent% Checklist (+${rankSettings.base50})" + outcomeReason + konstanReason + multDetail
                     isGain = finalGain >= 0
                     currentRp = (currentRp + finalGain).coerceAtLeast(0)
                 }
                 else -> {
                     currentStreak = 0
                     val penalty = tierBefore.penaltyDeduction
-                    val netDelta = -penalty + outcomeBonus
+                    val netDelta = -penalty + outcomeBonus + konstanDeduction
                     rpDelta = netDelta
-                    reason = "$compliancePercent% Checklist (Penalti -$penalty RP di ${tierBefore.title})" + outcomeReason
+                    reason = "$compliancePercent% Checklist (Penalti -$penalty RP di ${tierBefore.title})" + outcomeReason + konstanReason
                     isGain = netDelta >= 0
                     currentRp = (currentRp + netDelta).coerceAtLeast(0)
                 }
@@ -241,25 +246,26 @@ object RankCalculator {
 
                     val pRes = pm.matchLog.matchResult?.trim()
                     val pOutcomeBonus = rankSettings.getOutcomeBonus(pRes)
+                    val pKonstan = if (pm.matchLog.matchMode == "KONSTAN") -10 else 0
                     val pMult = t.multiplier
 
                     when {
                         pComp == 100 -> {
-                            val raw = rankSettings.base100 + pOutcomeBonus
+                            val raw = rankSettings.base100 + pOutcomeBonus + pKonstan
                             val gain = if (raw > 0) kotlin.math.round(raw * pMult).toInt() else raw
                             pastRp = (pastRp + gain).coerceAtLeast(0)
                         }
                         pComp >= 80 -> {
-                            val raw = rankSettings.base80 + pOutcomeBonus
+                            val raw = rankSettings.base80 + pOutcomeBonus + pKonstan
                             val gain = if (raw > 0) kotlin.math.round(raw * pMult).toInt() else raw
                             pastRp = (pastRp + gain).coerceAtLeast(0)
                         }
                         pComp >= 50 -> {
-                            val raw = rankSettings.base50 + pOutcomeBonus
+                            val raw = rankSettings.base50 + pOutcomeBonus + pKonstan
                             val gain = if (raw > 0) kotlin.math.round(raw * pMult).toInt() else raw
                             pastRp = (pastRp + gain).coerceAtLeast(0)
                         }
-                        else -> pastRp = (pastRp - t.penaltyDeduction + pOutcomeBonus).coerceAtLeast(0)
+                        else -> pastRp = (pastRp - t.penaltyDeduction + pOutcomeBonus + pKonstan).coerceAtLeast(0)
                     }
                 }
 
