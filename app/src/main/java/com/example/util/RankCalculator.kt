@@ -94,8 +94,8 @@ object RankCalculator {
                 " • $resultStr ($sign RP)"
             } else ""
 
-            val konstanDeduction = if (match.matchLog.matchMode == "KONSTAN") -10 else 0
-            val konstanReason = if (konstanDeduction != 0) " • Mode Konstan (-10 RP)" else ""
+            val konstanDeduction = if (match.matchLog.matchMode == "KONSTAN") -25 else 0
+            val konstanReason = if (konstanDeduction != 0) " • Mode Konstan (-25 RP)" else ""
 
             val rpDelta: Int
             val reason: String
@@ -246,7 +246,7 @@ object RankCalculator {
 
                     val pRes = pm.matchLog.matchResult?.trim()
                     val pOutcomeBonus = rankSettings.getOutcomeBonus(pRes)
-                    val pKonstan = if (pm.matchLog.matchMode == "KONSTAN") -10 else 0
+                    val pKonstan = if (pm.matchLog.matchMode == "KONSTAN") -25 else 0
                     val pMult = t.multiplier
 
                     when {
